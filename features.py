@@ -263,7 +263,9 @@ def tracking_features(df, snaps):
         pz, tz = pz.copy(), tz.copy()
         def zcol(frame, zone, stat):
             if zone == "Corner 3":
-                cs = [c for c in frame.columns if c.endswith(f"|{stat}") and "Corner 3" in c]
+                if f"Corner 3|{stat}" in frame:
+                    return pd.to_numeric(frame[f"Corner 3|{stat}"], errors="coerce")
+                cs = [c for c in frame.columns if c.endswith(f"|{stat}") and c.split("|")[0] in ("Left Corner 3", "Right Corner 3")]
                 return frame[cs].apply(pd.to_numeric, errors="coerce").sum(axis=1, min_count=1) if cs else np.nan
             c = f"{zone}|{stat}"
             return pd.to_numeric(frame[c], errors="coerce") if c in frame else np.nan
@@ -273,7 +275,14 @@ def tracking_features(df, snaps):
             fgm, fga = zcol(tz, z, "OPP_FGM"), zcol(tz, z, "OPP_FGA")
             tz[f"ZALLOW_{k}"] = fgm / fga
         df = _asof(df, pz, ("PLAYER_ID", "PLAYER_ID"), [f"ZSHARE_{k}" for k in ZONES], "")
-        tz["TEAM"] = tz["TEAM_ABBREVIATION"] if "TEAM_ABBREVIATION" in tz else tz.get("TEAM_NAME")
+        codes = dict(zip(df["TEAM_ID"], df["TEAM"])) if "TEAM_ID" in df else {}
+        if "TEAM_ABBREVIATION" in tz:
+            tz["TEAM"] = tz["TEAM_ABBREVIATION"]
+        elif "TEAM_ID" in tz and codes:
+            tz["TEAM"] = tz["TEAM_ID"].map(codes)
+        else:
+            tz["TEAM"] = np.nan
+        tz = tz.dropna(subset=["TEAM"])
         tz2 = tz.rename(columns={"TEAM": "OPP"})
         df = _asof(df, tz2, ("OPP", "OPP"), [f"ZALLOW_{k}" for k in ZONES], "OPP_")
         league = {k: tz[f"ZALLOW_{k}"].mean() for k in ZONES}
@@ -383,6 +392,8 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
     df["IS_G"] = (df["POS"] == "G").astype(int)
     df["IS_C"] = (df["POS"] == "C").astype(int)
     df = tracking_features(df, snaps)
+    num = df.select_dtypes(include=[np.number]).columns
+    df[num] = df[num].replace([np.inf, -np.inf], np.nan)
     return df.sort_values(["GAME_DATE", "GAME_ID", "PLAYER_ID"]).reset_index(drop=True)
 
 
