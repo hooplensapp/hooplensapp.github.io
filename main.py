@@ -1,0 +1,291 @@
+"""NBA player-stat predictor for fantasy start/sit and player props.
+
+  python main.py update                       # download all data (current + 2 prior seasons)
+  python main.py backtest                     # honest accuracy check on the most recent games
+  python main.py train                        # fit models on everything
+  python main.py project --date 2026-12-16 --out "Joel Embiid, Ja Morant"
+  python main.py startsit --roster roster.txt --date 2026-12-16 --days 7
+  python main.py props --file props.csv --date 2026-12-16   # also logs picks to the tracker
+  python main.py fetchprops                   # pull tonight's real lines (The Odds API), pick + log them
+  python main.py grade                        # next day, after `update`: record, win %, units, ROI
+  python main.py demo                         # offline test on a simulated league
+
+Optional: --lines vegas.csv (DATE,TEAM,SPREAD,TOTAL) to override estimated game scripts.
+          --scoring espn|yahoo|sleeper|draftkings
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import re
+import unicodedata
+
+import numpy as np
+import pandas as pd
+
+import fetch
+import tracker
+from config import BOX, OUT_DIR, TARGETS, DEFAULT_SCORING
+from features import build, feature_columns, prep_player_logs, team_games
+from model import Predictor, backtest, prob_over, quantile
+
+
+def norm(name: str) -> str:
+    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9 ]", "", s.lower()).strip()
+
+
+def current_seasons(n=3):
+    s = fetch.season_of(pd.Timestamp.today())
+    y = int(s[:4])
+    return [f"{y - i}-{(y - i + 1) % 100:02d}" for i in reversed(range(n))]
+
+
+# ------------------------------------------------------------------ data assembly
+def future_rows(players, sched, dates, out_names):
+    games = sched[sched["GAME_DATE"].isin(dates)]
+    played = set(players["GAME_ID"])
+    games = games[~games["GAME_ID"].astype(str).str.zfill(10).isin(played)]
+    last = players.sort_values("GAME_DATE").groupby("PLAYER_ID").tail(1)
+    first = min(dates)
+    last = last[(first - last["GAME_DATE"]).dt.days <= 21]
+    outs = {norm(n) for n in out_names}
+    last = last[~last["PLAYER_NAME"].map(norm).isin(outs)]
+    prow, trow = [], []
+    for g in games.itertuples():
+        gid = str(g.GAME_ID).zfill(10)
+        for team, opp, home in ((g.HOME, g.AWAY, 1), (g.AWAY, g.HOME, 0)):
+            trow.append(dict(TEAM=team, GAME_ID=gid, GAME_DATE=g.GAME_DATE, HOME=home, OPP=opp))
+            for r in last[last["TEAM"] == team].itertuples():
+                prow.append(dict(PLAYER_ID=r.PLAYER_ID, PLAYER_NAME=r.PLAYER_NAME, TEAM=team,
+                                 TEAM_ABBREVIATION=team, OPP=opp, HOME=home, GAME_ID=gid,
+                                 GAME_DATE=g.GAME_DATE, SEASON=fetch.season_of(g.GAME_DATE),
+                                 POS=r.POS, FUTURE=1))
+    fp = pd.DataFrame(prow)
+    for c in BOX:
+        fp[c] = np.nan
+    return fp, pd.DataFrame(trow)
+
+
+def assemble(raw=None, scoring=DEFAULT_SCORING, dates=None, out_names=(), vegas=None):
+    raw = raw or {k: fetch.load(k) for k in ["player_logs", "team_logs", "player_index", "schedule"]}
+    if raw.get("player_logs") is None:
+        raise SystemExit("No data yet. Run:  python main.py update")
+    snaps = raw.get("snaps") or {k: fetch.load(f"snap_{k}") for k in ["reb", "pass", "pzone", "tzone"]}
+    snaps = {k: v for k, v in snaps.items() if v is not None}
+    players = prep_player_logs(raw["player_logs"], raw.get("player_index"))
+    players["FUTURE"] = 0
+    fut_t = None
+    if dates:
+        sched = raw["schedule"].copy()
+        sched["GAME_DATE"] = pd.to_datetime(sched["GAME_DATE"])
+        fp, fut_t = future_rows(players, sched, dates, out_names)
+        if fp.empty:
+            raise SystemExit(f"No unplayed games found on {', '.join(str(d.date()) for d in dates)}")
+        players = pd.concat([players, fp], ignore_index=True)
+    g = team_games(raw["team_logs"], future=fut_t)
+    return build(players, g, snaps, scoring, vegas)
+
+
+# ------------------------------------------------------------------ outputs
+def notes(r):
+    n = []
+    if r.B2B: n.append("back-to-back")
+    if r.THREE_IN_FOUR: n.append("3rd game in 4 nights")
+    if r.HIGH_ALT_ROAD: n.append("altitude road game")
+    if r.TRAVEL_MILES > 1500: n.append(f"{r.TRAVEL_MILES:.0f} mi travel")
+    if r.MISS_USG >= 8: n.append(f"teammates out ({r.MISS_MIN:.0f} min / {r.MISS_USG:.0f} usg open)")
+    if r.OPP_MISS_MIN >= 25: n.append("opponent short-handed")
+    if pd.notna(r.DVP_FPTS) and r.DVP_FPTS >= 1.07: n.append("soft matchup vs position")
+    if pd.notna(r.DVP_FPTS) and r.DVP_FPTS <= 0.93: n.append("tough matchup vs position")
+    if r.BLOWOUT_RISK >= 11: n.append("blowout risk")
+    if r.EST_TOTAL >= 236: n.append("high-total game")
+    if r.RETURNING: n.append("returning from absence")
+    return "; ".join(n)
+
+
+def project(df, model: Predictor):
+    fut = df[df["FUTURE"] == 1].copy()
+    pred = model.predict(fut)
+    out = fut[["GAME_DATE", "PLAYER_NAME", "TEAM", "OPP", "HOME", "POS"]].copy()
+    for t in TARGETS:
+        out[t] = pred[t].round(1)
+    out["FPTS_FLOOR"] = quantile(model.disp["FPTS"], pred["FPTS"], 0.1).round(1)
+    out["FPTS_CEIL"] = quantile(model.disp["FPTS"], pred["FPTS"], 0.9).round(1)
+    out["NOTES"] = [notes(r) for r in fut.itertuples()]
+    return out.sort_values("FPTS", ascending=False)
+
+
+def make_dashboard(df, model, props=None, roster=(), path=None, scoring=DEFAULT_SCORING):
+    from dashboard import build_payload, render
+    fut = df[df["FUTURE"] == 1]
+    pred = model.predict(fut)
+    pmap = {}
+    if props is not None and len(props):
+        mp = match_names(props["player"], fut["PLAYER_NAME"].unique())
+        for r in props.itertuples():
+            name = mp.get(r.player) or r.player
+            pmap[(norm(name), str(r.stat).upper())] = dict(
+                line=float(r.line), over=getattr(r, "over_odds", None), under=getattr(r, "under_odds", None),
+                book=getattr(r, "book", "your line"),
+                dfs=bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    path = path or OUT_DIR / "dashboard.html"
+    return render(build_payload(df, model, pred, pmap, roster), path, scoring)
+
+
+def match_names(wanted, available):
+    m, avail = {}, {norm(a): a for a in available}
+    for w in wanted:
+        hit = difflib.get_close_matches(norm(w), list(avail), n=1, cutoff=0.75)
+        m[w] = avail[hit[0]] if hit else None
+    return m
+
+
+def american_to_prob(o):
+    o = float(o)
+    return 100 / (o + 100) if o > 0 else -o / (-o + 100)
+
+
+# ------------------------------------------------------------------ CLI
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["update", "train", "backtest", "project", "startsit", "props", "fetchprops", "grade", "demo"])
+    ap.add_argument("--date", default=str(pd.Timestamp.today().date()))
+    ap.add_argument("--days", type=int, default=1, help="project this many days (weekly start/sit)")
+    ap.add_argument("--out", default="", help="comma-separated players ruled OUT")
+    ap.add_argument("--roster", help="text file, one player per line")
+    ap.add_argument("--file", help="props CSV: player,stat,line[,over_odds,under_odds]")
+    ap.add_argument("--lines", help="Vegas CSV: DATE,TEAM,SPREAD,TOTAL")
+    ap.add_argument("--scoring", default=DEFAULT_SCORING)
+    ap.add_argument("--seasons", nargs="*")
+    ap.add_argument("--no-snapshots", action="store_true")
+    ap.add_argument("--stats", default="PRA,PTS", help="fetchprops: e.g. PRA,PTS,REB,AST")
+    ap.add_argument("--books", default="", help="fetchprops: e.g. draftkings,fanduel or prizepicks")
+    a = ap.parse_args()
+    OUT_DIR.mkdir(exist_ok=True)
+    outs = [s for s in a.out.split(",") if s.strip()]
+    vegas = pd.read_csv(a.lines) if a.lines else None
+    dates = list(pd.date_range(a.date, periods=a.days))
+
+    if a.cmd == "fetchprops":
+        import odds
+        books = [b.strip() for b in a.books.split(",") if b.strip()] or odds.DEFAULT_BOOKS
+        stats = [x.strip().upper() for x in a.stats.split(",") if x.strip()]
+        lines = odds.fetch_props(pd.Timestamp(a.date), stats, books)
+        if lines.empty:
+            raise SystemExit("No prop lines posted yet - books usually post them by the afternoon.")
+        a.file = str(OUT_DIR / f"props_{a.date}_lines.csv")
+        lines.to_csv(a.file, index=False)
+        lines.to_csv(OUT_DIR.parent / "props_today.csv", index=False)
+        a.cmd = "props"
+
+    if a.cmd == "update":
+        fetch.update(a.seasons or current_seasons(), with_snapshots=not a.no_snapshots)
+    elif a.cmd == "backtest":
+        df = assemble(scoring=a.scoring)
+        res, _ = backtest(df, feature_columns(df))
+        print(res.round(3).to_string(index=False))
+        res.to_csv(OUT_DIR / "backtest.csv", index=False)
+    elif a.cmd == "train":
+        df = assemble(scoring=a.scoring)
+        Predictor(feature_columns(df)).fit(df).save()
+        print("Models saved.")
+    elif a.cmd in ("project", "startsit", "props"):
+        model = Predictor.load()
+        df = assemble(scoring=a.scoring, dates=dates, out_names=outs, vegas=vegas)
+        proj = project(df, model)
+        proj.to_csv(OUT_DIR / f"projections_{a.date}.csv", index=False)
+        tracker.log_projections(proj)
+        roster = [l.strip() for l in open(a.roster) if l.strip()] if a.roster else []
+        dash = make_dashboard(df, model, pd.read_csv(a.file) if a.file else None, roster, scoring=a.scoring)
+        print("Dashboard:", dash)
+        if a.cmd == "project":
+            print(proj.head(40).to_string(index=False))
+        elif a.cmd == "startsit":
+            names = [l.strip() for l in open(a.roster) if l.strip()]
+            mp = match_names(names, proj["PLAYER_NAME"].unique())
+            tot = proj.groupby("PLAYER_NAME").agg(GAMES=("FPTS", "size"), FPTS_TOTAL=("FPTS", "sum"),
+                                                 FPTS_PER_GAME=("FPTS", "mean"), FLOOR=("FPTS_FLOOR", "sum"),
+                                                 CEIL=("FPTS_CEIL", "sum"), NOTES=("NOTES", "first"))
+            rows = []
+            for n in names:
+                p = mp[n]
+                if p is None or p not in tot.index:
+                    rows.append(dict(PLAYER=n, GAMES=0, FPTS_TOTAL=0.0, NOTES="no game / out / not found"))
+                else:
+                    rows.append(dict(PLAYER=p, **tot.loc[p].round(1).to_dict()))
+            res = pd.DataFrame(rows).sort_values("FPTS_TOTAL", ascending=False)
+            print(res.to_string(index=False))
+            res.to_csv(OUT_DIR / f"startsit_{a.date}.csv", index=False)
+        else:
+            pr = pd.read_csv(a.file)
+            fut = df[df["FUTURE"] == 1]
+            pred = model.predict(fut)
+            pred["PLAYER_NAME"] = fut["PLAYER_NAME"].values
+            pred["GAME_DATE"] = pd.to_datetime(fut["GAME_DATE"]).dt.strftime("%Y-%m-%d").values
+            mp = match_names(pr["player"], pred["PLAYER_NAME"].unique())
+            rows = []
+            for r in pr.itertuples():
+                stat = str(r.stat).upper()
+                p = mp[r.player]
+                if p is None or stat not in model.disp:
+                    rows.append(dict(player=r.player, stat=stat, line=r.line, note="not found")); continue
+                mu = pred.loc[pred.PLAYER_NAME == p, stat].iloc[0]
+                po = float(prob_over(model.disp[stat], mu, r.line))
+                oo, uo = getattr(r, "over_odds", None), getattr(r, "under_odds", None)
+                dfs = bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False
+                side, pprob, edge, odds = tracker.make_pick(po, oo, uo, dfs)
+                gd = pred.loc[pred.PLAYER_NAME == p, "GAME_DATE"].iloc[0]
+                rows.append(dict(game_date=gd, player=p, stat=stat, line=float(r.line),
+                                 over_odds=oo, under_odds=uo, projection=round(mu, 1),
+                                 p_over=round(po, 3), pick=side, pick_prob=round(pprob, 3),
+                                 pick_odds=odds, edge=round(edge, 3),
+                                 book=getattr(r, "book", ""), dfs=dfs))
+            res = pd.DataFrame(rows)
+            print(res.drop(columns=["over_odds", "under_odds"], errors="ignore").to_string(index=False))
+            res.to_csv(OUT_DIR / f"props_{a.date}.csv", index=False)
+            ok = res[res["pick"].notna()] if "pick" in res else res.iloc[0:0]
+            if len(ok):
+                tracker.log_picks(ok)
+                print(f"Logged {len(ok)} picks to the tracker. Run `python main.py grade` after the games.")
+    elif a.cmd == "grade":
+        from features import add_composites
+        players = add_composites(prep_player_logs(fetch.load("player_logs"), fetch.load("player_index")), a.scoring)
+        graded, summary = tracker.grade_picks(players)
+        proj = tracker.grade_projections(players)
+        if summary is not None and len(summary):
+            print(summary.to_string(index=False))
+            pend = int((graded["result"] == "pending").sum())
+            if pend:
+                print(f"({pend} picks still waiting on games - run `update` first if they've been played)")
+        else:
+            print("No graded picks yet.")
+        if len(proj):
+            print("\nProjection accuracy:\n" + proj.to_string(index=False))
+        path = tracker.report_html(summary, graded, proj, OUT_DIR / "tracker.html")
+        print("Tracker page:", path)
+    elif a.cmd == "demo":
+        run_demo(a.scoring)
+
+
+def run_demo(scoring):
+    from simulate import simulate
+    print("Simulating a league ...")
+    raw = simulate()
+    df = assemble(raw, scoring)
+    feats = feature_columns(df)
+    print(f"{len(df):,} player-games, {len(feats)} features")
+    res, model = backtest(df, feats)
+    print(res.round(3).to_string(index=False))
+    res.to_csv(OUT_DIR / "demo_backtest.csv", index=False)
+    dates = sorted(pd.to_datetime(raw["schedule"]["GAME_DATE"])[lambda s: s >= raw["cutoff"]].unique())[:1]
+    full = Predictor(feats).fit(df, verbose=False)
+    dfp = assemble(raw, scoring, dates=list(dates), out_names=["DEN Player 1"])
+    proj = project(dfp, full)
+    print(proj.head(15).to_string(index=False))
+    proj.to_csv(OUT_DIR / "demo_projections.csv", index=False)
+
+
+if __name__ == "__main__":
+    main()

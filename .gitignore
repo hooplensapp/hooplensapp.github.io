@@ -1,0 +1,7 @@
+data/
+models/
+output/
+env/
+__pycache__/
+odds_key.txt
+site/

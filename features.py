@@ -1,0 +1,399 @@
+"""Feature engineering. Every feature is computed "as of" tip-off: only games
+before the row's date feed it, so the backtest can't cheat.
+
+Factor groups
+  form        rolling / exponentially weighted averages, per-minute rates, volatility, minutes trend
+  role        usage, share of team shots, games played, days since last game (injury return)
+  splits      home/away split, history vs this opponent
+  schedule    rest days, back-to-back, 3-in-4, 4-in-6, rest advantage vs opponent
+  travel      miles travelled since last game, time-zone shift, altitude (DEN/UTA), road-trip length
+  matchup     opponent defensive rating, pace, stats allowed per 100, defense vs position (DvP)
+  game script estimated team total, spread, blowout risk (overridable with real Vegas lines)
+  lineup      minutes / usage missing from player's team and from opponent (injuries, rest)
+  tracking    rebound chances, contested reb %, potential assists (as-of monthly snapshots)
+  shot zones  player's zone profile x opponent FG% allowed by zone
+"""
+from __future__ import annotations
+
+import warnings
+
+import numpy as np
+import pandas as pd
+
+warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)
+
+from config import (ABSENCE_WINDOW_DAYS, ARENAS, BOX, CORE_MIN, HOME_COURT_PTS, SCORING)
+from fetch import season_of
+
+ROLL_STATS = ["MIN", "PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV",
+              "FGA", "FG3A", "FTA", "OREB", "DREB", "FPTS", "USG_POSS"]
+RATE_STATS = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV", "FGA", "FTA", "OREB", "DREB"]
+ZONES = {"RA": "Restricted Area", "PAINT": "In The Paint (Non-RA)", "MID": "Mid-Range",
+         "C3": "Corner 3", "AB3": "Above the Break 3"}
+
+
+# ------------------------------------------------------------------ helpers
+def _key(df, cols):
+    return df[cols].astype(str).agg("|".join, axis=1) if len(cols) > 1 else df[cols[0]]
+
+
+def _shift(s, key):
+    return s.groupby(key, sort=False).shift(1)
+
+
+def _roll(s, key, w, fn="mean"):
+    sh = _shift(s, key)
+    r = getattr(sh.groupby(key, sort=False).rolling(w, min_periods=1), fn)()
+    return r.reset_index(level=0, drop=True).sort_index()
+
+
+def _ewm(s, key, span):
+    sh = _shift(s, key)
+    r = sh.groupby(key, sort=False).ewm(span=span, ignore_na=True).mean()
+    return r.reset_index(level=0, drop=True).sort_index()
+
+
+def _haversine(a, b):
+    lat1, lon1 = np.radians(a[:, 0]), np.radians(a[:, 1])
+    lat2, lon2 = np.radians(b[:, 0]), np.radians(b[:, 1])
+    h = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+    return 3958.8 * 2 * np.arcsin(np.sqrt(h))
+
+
+def add_composites(df: pd.DataFrame, scoring: str) -> pd.DataFrame:
+    df["PRA"] = df["PTS"] + df["REB"] + df["AST"]
+    df["PR"] = df["PTS"] + df["REB"]
+    df["PA"] = df["PTS"] + df["AST"]
+    df["RA"] = df["REB"] + df["AST"]
+    df["STOCKS"] = df["STL"] + df["BLK"]
+    df["FPTS"] = sum(w * df[c] for c, w in SCORING[scoring].items())
+    df["USG_POSS"] = df["FGA"] + 0.44 * df["FTA"] + df["TOV"]
+    return df
+
+
+# ------------------------------------------------------------------ cleaning
+def prep_player_logs(pl: pd.DataFrame, index: pd.DataFrame | None) -> pd.DataFrame:
+    df = pl.copy()
+    df["GAME_DATE"] = pd.to_datetime(df["GAME_DATE"])
+    df["GAME_ID"] = df["GAME_ID"].astype(str).str.zfill(10)
+    df["TEAM"] = df["TEAM_ABBREVIATION"]
+    df["HOME"] = df["MATCHUP"].str.contains("vs").astype(int)
+    df["OPP"] = df["MATCHUP"].str.split().str[-1]
+    if df["MIN"].dtype == object:
+        mm = df["MIN"].astype(str).str.split(":", expand=True)
+        df["MIN"] = pd.to_numeric(mm[0], errors="coerce") + pd.to_numeric(mm.get(1), errors="coerce").fillna(0) / 60
+    for c in BOX:
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    df["SEASON"] = df["GAME_DATE"].map(season_of)
+    df["POS"] = "F"
+    if index is not None and len(index):
+        pos = (index.dropna(subset=["POSITION"]).drop_duplicates("PLAYER_ID", keep="last")
+               .set_index("PLAYER_ID")["POSITION"].astype(str).str[0])
+        df["POS"] = df["PLAYER_ID"].map(pos).fillna("F")
+    df["POS"] = df["POS"].where(df["POS"].isin(["G", "F", "C"]), "F")
+    return df
+
+
+def team_games(tl: pd.DataFrame, schedule: pd.DataFrame | None = None,
+               future: pd.DataFrame | None = None) -> pd.DataFrame:
+    """One row per team per game (played + upcoming), with opponent box merged in."""
+    t = tl.copy()
+    t["GAME_DATE"] = pd.to_datetime(t["GAME_DATE"])
+    t["GAME_ID"] = t["GAME_ID"].astype(str).str.zfill(10)
+    t["TEAM"] = t["TEAM_ABBREVIATION"]
+    t["HOME"] = t["MATCHUP"].str.contains("vs").astype(int)
+    t["OPP"] = t["MATCHUP"].str.split().str[-1]
+    cols = ["PTS", "FGM", "FGA", "FG3M", "FG3A", "FTM", "FTA", "OREB", "DREB",
+            "REB", "AST", "STL", "BLK", "TOV", "MIN"]
+    for c in cols:
+        t[c] = pd.to_numeric(t[c], errors="coerce")
+    t["POSS"] = t["FGA"] + 0.44 * t["FTA"] - t["OREB"] + t["TOV"]
+    base = t[["TEAM", "GAME_ID", "GAME_DATE", "HOME", "OPP", "POSS"] + cols]
+    opp = base[["TEAM", "GAME_ID", "POSS"] + cols].rename(
+        columns={c: f"O_{c}" for c in ["POSS"] + cols}).rename(columns={"TEAM": "OPP"})
+    g = base.merge(opp, on=["OPP", "GAME_ID"], how="left")
+    if future is not None and len(future):
+        g = pd.concat([g, future], ignore_index=True)
+    g = g.drop_duplicates(["TEAM", "GAME_ID"], keep="first")
+    return g.sort_values(["GAME_DATE", "GAME_ID", "TEAM"]).reset_index(drop=True)
+
+
+# ------------------------------------------------------------------ team-level features
+def schedule_features(g: pd.DataFrame) -> pd.DataFrame:
+    g = g.sort_values(["TEAM", "GAME_DATE"]).reset_index(drop=True)
+    g["VENUE"] = np.where(g["HOME"] == 1, g["TEAM"], g["OPP"])
+    key = g["TEAM"]
+    prev_date = g.groupby("TEAM")["GAME_DATE"].shift(1)
+    g["REST_DAYS"] = ((g["GAME_DATE"] - prev_date).dt.days - 1).clip(0, 7).fillna(7)
+    g["B2B"] = (g["REST_DAYS"] == 0).astype(int)
+
+    def window_count(days):
+        out = np.zeros(len(g))
+        for _, idx in g.groupby("TEAM").groups.items():
+            d = g.loc[idx, "GAME_DATE"].values.astype("datetime64[D]").astype(int)
+            lo = np.searchsorted(d, d - days + 1, side="left")
+            out[np.asarray(idx)] = np.arange(len(d)) - lo + 1
+        return out
+    g["GAMES_LAST4"] = window_count(4)
+    g["GAMES_LAST6"] = window_count(6)
+    g["THREE_IN_FOUR"] = (g["GAMES_LAST4"] >= 3).astype(int)
+    g["FOUR_IN_SIX"] = (g["GAMES_LAST6"] >= 4).astype(int)
+
+    loc = {k: v for k, v in ARENAS.items()}
+    def arr(col, i):
+        return np.array([loc.get(v, (np.nan,) * 4)[i] for v in col])
+    prev_venue = g.groupby("TEAM")["VENUE"].shift(1).fillna(g["TEAM"])
+    a = np.c_[arr(prev_venue, 0), arr(prev_venue, 1)]
+    b = np.c_[arr(g["VENUE"], 0), arr(g["VENUE"], 1)]
+    g["TRAVEL_MILES"] = np.where(g["REST_DAYS"] >= 7, 0, _haversine(a, b))
+    g["TZ_SHIFT"] = arr(g["VENUE"], 3) - arr(prev_venue, 3)
+    g["TZ_SHIFT_EAST"] = g["TZ_SHIFT"].clip(lower=0)  # eastward travel is the harder direction
+    g["VENUE_ALT_FT"] = arr(g["VENUE"], 2)
+    g["HIGH_ALT_ROAD"] = ((g["VENUE_ALT_FT"] > 4000) & (g["HOME"] == 0)).astype(int)
+    away = (g["HOME"] == 0).astype(int)
+    run = away.groupby((away != away.groupby(key).shift()).cumsum()).cumsum()
+    g["ROAD_TRIP_GAME"] = np.where(away == 1, run, 0)
+    g["HOME_STAND_GAME"] = np.where(away == 0, (1 - away).groupby((away != away.groupby(key).shift()).cumsum()).cumsum(), 0)
+    g["GAME_NUM"] = g.groupby(["TEAM", g["GAME_DATE"].map(season_of)]).cumcount() + 1
+    return g
+
+
+def rating_features(g: pd.DataFrame) -> pd.DataFrame:
+    g = g.sort_values(["TEAM", "GAME_DATE"]).reset_index(drop=True)
+    poss = (g["POSS"] + g["O_POSS"]) / 2
+    minutes = g["MIN"].where(g["MIN"] > 0, 240)
+    raw = pd.DataFrame({
+        "ORTG": 100 * g["PTS"] / poss, "DRTG": 100 * g["O_PTS"] / poss,
+        "PACE": poss * 48 / (minutes / 5),
+        "ALLOW_REB100": 100 * g["O_REB"] / poss, "ALLOW_AST100": 100 * g["O_AST"] / poss,
+        "ALLOW_3PM100": 100 * g["O_FG3M"] / poss, "ALLOW_3PA100": 100 * g["O_FG3A"] / poss,
+        "ALLOW_TOV100": 100 * g["O_TOV"] / poss, "ALLOW_FTA100": 100 * g["O_FTA"] / poss,
+        "ALLOW_FG_PCT": g["O_FGM"] / g["O_FGA"],
+        "FORCE_MISS100": 100 * (g["O_FGA"] - g["O_FGM"]) / poss,  # rebound opportunities created
+        "OWN_MISS100": 100 * (g["FGA"] - g["FGM"]) / poss,
+        "OREB_PCT": g["OREB"] / (g["OREB"] + g["O_DREB"]),
+        "DREB_PCT": g["DREB"] / (g["DREB"] + g["O_OREB"]),
+        "STL100": 100 * g["STL"] / poss, "BLK100": 100 * g["BLK"] / poss,
+        "AST_RATE": g["AST"] / g["FGM"],
+        "MARGIN": g["PTS"] - g["O_PTS"],
+    })
+    key = g["TEAM"]
+    for c in raw:
+        g[f"T_{c}"] = _ewm(raw[c], key, 20)
+    g["T_NETRTG"] = g["T_ORTG"] - g["T_DRTG"]
+    g["T_PACE_L5"] = _roll(raw["PACE"], key, 5)
+    return g
+
+
+def lineup_absence(players: pd.DataFrame) -> pd.DataFrame:
+    """Minutes / usage missing from each team in each game vs. its recent rotation.
+    Works for training (who actually played) and for projections (OUT list removed)."""
+    p = players.sort_values(["GAME_DATE", "GAME_ID"])
+    state: dict[str, dict] = {}
+    owner: dict = {}
+    rows = []
+    for (date, gid, team), gdf in p.groupby(["GAME_DATE", "GAME_ID", "TEAM"], sort=False):
+        st = state.setdefault(team, {})
+        present = set(gdf["PLAYER_ID"])
+        mm = mu = n = 0.0
+        star = 0.0
+        for pid, (ld, m, u) in st.items():
+            if pid not in present and (date - ld).days <= ABSENCE_WINDOW_DAYS and m >= CORE_MIN:
+                mm += m; mu += u; n += 1; star = max(star, u)
+        rows.append((gid, team, mm, mu, n, star))
+        for r in gdf.itertuples(index=False):
+            if pd.notna(r.MIN) and r.MIN > 0:
+                old = owner.get(r.PLAYER_ID)
+                if old and old != team:
+                    state.get(old, {}).pop(r.PLAYER_ID, None)
+                owner[r.PLAYER_ID] = team
+                pm, pu = st.get(r.PLAYER_ID, (None, r.MIN, r.USG_POSS))[1:]
+                a = 0.25
+                st[r.PLAYER_ID] = (date, (1 - a) * pm + a * r.MIN, (1 - a) * pu + a * r.USG_POSS)
+    return pd.DataFrame(rows, columns=["GAME_ID", "TEAM", "MISS_MIN", "MISS_USG",
+                                       "MISS_CORE_N", "MISS_TOP_USG"])
+
+
+def dvp_features(players: pd.DataFrame, g: pd.DataFrame) -> pd.DataFrame:
+    """Defense vs position: what each defense allows to G / F / C, relative to league."""
+    played = players[players["MIN"] > 0]
+    stats = ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "FPTS"]
+    agg = played.groupby(["OPP", "GAME_ID", "POS"])[stats].sum().unstack("POS")
+    agg.columns = [f"ALLOW_{p}_{s}" for s, p in agg.columns]
+    agg = agg.reset_index().rename(columns={"OPP": "TEAM"})
+    d = g[["TEAM", "GAME_ID", "GAME_DATE"]].merge(agg, on=["TEAM", "GAME_ID"], how="left")
+    d = d.sort_values(["TEAM", "GAME_DATE"]).reset_index(drop=True)
+    cols = [c for c in d.columns if c.startswith("ALLOW_")]
+    out = d[["TEAM", "GAME_ID"]].copy()
+    for c in cols:
+        sm = _ewm(d[c], d["TEAM"], 25)
+        league = d.groupby("GAME_DATE")[c].transform("mean")
+        league = league.groupby(d["GAME_DATE"]).first().sort_index().shift(1).ewm(span=200, ignore_na=True).mean()
+        out[c.replace("ALLOW_", "DVP_")] = sm / d["GAME_DATE"].map(league)
+    return out
+
+
+# ------------------------------------------------------------------ snapshots (tracking / zones)
+def _asof(df, snap, by, cols, prefix):
+    if snap is None or not len(snap):
+        return df
+    s = snap.copy()
+    s["SNAP_DATE"] = pd.to_datetime(s["SNAP_DATE"])
+    keep = [c for c in cols if c in s.columns]
+    if not keep:
+        return df
+    s = s[[by[1], "SNAP_DATE"] + keep].rename(columns={c: prefix + c for c in keep})
+    s = s.rename(columns={by[1]: by[0]}).sort_values("SNAP_DATE")
+    s[by[0]] = s[by[0]].astype(df[by[0]].dtype)
+    left = df.reset_index().sort_values("GAME_DATE")
+    left["_D"] = left["GAME_DATE"] - pd.Timedelta(days=1)
+    m = pd.merge_asof(left, s, left_on="_D", right_on="SNAP_DATE", by=by[0], direction="backward",
+                      tolerance=pd.Timedelta(days=400))
+    return m.drop(columns=["_D", "SNAP_DATE"]).set_index("index").sort_index()
+
+
+def tracking_features(df, snaps):
+    df = _asof(df, snaps.get("reb"), ("PLAYER_ID", "PLAYER_ID"),
+               ["REB_CHANCES", "REB_CHANCE_PCT", "REB_CONTEST_PCT", "AVG_REB_DIST",
+                "OREB_CHANCES", "DREB_CHANCES"], "TRK_")
+    df = _asof(df, snaps.get("pass"), ("PLAYER_ID", "PLAYER_ID"),
+               ["POTENTIAL_AST", "PASSES_MADE", "AST_POINTS_CREATED", "SECONDARY_AST"], "TRK_")
+    pz, tz = snaps.get("pzone"), snaps.get("tzone")
+    if pz is not None and tz is not None:
+        pz, tz = pz.copy(), tz.copy()
+        def zcol(frame, zone, stat):
+            if zone == "Corner 3":
+                cs = [c for c in frame.columns if c.endswith(f"|{stat}") and "Corner 3" in c]
+                return frame[cs].apply(pd.to_numeric, errors="coerce").sum(axis=1, min_count=1) if cs else np.nan
+            c = f"{zone}|{stat}"
+            return pd.to_numeric(frame[c], errors="coerce") if c in frame else np.nan
+        tot = sum(zcol(pz, z, "FGA") for z in ZONES.values())
+        for k, z in ZONES.items():
+            pz[f"ZSHARE_{k}"] = zcol(pz, z, "FGA") / tot
+            fgm, fga = zcol(tz, z, "OPP_FGM"), zcol(tz, z, "OPP_FGA")
+            tz[f"ZALLOW_{k}"] = fgm / fga
+        df = _asof(df, pz, ("PLAYER_ID", "PLAYER_ID"), [f"ZSHARE_{k}" for k in ZONES], "")
+        tz["TEAM"] = tz["TEAM_ABBREVIATION"] if "TEAM_ABBREVIATION" in tz else tz.get("TEAM_NAME")
+        tz2 = tz.rename(columns={"TEAM": "OPP"})
+        df = _asof(df, tz2, ("OPP", "OPP"), [f"ZALLOW_{k}" for k in ZONES], "OPP_")
+        league = {k: tz[f"ZALLOW_{k}"].mean() for k in ZONES}
+        if all(f"ZSHARE_{k}" in df for k in ZONES) and all(f"OPP_ZALLOW_{k}" in df for k in ZONES):
+            df["ZONE_MATCHUP_FG"] = sum(df[f"ZSHARE_{k}"] * df[f"OPP_ZALLOW_{k}"] for k in ZONES)
+            df["ZONE_MATCHUP_EDGE"] = sum(df[f"ZSHARE_{k}"] * (df[f"OPP_ZALLOW_{k}"] - league[k]) for k in ZONES)
+    return df
+
+
+# ------------------------------------------------------------------ player features
+def player_features(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.sort_values(["PLAYER_ID", "GAME_DATE"]).reset_index(drop=True)
+    key = df["PLAYER_ID"]
+    new = {}
+    for s in ROLL_STATS:
+        new[f"{s}_L3"] = _roll(df[s], key, 3)
+        new[f"{s}_L10"] = _roll(df[s], key, 10)
+        new[f"{s}_EWM8"] = _ewm(df[s], key, 8)
+        new[f"{s}_EWM30"] = _ewm(df[s], key, 30)
+    for s in ["PTS", "REB", "AST", "FG3M", "MIN", "FPTS"]:
+        new[f"{s}_STD10"] = _roll(df[s], key, 10, "std")
+    skey = _key(df, ["PLAYER_ID", "SEASON"])
+    for s in ["MIN", "PTS", "REB", "AST", "FG3M", "FPTS"]:
+        sh = _shift(df[s], skey)
+        new[f"{s}_SEASON"] = sh.groupby(skey, sort=False).expanding().mean().reset_index(level=0, drop=True).sort_index()
+    mins = df["MIN"].where(df["MIN"] > 0)
+    for s in RATE_STATS:
+        new[f"{s}_PER36"] = 36 * _ewm(df[s] / mins, key, 15)
+    new["USG_PER36"] = 36 * _ewm(df["USG_POSS"] / mins, key, 15)
+    new["FG3_PCT_EWM"] = _ewm(df["FG3M"], key, 40) / _ewm(df["FG3A"], key, 40)
+    new["FT_RATE_EWM"] = _ewm(df["FTA"], key, 20) / _ewm(df["FGA"], key, 20)
+    new["TS_PCT_EWM"] = _ewm(df["PTS"], key, 30) / (2 * _ewm(df["FGA"] + 0.44 * df["FTA"], key, 30))
+    new["MIN_TREND"] = new["MIN_L3"] - new["MIN_L10"]
+    new["MIN_LAST"] = _shift(df["MIN"], key)
+    new["GP_SEASON"] = df.groupby(skey, sort=False).cumcount()
+    last = _shift(df["GAME_DATE"], key)
+    new["DAYS_SINCE_PLAYED"] = (df["GAME_DATE"] - last).dt.days.clip(upper=30)
+    new["RETURNING"] = (new["DAYS_SINCE_PLAYED"] >= 8).astype(int)
+    # Home/away splits and history vs this opponent
+    hkey = _key(df, ["PLAYER_ID", "HOME"])
+    okey = _key(df, ["PLAYER_ID", "OPP"])
+    for s in ["PTS", "REB", "AST", "FG3M", "FPTS", "MIN"]:
+        new[f"{s}_LOC_SPLIT"] = _ewm(df[s], hkey, 25) - new[f"{s}_EWM30"]
+        new[f"{s}_VS_OPP"] = _ewm(df[s], okey, 4) - new[f"{s}_EWM30"]
+    new["N_VS_OPP"] = df.groupby(okey, sort=False).cumcount()
+    out = pd.concat([df, pd.DataFrame(new)], axis=1)
+    # share of team volume (role)
+    tfga = out.groupby(["GAME_ID", "TEAM"])["FGA"].transform("sum")
+    share = (out["FGA"] / tfga).where(out["MIN"] > 0)
+    out["FGA_SHARE_EWM"] = _ewm(share, key, 15)
+    return out
+
+
+# ------------------------------------------------------------------ assemble
+def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
+          vegas: pd.DataFrame | None = None) -> pd.DataFrame:
+    players = add_composites(players, scoring)
+    g = schedule_features(g)
+    g = rating_features(g)
+    absn = lineup_absence(players)
+    dvp = dvp_features(players, g)
+    df = player_features(players)
+
+    team_cols = ["REST_DAYS", "B2B", "THREE_IN_FOUR", "FOUR_IN_SIX", "GAMES_LAST6", "TRAVEL_MILES",
+                 "TZ_SHIFT", "TZ_SHIFT_EAST", "VENUE_ALT_FT", "HIGH_ALT_ROAD", "ROAD_TRIP_GAME",
+                 "HOME_STAND_GAME", "GAME_NUM"] + [c for c in g.columns if c.startswith("T_")]
+    tg = g[["TEAM", "GAME_ID"] + team_cols]
+    df = df.merge(tg, on=["TEAM", "GAME_ID"], how="left")
+    og = tg.rename(columns={c: "OPP_" + c for c in team_cols}).rename(columns={"TEAM": "OPP"})
+    df = df.merge(og, on=["OPP", "GAME_ID"], how="left")
+    df = df.merge(absn, on=["GAME_ID", "TEAM"], how="left")
+    df = df.merge(absn.rename(columns={"TEAM": "OPP", "MISS_MIN": "OPP_MISS_MIN", "MISS_USG": "OPP_MISS_USG",
+                                       "MISS_CORE_N": "OPP_MISS_CORE_N", "MISS_TOP_USG": "OPP_MISS_TOP_USG"}),
+                  on=["GAME_ID", "OPP"], how="left")
+    # DvP for the player's own position vs this opponent
+    dv = dvp.rename(columns={"TEAM": "OPP"})
+    df = df.merge(dv, on=["OPP", "GAME_ID"], how="left")
+    for s in ["PTS", "REB", "AST", "FG3M", "STL", "BLK", "FPTS"]:
+        df[f"DVP_{s}"] = np.select([df["POS"] == p for p in "GFC"],
+                                   [df.get(f"DVP_{p}_{s}", np.nan) for p in "GFC"], np.nan)
+    df = df.drop(columns=[c for c in df.columns if c.startswith("DVP_") and c.count("_") == 2]).copy()
+
+    # Game script: estimated team points and spread from ratings (Vegas overrides if given)
+    pace = (df["T_PACE"] + df["OPP_T_PACE"]) / 2
+    hc = np.where(df["HOME"] == 1, HOME_COURT_PTS, -HOME_COURT_PTS)
+    df["EST_TEAM_PTS"] = (df["T_ORTG"] + df["OPP_T_DRTG"]) / 2 * pace / 100 + hc
+    df["EST_OPP_PTS"] = (df["OPP_T_ORTG"] + df["T_DRTG"]) / 2 * pace / 100 - hc
+    df["EST_PACE"] = pace
+    if vegas is not None and len(vegas):
+        v = vegas.copy()
+        v["GAME_DATE"] = pd.to_datetime(v["DATE"])
+        v["V_TEAM_PTS"] = v["TOTAL"] / 2 - v["SPREAD"] / 2
+        v["V_OPP_PTS"] = v["TOTAL"] / 2 + v["SPREAD"] / 2
+        df = df.merge(v[["GAME_DATE", "TEAM", "V_TEAM_PTS", "V_OPP_PTS"]], on=["GAME_DATE", "TEAM"], how="left")
+        df["EST_TEAM_PTS"] = df["V_TEAM_PTS"].fillna(df["EST_TEAM_PTS"])
+        df["EST_OPP_PTS"] = df["V_OPP_PTS"].fillna(df["EST_OPP_PTS"])
+        df = df.drop(columns=["V_TEAM_PTS", "V_OPP_PTS"])
+    df["EST_TOTAL"] = df["EST_TEAM_PTS"] + df["EST_OPP_PTS"]
+    df["EST_SPREAD"] = df["EST_OPP_PTS"] - df["EST_TEAM_PTS"]
+    df["BLOWOUT_RISK"] = df["EST_SPREAD"].abs()
+    df["REST_ADV"] = df["REST_DAYS"] - df["OPP_REST_DAYS"]
+    # Interactions the trees benefit from seeing directly
+    df["USG_BOOST"] = df["MISS_USG"] * df["USG_PER36"] / 36
+    df["MIN_X_PACE"] = df["MIN_EWM8"] * df["EST_PACE"] / 100
+    df["REB_OPPORTUNITY"] = df["REB_PER36"] * (df["OPP_T_OWN_MISS100"] + df["T_FORCE_MISS100"]) / 100
+    df["MONTH"] = df["GAME_DATE"].dt.month
+    df["IS_G"] = (df["POS"] == "G").astype(int)
+    df["IS_C"] = (df["POS"] == "C").astype(int)
+    df = tracking_features(df, snaps)
+    return df.sort_values(["GAME_DATE", "GAME_ID", "PLAYER_ID"]).reset_index(drop=True)
+
+
+NON_FEATURES = {"SEASON_ID", "PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "TEAM_NAME",
+                "GAME_ID", "GAME_DATE", "MATCHUP", "WL", "VIDEO_AVAILABLE", "SEASON", "TEAM", "OPP",
+                "POS", "SEASON_TYPE", "FANTASY_PTS", "PLUS_MINUS", "FG_PCT", "FG3_PCT", "FT_PCT",
+                "PF", "FUTURE", "NICKNAME"}
+
+
+def feature_columns(df: pd.DataFrame) -> list[str]:
+    from config import BOX, TARGETS
+    same_game = set(BOX) | set(TARGETS) | {"USG_POSS", "FPTS"}
+    return [c for c in df.columns if c not in NON_FEATURES and c not in same_game
+            and pd.api.types.is_numeric_dtype(df[c])]

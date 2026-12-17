@@ -1,0 +1,90 @@
+"""Builds a phone-friendly, self-contained HTML research dashboard (dark theme):
+player list -> player page with game-log bars vs an editable line, hit rates,
+home/away averages, teammate shot-share donut, model projection and P(over)."""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pandas as pd
+
+from config import TARGETS
+
+STAT_LABEL = {"PTS": "Points", "REB": "Rebounds", "AST": "Assists", "FG3M": "3-Pointers",
+              "PRA": "Pts+Reb+Ast", "PR": "Pts+Reb", "PA": "Pts+Ast", "RA": "Reb+Ast",
+              "STL": "Steals", "BLK": "Blocks", "STOCKS": "Stl+Blk", "TOV": "Turnovers",
+              "MIN": "Minutes", "FPTS": "Fantasy Pts"}
+ORDER = ["PTS", "REB", "AST", "PRA", "FG3M", "PR", "PA", "RA", "STL", "BLK", "STOCKS", "TOV", "FPTS", "MIN"]
+DVP_FOR = {"PTS": "DVP_PTS", "REB": "DVP_REB", "AST": "DVP_AST", "FG3M": "DVP_FG3M",
+           "STL": "DVP_STL", "BLK": "DVP_BLK", "FPTS": "DVP_FPTS", "PRA": "DVP_FPTS"}
+
+
+def _r(x, d=1):
+    return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), d)
+
+
+def build_payload(df, model, proj_pred, props=None, roster=()):
+    hist = df[df["FUTURE"] == 0]
+    fut = df[df["FUTURE"] == 1].copy()
+    fut[[f"MU_{t}" for t in TARGETS]] = proj_pred[TARGETS].values
+    from main import norm, notes
+    props = props or {}
+    roster_n = {norm(n) for n in roster}
+    players = []
+    for r in fut.itertuples():
+        h = hist[hist["PLAYER_ID"] == r.PLAYER_ID].sort_values("GAME_DATE")
+        cur = h[h["SEASON"] == r.SEASON]
+        last = h.tail(20)
+        games = [dict(d=f"{g.GAME_DATE.month}/{g.GAME_DATE.day}", o=("vs " if g.HOME else "@") + g.OPP,
+                      **{t: _r(getattr(g, t), 1) for t in ORDER}) for g in last.itertuples()]
+        def avgs(x):
+            return {t: _r(x[t].mean()) for t in ORDER} if len(x) else {}
+        mates = fut[(fut["TEAM"] == r.TEAM) & (fut["GAME_ID"] == r.GAME_ID)]
+        share = mates[["PLAYER_NAME", "FGA_SHARE_EWM"]].dropna().sort_values("FGA_SHARE_EWM", ascending=False).head(5)
+        proj = {t: _r(getattr(r, f"MU_{t}"), 2) for t in ORDER}
+        book = {t: props[(norm(r.PLAYER_NAME), t)] for t in ORDER if (norm(r.PLAYER_NAME), t) in props}
+        book = {t: {k: (None if (isinstance(v, float) and not np.isfinite(v)) else v) for k, v in b.items()}
+                for t, b in book.items()}
+        lines = {t: book[t]["line"] if t in book else float(np.floor(proj[t] or 0) + 0.5) for t in ORDER}
+        players.append(dict(
+            id=int(r.PLAYER_ID), name=r.PLAYER_NAME, team=r.TEAM, opp=r.OPP, home=int(r.HOME), pos=r.POS,
+            date=r.GAME_DATE.strftime("%a %b %d"), mine=norm(r.PLAYER_NAME) in roster_n,
+            proj=proj, lines=lines, book=book, games=games, season=r.SEASON,
+            avg=dict(season=avgs(cur), home=avgs(cur[cur["HOME"] == 1]), away=avgs(cur[cur["HOME"] == 0]),
+                     vs=avgs(h[h["OPP"] == r.OPP].tail(6))),
+            vs_n=int((h["OPP"] == r.OPP).tail(6).sum()),
+            share=[dict(n=s.PLAYER_NAME, v=_r(100 * s.FGA_SHARE_EWM)) for s in share.itertuples()],
+            ctx=dict(rest=int(r.REST_DAYS) if pd.notna(r.REST_DAYS) else None, b2b=int(r.B2B),
+                     total=_r(r.EST_TOTAL, 0), spread=_r(r.EST_SPREAD), pace=_r(r.EST_PACE),
+                     miss=_r(r.MISS_MIN, 0), oppmiss=_r(r.OPP_MISS_MIN, 0), miles=_r(r.TRAVEL_MILES, 0),
+                     dvp={t: _r(100 * (getattr(r, c) - 1), 0) for t, c in DVP_FOR.items() if pd.notna(getattr(r, c, np.nan))}),
+            notes=notes(r)))
+    slate = fut["GAME_DATE"].min().strftime("%a %b %d") if len(fut) else ""
+    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate,
+                generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record())
+
+
+def load_record():
+    from config import OUT_DIR
+    f = OUT_DIR / "tracker_graded.csv"
+    if not f.exists():
+        return {"picks": []}
+    g = pd.read_csv(f)
+    g = g[g["result"].isin(["win", "loss", "push"])]
+    picks = [dict(date=str(r.game_date), player=r.player, stat=r.stat, line=float(r.line), pick=r.pick,
+                  prob=float(r.pick_prob), actual=_r(r.actual), result=r.result, units=round(float(r.units), 3))
+             for r in g.itertuples()]
+    return {"picks": picks}
+
+
+def render(payload, path, scoring=None, **extra):
+    """Writes the app (app_template.html + data) and a data.json for hosting later."""
+    from pathlib import Path
+    payload = dict(payload, scoring=(scoring or "espn").upper(), **extra)
+    data = json.dumps(payload, separators=(",", ":"), default=str).replace("</", "<\\/")
+    tpl = (Path(__file__).parent / "app_template.html").read_text(encoding="utf-8")
+    path.write_text(tpl.replace("/*DATA*/null", data), encoding="utf-8")
+    (path.parent / "data.json").write_text(json.dumps(payload, default=str), encoding="utf-8")
+    return path
+
+

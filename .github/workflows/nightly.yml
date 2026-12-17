@@ -1,0 +1,111 @@
+name: Nightly Hoop Lens
+
+on:
+  schedule:
+    - cron: "17 21 * * *"   # ~4:17 pm Eastern: props are usually posted
+    - cron: "43 23 * * *"   # ~6:43 pm Eastern: refresh before tip-off
+  workflow_dispatch:
+    inputs:
+      retrain:
+        description: "Retrain the model this run"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  TZ: America/New_York
+  NBA_HOME: ${{ github.workspace }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore saved data and pick history (state branch)
+        run: |
+          git fetch --depth 1 origin state && git checkout FETCH_HEAD -- data output || echo "First run: starting fresh"
+
+      - name: Restore trained model
+        uses: actions/cache/restore@v4
+        with:
+          path: models
+          key: model-${{ github.run_id }}
+          restore-keys: model-
+
+      - name: Download new games
+        run: python main.py update
+
+      - name: Retrain (no model yet, Sunday afternoon run, or asked for)
+        id: train
+        run: |
+          if [ ! -f models/predictor.joblib ] || [ "${{ inputs.retrain }}" = "true" ] || \
+             { [ "$(date +%u)" = "7" ] && [ "$(date -u +%H)" = "21" ]; }; then
+            python main.py train && echo "trained=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save trained model
+        if: steps.train.outputs.trained == 'yes'
+        uses: actions/cache/save@v4
+        with:
+          path: models
+          key: model-${{ github.run_id }}
+
+      - name: Grade yesterday's picks
+        run: python main.py grade
+
+      - name: Tonight's props (sportsbooks, then PrizePicks) and projections
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          if [ -n "$ODDS_API_KEY" ]; then
+            python main.py fetchprops || python main.py project
+          else
+            echo "No ODDS_API_KEY secret set - projections only."
+            python main.py project
+          fi
+
+      - name: Save data and pick history to the state branch
+        run: |
+          mkdir -p /tmp/state/output
+          cp -r data /tmp/state/
+          cp output/tracker_*.csv /tmp/state/output/ 2>/dev/null || true
+          cd /tmp/state
+          git init -q -b state
+          git config user.name "hoop-lens-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "state $(date +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" state
+
+      - name: Build the site
+        run: |
+          mkdir -p site
+          cp output/dashboard.html site/index.html
+          cp output/data.json site/ 2>/dev/null || true
+          cp output/tracker.html site/ 2>/dev/null || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
