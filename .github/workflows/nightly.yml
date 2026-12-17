@@ -1,6 +1,8 @@
 name: Nightly Hoop Lens
 
 on:
+  repository_dispatch:
+    types: [games-uploaded]  # the Chromebook signals right after uploading fresh games
   schedule:
     - cron: "17 21 * * *"   # ~4:17 pm Eastern: props are usually posted
     - cron: "43 23 * * *"   # ~6:43 pm Eastern: refresh before tip-off
@@ -41,9 +43,17 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Restore saved data and pick history (state branch)
+      - name: Get the games uploaded from the Chromebook (data branch)
         run: |
-          git fetch --depth 1 origin state && git checkout FETCH_HEAD -- data output || echo "First run: starting fresh"
+          if ! git fetch --depth 1 origin data; then
+            echo "::error::No game data yet. Run 'bash ~/nba_predictor/hooplens.sh' on the Chromebook to upload it."
+            exit 1
+          fi
+          git checkout FETCH_HEAD -- data
+
+      - name: Restore pick history (state branch)
+        run: |
+          git fetch --depth 1 origin state && git checkout FETCH_HEAD -- output || echo "No pick history yet"
 
       - name: Restore trained model
         uses: actions/cache/restore@v4
@@ -52,15 +62,15 @@ jobs:
           key: model-${{ github.run_id }}
           restore-keys: model-
 
-      - name: Download new games
-        run: python main.py update
-
-      - name: Retrain (no model yet, Sunday afternoon run, or asked for)
+      - name: Retrain (no model yet, model older than 6 days, or asked for)
         id: train
         run: |
-          if [ ! -f models/predictor.joblib ] || [ "${{ inputs.retrain }}" = "true" ] || \
-             { [ "$(date +%u)" = "7" ] && [ "$(date -u +%H)" = "21" ]; }; then
-            python main.py train && echo "trained=yes" >> "$GITHUB_OUTPUT"
+          stamp=$(cat models/stamp 2>/dev/null || echo 2000-01-01)
+          age=$(( ( $(date +%s) - $(date -d "$stamp" +%s) ) / 86400 ))
+          if [ ! -f models/predictor.joblib ] || [ "${{ inputs.retrain }}" = "true" ] || [ "$age" -gt 6 ]; then
+            python main.py train && date +%F > models/stamp && echo "trained=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "Model is $age days old - no retrain needed."
           fi
 
       - name: Save trained model
@@ -84,11 +94,11 @@ jobs:
             python main.py project
           fi
 
-      - name: Save data and pick history to the state branch
+      - name: Save pick history to the state branch
         run: |
           mkdir -p /tmp/state/output
-          cp -r data /tmp/state/
           cp output/tracker_*.csv /tmp/state/output/ 2>/dev/null || true
+          touch /tmp/state/output/.keep
           cd /tmp/state
           git init -q -b state
           git config user.name "hoop-lens-bot"

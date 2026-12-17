@@ -24,6 +24,32 @@ fi
 
 echo ">>> Step 1 of 3: getting last night's games ..."
 python main.py update
+
+# ---- Online app: upload the games to GitHub, which rebuilds the app by itself ----
+if [ -f github_token.txt ]; then
+  command -v git >/dev/null || { echo "Installing git (one time) ..."; sudo apt install -y git; }
+  echo ">>> Uploading games to GitHub ..."
+  TOKEN=$(tr -d ' \n' < github_token.txt)
+  REPO=$(cat github_repo.txt 2>/dev/null || echo lucasf2008/hoop-lens)
+  TMP=$(mktemp -d) && cp -r data "$TMP/" && cd "$TMP" && git init -q -b data && git add -A && \
+    git -c user.name="hoop-lens-chromebook" -c user.email="chromebook@hoop-lens.local" commit -qm "games $(date +%F)" && \
+    git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}" data && UPLOADED=1
+  cd - >/dev/null; rm -rf "$TMP"
+  if [ "$UPLOADED" = "1" ]; then
+    curl -s -o /dev/null -w "Started the online update (code %{http_code})\n" -X POST \
+      -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+      "https://api.github.com/repos/${REPO}/dispatches" -d '{"event_type":"games-uploaded"}'
+    echo
+    echo "=============================================="
+    echo " DONE! Games uploaded. Your online app updates"
+    echo " itself in about 5-10 minutes (longer on the"
+    echo " first run while it trains):"
+    echo "   https://${REPO%%/*}.github.io/${REPO##*/}/"
+    echo "=============================================="
+    exit 0
+  fi
+  echo "Upload to GitHub failed - check github_token.txt. Building the app here instead."
+fi
 echo ">>> Step 2 of 3: grading yesterday's picks ..."
 python main.py grade
 echo ">>> Step 3 of 3: tonight's props and projections ..."
