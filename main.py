@@ -90,6 +90,8 @@ def assemble(raw=None, scoring=DEFAULT_SCORING, dates=None, out_names=(), vegas=
             auto_out = []
         if auto_out:
             print("Injury report applied: Out/Doubtful players removed from tonight")
+        else:
+            print("WARNING: no fresh injury report (missing or >20 h old) - teammates-out boosts are OFF tonight")
         fp, fut_t = future_rows(players, sched, dates, list(out_names) + auto_out)
         if fp.empty:
             raise SystemExit(f"No unplayed games found on {', '.join(str(d.date()) for d in dates)}")

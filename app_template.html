@@ -263,7 +263,8 @@ const av=(p,side)=>{const c=TC[p.team]||[`hsl(${hue(p.team)} 45% 32%)`,'#111'];r
 function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!=='UNDER';
  const hr=(()=>{const a=p.games.slice(-10).filter(x=>x[s]!=null);return a.length?a.filter(x=>x[s]>L).length/a.length:null})();
  if(dv!=null&&Math.abs(dv)>=5)o.push([(dv>0?'Soft':'Tough')+` D vs ${p.pos} ${dv>0?'+':''}${dv}%`,(dv>0)===over]);
- if(c.miss>=18)o.push([`${c.miss} min open on ${p.team}`,over]);
+ if(c.missf!=null&&c.missf>=15)o.push([`${c.missf} min open on ${p.team} · new tonight`,over]);
+ else if(c.missf==null&&c.miss>=18)o.push([`${c.miss} min open on ${p.team}`,over]);
  if(c.oppmiss>=25)o.push(['Opponent short-handed',over]);
  if(hr!=null&&(hr>=.7||hr<=.3)){const n=Math.round((over?hr:1-hr)*10);o.push([`${over?'Over':'Under'} in ${n}/10 lately`,n>=7])}
  if(c.total>=234)o.push([`High total ${c.total}`,over]);else if(c.total&&c.total<=214)o.push([`Low total ${c.total}`,!over]);

@@ -48,6 +48,7 @@ COUNT_TARGETS = {"PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV", "PRA", "PR", 
 # A player is a "core" rotation piece (whose absence matters) above this many minutes.
 CORE_MIN = 20.0
 ABSENCE_WINDOW_DAYS = 21
+FRESH_GAMES = 2  # a teammate out <= this many games in a row (tonight included) is a 'fresh' absence
 HOME_COURT_PTS = 1.4  # per team, applied +/- when estimating team totals
 
 MODEL_PARAMS = dict(learning_rate=0.04, max_iter=600, max_leaf_nodes=31,

@@ -22,7 +22,10 @@ import pandas as pd
 
 warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)
 
-from config import (ABSENCE_WINDOW_DAYS, ARENAS, BOX, CORE_MIN, HOME_COURT_PTS, SCORING)
+from config import (ABSENCE_WINDOW_DAYS, ARENAS, BOX, CORE_MIN, FRESH_GAMES, HOME_COURT_PTS, SCORING)
+
+ABSENCE_COLS = ["MISS_MIN", "MISS_USG", "MISS_CORE_N", "MISS_TOP_USG",
+                "MISS_MIN_FRESH", "MISS_USG_FRESH", "MISS_CORE_N_FRESH", "MISS_MIN_STALE", "MISS_USG_STALE"]
 from fetch import season_of
 
 ROLL_STATS = ["MIN", "PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV",
@@ -190,31 +193,41 @@ def rating_features(g: pd.DataFrame) -> pd.DataFrame:
 
 def lineup_absence(players: pd.DataFrame) -> pd.DataFrame:
     """Minutes / usage missing from each team in each game vs. its recent rotation.
-    Works for training (who actually played) and for projections (OUT list removed)."""
+    Works for training (who actually played) and for projections (OUT list removed).
+
+    Each missing core player is also tagged by how many team games in a row he has now missed
+    (tonight included). FRESH = missed <= FRESH_GAMES: his minutes/usage are newly open and not yet
+    in teammates' recent averages. STALE = longer: the rolling/EWM form features already reflect it."""
     p = players.sort_values(["GAME_DATE", "GAME_ID"])
     state: dict[str, dict] = {}
+    gnum: dict[str, int] = {}
     owner: dict = {}
     rows = []
     for (date, gid, team), gdf in p.groupby(["GAME_DATE", "GAME_ID", "TEAM"], sort=False):
         st = state.setdefault(team, {})
+        k = gnum[team] = gnum.get(team, 0) + 1          # this team's game number
         present = set(gdf["PLAYER_ID"])
         mm = mu = n = 0.0
         star = 0.0
-        for pid, (ld, m, u) in st.items():
+        fm = fu = fn = sm = su = 0.0
+        for pid, (ld, m, u, lk) in st.items():
             if pid not in present and (date - ld).days <= ABSENCE_WINDOW_DAYS and m >= CORE_MIN:
                 mm += m; mu += u; n += 1; star = max(star, u)
-        rows.append((gid, team, mm, mu, n, star))
+                if k - lk <= FRESH_GAMES:                # games missed in a row, tonight included
+                    fm += m; fu += u; fn += 1
+                else:
+                    sm += m; su += u
+        rows.append((gid, team, mm, mu, n, star, fm, fu, fn, sm, su))
         for r in gdf.itertuples(index=False):
             if pd.notna(r.MIN) and r.MIN > 0:
                 old = owner.get(r.PLAYER_ID)
                 if old and old != team:
                     state.get(old, {}).pop(r.PLAYER_ID, None)
                 owner[r.PLAYER_ID] = team
-                pm, pu = st.get(r.PLAYER_ID, (None, r.MIN, r.USG_POSS))[1:]
+                pm, pu = st.get(r.PLAYER_ID, (None, r.MIN, r.USG_POSS, None))[1:3]
                 a = 0.25
-                st[r.PLAYER_ID] = (date, (1 - a) * pm + a * r.MIN, (1 - a) * pu + a * r.USG_POSS)
-    return pd.DataFrame(rows, columns=["GAME_ID", "TEAM", "MISS_MIN", "MISS_USG",
-                                       "MISS_CORE_N", "MISS_TOP_USG"])
+                st[r.PLAYER_ID] = (date, (1 - a) * pm + a * r.MIN, (1 - a) * pu + a * r.USG_POSS, k)
+    return pd.DataFrame(rows, columns=["GAME_ID", "TEAM"] + ABSENCE_COLS)
 
 
 def dvp_features(players: pd.DataFrame, g: pd.DataFrame) -> pd.DataFrame:
@@ -362,8 +375,7 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
     og = tg.rename(columns={c: "OPP_" + c for c in team_cols}).rename(columns={"TEAM": "OPP"})
     df = df.merge(og, on=["OPP", "GAME_ID"], how="left")
     df = df.merge(absn, on=["GAME_ID", "TEAM"], how="left")
-    df = df.merge(absn.rename(columns={"TEAM": "OPP", "MISS_MIN": "OPP_MISS_MIN", "MISS_USG": "OPP_MISS_USG",
-                                       "MISS_CORE_N": "OPP_MISS_CORE_N", "MISS_TOP_USG": "OPP_MISS_TOP_USG"}),
+    df = df.merge(absn.rename(columns={"TEAM": "OPP", **{c: "OPP_" + c for c in ABSENCE_COLS}}),
                   on=["GAME_ID", "OPP"], how="left")
     # DvP for the player's own position vs this opponent
     dv = dvp.rename(columns={"TEAM": "OPP"})
@@ -394,6 +406,7 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
     df["REST_ADV"] = df["REST_DAYS"] - df["OPP_REST_DAYS"]
     # Interactions the trees benefit from seeing directly
     df["USG_BOOST"] = df["MISS_USG"] * df["USG_PER36"] / 36
+    df["USG_BOOST_FRESH"] = df["MISS_USG_FRESH"] * df["USG_PER36"] / 36
     df["MIN_X_PACE"] = df["MIN_EWM8"] * df["EST_PACE"] / 100
     df["REB_OPPORTUNITY"] = df["REB_PER36"] * (df["OPP_T_OWN_MISS100"] + df["T_FORCE_MISS100"]) / 100
     # Expected blocks / steals = player's rate x minutes x how much the opponent feeds that stat
