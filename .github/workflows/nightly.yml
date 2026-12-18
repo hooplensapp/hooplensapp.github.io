@@ -5,6 +5,7 @@ on:
     types: [games-uploaded]  # the Chromebook signals right after uploading fresh games
   schedule:
     - cron: "43 23 * * *"   # ~6:43 pm Eastern: pull tonight's lines (once a day, saves credits)
+    - cron: "37 13 * * *"   # ~8:37 am Eastern: grade last night's picks from ESPN box scores
   workflow_dispatch:
     inputs:
       retrain:
@@ -50,6 +51,13 @@ jobs:
             exit 1
           fi
           git checkout FETCH_HEAD -- data
+
+      - name: Fill in finished games from ESPN (works without the Chromebook)
+        run: |
+          python espn.py || echo "ESPN fill skipped"
+          mkdir -p /tmp/data && cp -r data /tmp/data/ && cd /tmp/data && git init -q -b data && git add -A && \
+          git -c user.name=hoop-lens-bot -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "games $(date +%F) (espn fill)" && \
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" data || true
 
       - name: Restore pick history (state branch)
         run: |

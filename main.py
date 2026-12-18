@@ -47,7 +47,9 @@ def current_seasons(n=3):
 def future_rows(players, sched, dates, out_names):
     games = sched[sched["GAME_DATE"].isin(dates)]
     played = set(players["GAME_ID"])
+    done = set(pd.to_datetime(players["GAME_DATE"]).dt.strftime("%Y-%m-%d") + "|" + players["TEAM"].astype(str))
     games = games[~games["GAME_ID"].astype(str).str.zfill(10).isin(played)]
+    games = games[~(pd.to_datetime(games["GAME_DATE"]).dt.strftime("%Y-%m-%d") + "|" + games["HOME"].astype(str)).isin(done)]
     last = players.sort_values("GAME_DATE").groupby("PLAYER_ID").tail(1)
     first = min(dates)
     last = last[(first - last["GAME_DATE"]).dt.days <= 21]
