@@ -269,6 +269,16 @@ def main():
             print(res.drop(columns=["over_odds", "under_odds"], errors="ignore").to_string(index=False))
             res.to_csv(OUT_DIR / f"props_{a.date}.csv", index=False)
             ok = res[res["pick"].notna()] if "pick" in res else res.iloc[0:0]
+            now = pd.Timestamp.now(tz="America/New_York")
+            locked = str(a.date) <= now.strftime("%Y-%m-%d") and (now.hour, now.minute) >= (18, 50)
+            if locked:
+                print("Picks are locked after 6:50 pm ET (games tipping off) - record not changed.")
+                ok = ok.iloc[0:0]
+            elif len(ok):
+                dropped = tracker.clear_day(a.date)  # this run is tonight's official card
+                gone = dropped - len(ok)
+                if dropped:
+                    print(f"Replaced {dropped} earlier picks for {a.date}" + (f" ({gone} fewer now: scratches / minute changes)" if gone > 0 else ""))
             if len(ok):
                 tracker.log_picks(ok)
                 print(f"Logged {len(ok)} picks to the tracker. Run `python main.py grade` after the games.")

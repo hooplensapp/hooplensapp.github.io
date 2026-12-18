@@ -5,6 +5,7 @@ on:
     types: [games-uploaded]  # the Chromebook signals right after uploading fresh games
   schedule:
     - cron: "57 19 * * *"   # ~2:57 pm Eastern: pull tonight's lines (once a day)
+    - cron: "7 23 * * *"    # ~6:07 pm Eastern: scratch check - new injury report, same lines (no credits)
     - cron: "37 13 * * *"   # ~8:37 am Eastern: grade last night's picks from ESPN box scores
   workflow_dispatch:
     inputs:

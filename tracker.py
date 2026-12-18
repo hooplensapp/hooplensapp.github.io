@@ -122,6 +122,18 @@ def fit_blend(graded, min_picks=300):
     return best[0]
 
 
+def clear_day(date):
+    """Drop picks already logged for this date, so the latest run (e.g. the 6 pm scratch check)
+    is the night's official card: scratched or downgraded players fall off the record."""
+    if not PICKS.exists():
+        return 0
+    old = pd.read_csv(PICKS)
+    d = str(pd.to_datetime(date).date())
+    keep = old[pd.to_datetime(old["game_date"]).dt.strftime("%Y-%m-%d") != d]
+    keep.to_csv(PICKS, index=False)
+    return len(old) - len(keep)
+
+
 def log_picks(rows: pd.DataFrame):
     """Latest pull wins: if a line moved since the earlier pull, the newer pick replaces the
     older one, so each player+stat counts once per night in the record."""
