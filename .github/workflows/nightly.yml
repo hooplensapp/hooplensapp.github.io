@@ -4,7 +4,8 @@ on:
   repository_dispatch:
     types: [games-uploaded]  # the Chromebook signals right after uploading fresh games
   schedule:
-    - cron: "43 23 * * *"   # ~6:43 pm Eastern: pull tonight's lines (once a day, saves credits)
+    - cron: "47 17 * * *"   # ~12:47 pm Eastern: pull tonight's lines (once a day, saves credits)
+    - cron: "43 23 * * *"   # ~6:43 pm Eastern: refresh injuries + board on the saved lines (no credits)
     - cron: "37 13 * * *"   # ~8:37 am Eastern: grade last night's picks from ESPN box scores
   workflow_dispatch:
     inputs:
@@ -105,10 +106,10 @@ jobs:
           elif [ -z "$ODDS_API_KEY" ]; then
             echo "No ODDS_API_KEY secret set - projections only."
             python main.py project
-          elif [ "$(date +%-H)" -ge 18 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+          elif [ "$(date +%-H)" -ge 12 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             python main.py fetchprops || python main.py project
           else
-            echo "Before 6 pm Eastern - projections only; lines are pulled at ~6:43 pm."
+            echo "Before noon Eastern - projections only; lines are pulled at ~12:47 pm."
             python main.py project
           fi
 
