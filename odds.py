@@ -22,7 +22,7 @@ MARKETS = {"player_points": "PTS", "player_rebounds": "REB", "player_assists": "
            "player_points_rebounds": "PR", "player_points_assists": "PA",
            "player_rebounds_assists": "RA", "player_blocks_steals": "STOCKS"}
 SHORT = {v: k for k, v in MARKETS.items()}
-DEFAULT_MARKETS = ["PRA", "PTS"]
+DEFAULT_MARKETS = ["PRA", "PTS", "REB", "AST", "PA", "RA", "PR", "FG3M"]  # priority order: strongest first
 DFS_BOOKS = {"prizepicks", "underdog", "pick6", "parlayplay", "dabble_us_dfs", "betr_us_dfs"}
 DEFAULT_BOOKS = ["draftkings", "fanduel", "hardrockbet", "betmgm", "williamhill_us",
                  "espnbet", "betrivers", "fanatics", "bovada", "betonlineag"]
@@ -51,6 +51,17 @@ def _get(url, params):
     return r.json(), r.headers
 
 
+def affordable(stats, n_games, remaining, date, reserve=10):
+    """How many markets we can pull tonight and still last the month (stats are in priority order)."""
+    if remaining is None or n_games == 0:
+        return stats[:2]
+    d = pd.Timestamp(date)
+    days_left = (d + pd.offsets.MonthEnd(0)).day - d.day + 1
+    per_night = max(0, (int(remaining) - reserve)) / days_left
+    k = int(per_night // n_games)
+    return stats[:max(1, min(len(stats), k))]
+
+
 def tonight_events(date: pd.Timestamp, key: str) -> list[dict]:
     evs, _ = _get(f"{API}/events", {"apiKey": key})  # free: costs no credits
     out = []
@@ -59,6 +70,11 @@ def tonight_events(date: pd.Timestamp, key: str) -> list[dict]:
         if et.date() == date.date():
             out.append(e)
     return out
+
+
+def _events_with_headers(key):
+    js, hdr = _get(f"{API}/events", {"apiKey": key})
+    return js or [], hdr
 
 
 def parse_event(js: dict, books: list[str]) -> list[dict]:
@@ -95,10 +111,18 @@ def parse_event(js: dict, books: list[str]) -> list[dict]:
 
 def fetch_props(date: pd.Timestamp, stats=DEFAULT_MARKETS, books=DEFAULT_BOOKS) -> pd.DataFrame:
     key = api_key()
-    events = tonight_events(date, key)
+    events, hdr = _events_with_headers(key)
+    events = [e for e in events if pd.Timestamp(e["commence_time"]).tz_convert("America/New_York").date() == date.date()]
     if not events:
         raise SystemExit(f"No NBA games found on {date.date()} at The Odds API.")
-    markets = ",".join(SHORT[s] for s in stats if s in SHORT)
+    stats = [s for s in stats if s in SHORT]
+    remaining = hdr.get("x-requests-remaining")
+    picked = affordable(stats, len(events), remaining, date)
+    if len(picked) < len(stats):
+        print(f"Credit budget: {remaining} left this month -> pulling {', '.join(picked)} tonight "
+              f"(skipping {', '.join(stats[len(picked):])} to last the month)")
+    stats = picked
+    markets = ",".join(SHORT[s] for s in stats)
     rows, left = [], None
     print(f"{len(events)} games tonight; fetching {markets} "
           f"(about {len(events) * len(stats)} credits) ...")

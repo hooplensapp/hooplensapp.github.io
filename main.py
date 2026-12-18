@@ -167,7 +167,7 @@ def main():
     ap.add_argument("--scoring", default=DEFAULT_SCORING)
     ap.add_argument("--seasons", nargs="*")
     ap.add_argument("--no-snapshots", action="store_true")
-    ap.add_argument("--stats", default="PRA,PTS", help="fetchprops: e.g. PRA,PTS,REB,AST")
+    ap.add_argument("--stats", default="PRA,PTS,REB,AST,PA,RA,PR,FG3M", help="fetchprops: stats in priority order; trimmed to the credit budget")
     ap.add_argument("--books", default="", help="fetchprops: e.g. draftkings,fanduel or prizepicks")
     a = ap.parse_args()
     OUT_DIR.mkdir(exist_ok=True)
