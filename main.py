@@ -187,6 +187,12 @@ def main():
         if lines.empty:
             raise SystemExit("No prop lines posted yet - books usually post them by the afternoon.")
         a.file = str(OUT_DIR / f"props_{a.date}_lines.csv")
+        prev = OUT_DIR / f"props_{a.date}_lines.csv"
+        if prev.exists():  # an earlier pull today: keep its stats that this pull didn't re-check
+            old = pd.read_csv(prev)
+            fresh = set(zip(lines["player"], lines["stat"]))
+            old = old[[(p, s_) not in fresh and s_ not in set(lines["stat"]) for p, s_ in zip(old["player"], old["stat"])]]
+            lines = pd.concat([lines, old], ignore_index=True)
         lines.to_csv(a.file, index=False)
         lines.to_csv(OUT_DIR.parent / "props_today.csv", index=False)
         a.cmd = "props"
