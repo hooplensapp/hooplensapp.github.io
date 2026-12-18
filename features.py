@@ -275,11 +275,14 @@ def tracking_features(df, snaps):
             fgm, fga = zcol(tz, z, "OPP_FGM"), zcol(tz, z, "OPP_FGA")
             tz[f"ZALLOW_{k}"] = fgm / fga
         df = _asof(df, pz, ("PLAYER_ID", "PLAYER_ID"), [f"ZSHARE_{k}" for k in ZONES], "")
-        codes = dict(zip(df["TEAM_ID"], df["TEAM"])) if "TEAM_ID" in df else {}
+        codes = {}
+        if "TEAM_ID" in df:
+            known = df.loc[df["TEAM_ID"].notna(), ["TEAM_ID", "TEAM"]].drop_duplicates("TEAM_ID", keep="last")
+            codes = {int(t): c for t, c in zip(known["TEAM_ID"], known["TEAM"])}
         if "TEAM_ABBREVIATION" in tz:
             tz["TEAM"] = tz["TEAM_ABBREVIATION"]
         elif "TEAM_ID" in tz and codes:
-            tz["TEAM"] = tz["TEAM_ID"].map(codes)
+            tz["TEAM"] = pd.to_numeric(tz["TEAM_ID"], errors="coerce").map(lambda t: codes.get(int(t)) if pd.notna(t) else None)
         else:
             tz["TEAM"] = np.nan
         tz = tz.dropna(subset=["TEAM"])
