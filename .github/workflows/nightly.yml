@@ -47,7 +47,8 @@ jobs:
 
       - name: Get the games uploaded from the Chromebook (data branch)
         run: |
-          if ! git fetch --depth 1 origin data; then
+          for i in 1 2 3; do git fetch --depth 1 origin data && break; sleep 20; done
+          if ! git rev-parse -q --verify FETCH_HEAD >/dev/null; then
             echo "::error::No game data yet. Run 'bash ~/nba_predictor/hooplens.sh' on the Chromebook to upload it."
             exit 1
           fi
@@ -62,7 +63,16 @@ jobs:
 
       - name: Restore pick history (state branch)
         run: |
-          git fetch --depth 1 origin state && git checkout FETCH_HEAD -- output || echo "No pick history yet"
+          ok=""
+          for i in 1 2 3; do
+            git fetch --depth 1 origin state && git checkout FETCH_HEAD -- output && ok=1 && break
+            sleep 20
+          done
+          if [ -z "$ok" ]; then
+            set +e; git ls-remote --exit-code --heads origin state >/dev/null; rc=$?; set -e
+            if [ "$rc" = "2" ]; then echo "No pick history yet"
+            else echo "::error::Couldn't load the pick history (GitHub hiccup). Stopping so it isn't overwritten."; exit 1; fi
+          fi
 
       - name: Restore trained model
         uses: actions/cache/restore@v4
