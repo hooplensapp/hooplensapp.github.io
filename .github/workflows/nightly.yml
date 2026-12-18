@@ -119,11 +119,13 @@ jobs:
 
       - name: Build the site
         run: |
-          mkdir -p site
-          cp output/dashboard.html site/index.html
-          cp output/data.json site/ 2>/dev/null || true
-          cp output/tracker.html site/ 2>/dev/null || true
-          cp icon-180.png icon-512.png manifest.webmanifest logo.svg site/
+          mkdir -p site/app
+          cp landing.html site/index.html
+          cp site.json site/
+          cp output/dashboard.html site/app/index.html
+          cp output/data.json site/ && cp output/data.json site/app/
+          cp output/tracker.html site/app/ 2>/dev/null || true
+          for d in site site/app; do cp icon-180.png icon-512.png manifest.webmanifest logo.svg $d/; done
 
       - name: Make tonight's share images
         run: |
