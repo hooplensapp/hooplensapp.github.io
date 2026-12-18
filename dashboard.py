@@ -93,6 +93,14 @@ def load_record():
     return {"picks": picks}
 
 
+def _blend_w():
+    try:
+        import tracker
+        return tracker.blend_w()
+    except Exception:  # noqa: BLE001
+        return 0.35
+
+
 def render(payload, path, scoring=None, **extra):
     """Writes the app (app_template.html + data) and a data.json for hosting later."""
     import os
@@ -103,7 +111,7 @@ def render(payload, path, scoring=None, **extra):
     except Exception:  # noqa: BLE001
         pass
     payload = dict(payload, scoring=(scoring or "espn").upper(), share=bool(os.environ.get("HL_SITE")),
-                   waitlist=site.get("waitlist") or None, **extra)
+                   waitlist=site.get("waitlist") or None, blend=_blend_w(), **extra)
     data = json.dumps(payload, separators=(",", ":"), default=str).replace("</", "<\\/")
     tpl = (Path(__file__).parent / "app_template.html").read_text(encoding="utf-8")
     path.write_text(tpl.replace("/*DATA*/null", data), encoding="utf-8")

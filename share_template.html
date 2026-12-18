@@ -52,7 +52,9 @@ function pOver(s,mu,L,mins){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind==='n
  if(d.pa!=null){const q=Math.min(1-1e-4,Math.max(1e-4,r));r=1/(1+Math.exp(-(d.pa*Math.log(q/(1-q))+d.pb)))}return r}
  const sd=d.a+d.b*mu;return .5*(1-erf((L-mu)/(sd*Math.SQRT2)))}
 const imp=o=>o==null?.5238:(o>0?100/(o+100):-o/(-o+100));
-function pick(p,s,b){const po=pOver(s,p.proj[s],b.line,p.proj.MIN),be=b.dfs?.542:null,eo=po-(be??imp(b.over)),eu=(1-po)-(be??imp(b.under));return eo>=eu?{side:'OVER',prob:po,edge:eo}:{side:'UNDER',prob:1-po,edge:eu}}
+const W=D.blend??.35;
+function mkt(b){if(b.dfs)return .5;const io=b.over!=null?imp(b.over):null,iu=b.under!=null?imp(b.under):null;return io!=null&&iu!=null?io/(io+iu):io!=null?io-.024:iu!=null?1-(iu-.024):.5}
+function pick(p,s,b){const po=pOver(s,p.proj[s],b.line,p.proj.MIN),pf=W*po+(1-W)*mkt(b),be=b.dfs?.542:null,eo=pf-(be??imp(b.over)),eu=(1-pf)-(be??imp(b.under));return eo>=eu?{side:'OVER',prob:pf,edge:eo}:{side:'UNDER',prob:1-pf,edge:eu}}
 const TC=/*TC*/{};
 const odd=o=>o==null?'':(o>0?'+':'')+o;
 const LAB={PTS:'PTS',REB:'REB',AST:'AST',PRA:'PRA',PR:'P+R',PA:'P+A',RA:'R+A',FG3M:'3PM',STL:'STL',BLK:'BLK',STOCKS:'STL+BLK',TOV:'TOV',FPTS:'FPTS'};

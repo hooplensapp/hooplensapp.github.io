@@ -250,8 +250,13 @@ function pOver(s,mu,L,mins){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind==='n
  const sd=d.a+d.b*mu;return .5*(1-erf((L-mu)/(sd*Math.SQRT2)))}
 const sdF=mu=>{const d=D.disp.FPTS;return d.a+d.b*mu};
 const imp=o=>o==null?.5238:(o>0?100/(o+100):-o/(-o+100));
+const W=D.blend??.35,PLAY=.03;
+function mkt(b){if(!b)return null;if(b.dfs)return .5;const io=b.over!=null?imp(b.over):null,iu=b.under!=null?imp(b.under):null;
+ return io!=null&&iu!=null?io/(io+iu):io!=null?io-.024:iu!=null?1-(iu-.024):.5}
 function pick(p,s,L){const mu=p.proj[s],po=pOver(s,mu,L,p.proj.MIN),b=p.book&&p.book[s]&&p.book[s].line===L?p.book[s]:null,be=b&&b.dfs?.542:null;
- const eo=po-(be??imp(b?b.over:null)),eu=(1-po)-(be??imp(b?b.under:null));return eo>=eu?{side:'OVER',prob:po,edge:eo}:{side:'UNDER',prob:1-po,edge:eu}}
+ const pm=mkt(b),pf=pm==null?po:W*po+(1-W)*pm;
+ const eo=pf-(be??imp(b?b.over:null)),eu=(1-pf)-(be??imp(b?b.under:null));
+ return eo>=eu?{side:'OVER',prob:pf,edge:eo,model:po,market:pm}:{side:'UNDER',prob:1-pf,edge:eu,model:1-po,market:pm==null?null:1-pm}}
 const pct=v=>Math.round(v*100)+'%',odd=o=>o==null?'':(o>0?'+':'')+o;
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const TC={ATL:['#E03A3E','#26282A'],BOS:['#007A33','#BA9653'],BKN:['#2b2b2b','#000'],CHA:['#1D1160','#00788C'],CHI:['#CE1141','#000'],CLE:['#860038','#FDBB30'],DAL:['#00538C','#002B5E'],DEN:['#0E2240','#FEC524'],DET:['#C8102E','#1D42BA'],GSW:['#1D428A','#FFC72C'],HOU:['#CE1141','#000'],IND:['#002D62','#FDBB30'],LAC:['#C8102E','#1D428A'],LAL:['#552583','#FDB927'],MEM:['#5D76A9','#12173F'],MIA:['#98002E','#F9A01B'],MIL:['#00471B','#EEE1C6'],MIN:['#0C2340','#78BE20'],NOP:['#0C2340','#C8102E'],NYK:['#006BB6','#F58426'],OKC:['#007AC1','#EF3B24'],ORL:['#0077C0','#000'],PHI:['#006BB6','#ED174C'],PHX:['#1D1160','#E56020'],POR:['#E03A3E','#000'],SAC:['#5A2D81','#63727A'],SAS:['#3a3f44','#000'],TOR:['#CE1141','#000'],UTA:['#3E2680','#79A3DC'],WAS:['#002B5C','#E31837']};
@@ -275,15 +280,15 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.book?'book':bk.dfs?'dfs':
  let rows;
  if(S.mode==='proj'){rows=D.players.filter(p=>p.proj.MIN>=14).map(p=>({p,L:p.lines[S.stat],k:pick(p,S.stat,p.lines[S.stat])})).sort((a,b)=>b.p.proj[S.stat]-a.p.proj[S.stat])}
  else rows=D.players.filter(p=>p.book&&p.book[S.stat]&&!!p.book[S.stat].dfs===(S.mode==='dfs')&&p.proj.MIN>=MINP).map(p=>{const b=p.book[S.stat];return {p,b,L:b.line,k:pick(p,S.stat,b.line)}}).sort((a,b)=>rankKey(b.k)-rankKey(a.k));
- const good=rows.filter(r=>S.mode!=='proj'&&r.k.edge>=.04).length;
+ const good=rows.filter(r=>S.mode!=='proj'&&r.k.edge>=PLAY).length;
  const statsWith=ORDER.filter(s=>S.mode==='proj'||D.players.some(p=>p.book&&p.book[s]&&!!p.book[s].dfs===(S.mode==='dfs')));
  if(!statsWith.includes(S.stat)&&statsWith.length)S.stat=statsWith[0];
- const card=r=>{const {p,k,L,b}=r,cls=S.mode==='proj'?'n':k.edge>=.04||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#3dffa8':cls==='u'?'#ff4d73':'#8590b0';
+ const card=r=>{const {p,k,L,b}=r,cls=S.mode==='proj'?'n':k.edge>=PLAY||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#3dffa8':cls==='u'?'#ff4d73':'#8590b0';
   const ws=S.mode==='proj'?[]:why(p,S.stat,L,k.side);if(S.mode!=='proj'&&k.edge>CAP)ws.unshift(['Line looks off · check news',false]);
   return `<button class="card play glow" data-id="${p.id}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${p.mine?'<span class="star">★</span> ':''}${esc(p.name)}</div>
   <div class="sub">${p.home?'vs':'@'} ${esc(p.opp)} · ${b?esc(bkn(b.book))+(b.dfs?'':' '+odd(k.side==='OVER'?b.over:b.under)):'proj '+p.proj[S.stat].toFixed(1)}</div></div>
   <div class="side">${S.mode==='proj'?`<div class="call">${p.proj[S.stat].toFixed(1)}</div><div class="conf">${LAB[S.stat]}</div>`:
-  `<div class="call ${cls}">${k.side==='OVER'?'O':'U'} ${L}${k.edge>=.04?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
+  `<div class="call ${cls}">${k.side==='OVER'?'O':'U'} ${L}${k.edge>=PLAY?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
   <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}</div>`}</div>${ws.length?`<div class="why" style="grid-column:2/-1">${ws.map(w=>`<span class="${w[1]?'':'neg'}">${esc(w[0])}</span>`).join('')}</div>`:''}</button>`};
  const free=S.pro?rows:rows.slice(0,FREE),rest=S.pro?[]:rows.slice(FREE);
  app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
@@ -362,7 +367,7 @@ function drawSheet(p,stat){const L=sheetLine??p.lines[stat],mu=p.proj[stat],k=pi
  <div class="card box"><div class="proj"><svg class="ring" viewBox="0 0 92 92" style="filter:drop-shadow(0 0 10px ${col}55)"><circle cx="46" cy="46" r="${R}" stroke="#171e2c" stroke-width="9" fill="none"/>
  <circle cx="46" cy="46" r="${R}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="0 ${C}" data-dash="${C*k.prob} ${C}" transform="rotate(-90 46 46)"/>
  <text x="46" y="44" text-anchor="middle" fill="#eef2f9" font-family="Chakra Petch" font-weight="700" font-size="19">${pct(k.prob)}</text><text x="46" y="60" text-anchor="middle" fill="#8b96ad" font-size="10">${k.side.toLowerCase()}</text></svg>
- <div><div class="big">${mu.toFixed(1)}</div><p>Projected ${LAB[stat].toLowerCase()} vs line <b style="color:var(--tx)">${L}</b><br>${b?(b.dfs?`${esc(b.book)} · needs 54.2%`:`${esc(b.book)} · O ${odd(b.over)} / U ${odd(b.under)}`)+` · edge <b style="color:${k.edge>=.04?col:'var(--mu)'}">${(k.edge*100).toFixed(1)}%</b>`:'No book line: adjust it below'}</p></div></div></div>
+ <div><div class="big">${mu.toFixed(1)}</div><p>Projected ${LAB[stat].toLowerCase()} vs line <b style="color:var(--tx)">${L}</b><br>${k.market!=null?`Model ${pct(k.model)} · Market ${pct(k.market)} · <b style="color:var(--tx)">Blend ${pct(k.prob)}</b><br>`:''}${b?(b.dfs?`${esc(b.book)} · needs 54.2%`:`${esc(b.book)} · O ${odd(b.over)} / U ${odd(b.under)}`)+` · edge <b style="color:${k.edge>=PLAY?col:'var(--mu)'}">${(k.edge*100).toFixed(1)}%</b>`:'No book line: adjust it below'}</p></div></div></div>
  ${(()=>{const w=why(p,stat,L,k.side),f=w.filter(x=>x[1]).map(x=>x[0]),a=w.filter(x=>!x[1]).map(x=>x[0]);
  return `<div class="ai"><i>AI</i><div>Model leans <b style="color:${col}">${k.side} ${L}</b> at ${pct(k.prob)}${f.length?`, driven by: ${f.join(' · ')}`:''}${a.length?`. Working against it: ${a.join(' · ')}`:''}. Projection ${mu.toFixed(1)} vs line ${L}.</div></div>`})()}
  <div class="card box"><h4>Last ${g.length} games<small>green = over ${L}</small></h4>

@@ -89,7 +89,7 @@ jobs:
           key: model-${{ github.run_id }}
 
       - name: Grade yesterday's picks
-        run: python main.py grade
+        run: python main.py grade || echo "Grading hit a problem - continuing so tonight's board still builds"
 
       - name: Refresh the injury report (keeps the Chromebook's copy if this server is blocked)
         run: python -c "import injuries; injuries.update()" || true
@@ -116,6 +116,7 @@ jobs:
         run: |
           mkdir -p /tmp/state/output
           cp output/tracker_*.csv /tmp/state/output/ 2>/dev/null || true
+          cp output/blend.json /tmp/state/output/ 2>/dev/null || true
           find output -name 'props_*_lines.csv' -mtime -3 -exec cp {} /tmp/state/output/ \; 2>/dev/null || true
           touch /tmp/state/output/.keep
           cd /tmp/state

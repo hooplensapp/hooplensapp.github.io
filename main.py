@@ -249,11 +249,12 @@ def main():
                     rows.append(dict(player=p, stat=stat, line=r.line, note=f"skipped: projected {pmin:.0f} min")); continue
                 oo, uo = getattr(r, "over_odds", None), getattr(r, "under_odds", None)
                 dfs = bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False
-                side, pprob, edge, odds = tracker.make_pick(po, oo, uo, dfs)
+                side, pprob, edge, odds, pmkt, pblend = tracker.make_pick(po, oo, uo, dfs)
                 gd = pred.loc[pred.PLAYER_NAME == p, "GAME_DATE"].iloc[0]
                 rows.append(dict(game_date=gd, player=p, stat=stat, line=float(r.line),
                                  over_odds=oo, under_odds=uo, projection=round(mu, 1),
-                                 p_over=round(po, 3), pick=side, pick_prob=round(pprob, 3),
+                                 p_over=round(po, 3), p_market=round(pmkt, 3), p_blend=round(pblend, 3),
+                                 pick=side, pick_prob=round(pprob, 3),
                                  pick_odds=odds, edge=round(edge, 3),
                                  book=getattr(r, "book", ""), dfs=dfs))
             res = pd.DataFrame(rows)
@@ -267,6 +268,13 @@ def main():
         from features import add_composites
         players = add_composites(prep_player_logs(fetch.load("player_logs"), fetch.load("player_index")), a.scoring)
         graded, summary = tracker.grade_picks(players)
+        if graded is not None:
+            try:
+                w = tracker.fit_blend(graded)
+            except Exception as e:  # noqa: BLE001 - never let this stop the nightly run
+                print("Market blend fit skipped:", e); w = None
+            print(f"Market blend: model weight {w:.2f} (learned from graded picks)" if w is not None
+                  else f"Market blend: model weight {tracker.blend_w():.2f} (default until 300+ graded picks)")
         proj = tracker.grade_projections(players)
         if summary is not None and len(summary):
             print(summary.to_string(index=False))

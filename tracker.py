@@ -44,21 +44,82 @@ def _append(path, new, keys):
 
 # ------------------------------------------------------------------ logging
 DFS_BREAKEVEN = 0.542   # per-pick win rate a 5/6-pick PrizePicks Flex needs (2-pick Power: 0.577)
-DFS_ODDS = -118          # American odds with that same break-even, used for grading units
+DFS_ODDS = -118.34       # American odds with exactly that break-even (54.2%), used for edges and grading units
 
 
-def make_pick(po, over_odds=None, under_odds=None, dfs=False):
-    """Choose a side. With odds: the side with the bigger edge over the book's implied
-    probability. Without odds: whichever side the model favours (assumes -110).
-    DFS pick'em (PrizePicks etc.): edge is measured against the ~54.2% break-even."""
+BLEND_FILE = OUT_DIR / "blend.json"
+BLEND_W_DEFAULT = 0.35   # weight on the model; the rest goes to the market's own (de-vigged) price
+PLAY_EDGE = 0.03         # a blended edge this big is a "play"
+
+
+def blend_w():
+    try:
+        import json
+        return float(json.loads(BLEND_FILE.read_text())["w"])
+    except Exception:  # noqa: BLE001
+        return BLEND_W_DEFAULT
+
+
+def market_over(over_odds=None, under_odds=None, dfs=False):
+    """The book's fair P(over) with the vig removed. Pick'em lines are set near 50/50."""
+    if dfs:
+        return 0.5
+    ok = lambda o: o is not None and not (isinstance(o, float) and np.isnan(o))  # noqa: E731
+    io = american_to_prob(over_odds) if ok(over_odds) else None
+    iu = american_to_prob(under_odds) if ok(under_odds) else None
+    if io is not None and iu is not None:
+        return io / (io + iu)
+    if io is not None:
+        return io - 0.024
+    if iu is not None:
+        return 1 - (iu - 0.024)
+    return 0.5
+
+
+def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None):
+    """Blend the model's P(over) with the market's fair price, then take the side whose
+    blended probability beats the price you'd actually pay by the most.
+    Returns (side, blended prob of that side, edge vs the price, odds used, market P(over), blended P(over))."""
+    w = blend_w() if w is None else w
+    pm = market_over(over_odds, under_odds, dfs)
+    pf = w * po + (1 - w) * pm
     if dfs:
         over_odds = under_odds = DFS_ODDS
     oo = -110 if over_odds is None or pd.isna(over_odds) else float(over_odds)
     uo = -110 if under_odds is None or pd.isna(under_odds) else float(under_odds)
-    e_over, e_under = po - american_to_prob(oo), (1 - po) - american_to_prob(uo)
+    e_over, e_under = pf - american_to_prob(oo), (1 - pf) - american_to_prob(uo)
     if e_over >= e_under:
-        return "OVER", po, e_over, oo
-    return "UNDER", 1 - po, e_under, uo
+        return "OVER", pf, e_over, oo, pm, pf
+    return "UNDER", 1 - pf, e_under, uo, pm, pf
+
+
+def fit_blend(graded, min_picks=300):
+    """Learn the model weight from real graded sportsbook picks (log loss on whether the over hit).
+    Pick'em rows are left out (their market price is a flat 50/50, which says nothing).
+    Only kicks in once there are enough picks to trust it; w is kept between 0.15 and 0.85."""
+    import json
+    need = {"p_over", "actual", "line", "result"}
+    if graded is None or not need <= set(graded.columns):
+        return None
+    g = graded[graded["result"].isin(["win", "loss"])].dropna(subset=["p_over", "actual"])
+    if "dfs" in g:
+        g = g[~g["dfs"].fillna(False).astype(bool)]
+    oo = g["over_odds"] if "over_odds" in g else pd.Series(np.nan, index=g.index)
+    uo = g["under_odds"] if "under_odds" in g else pd.Series(np.nan, index=g.index)
+    g = g[oo.notna() | uo.notna()]
+    if len(g) < min_picks:
+        return None
+    pm = np.array([market_over(a, b) for a, b in zip(oo[g.index], uo[g.index])])
+    y = (g["actual"].values > g["line"].values).astype(float)
+    best = None
+    for w in np.linspace(0.15, 0.85, 15):
+        p = np.clip(w * g["p_over"].values + (1 - w) * pm, 1e-4, 1 - 1e-4)
+        ll = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+        if best is None or ll < best[1]:
+            best = (float(w), float(ll))
+    BLEND_FILE.write_text(json.dumps({"w": best[0], "logloss": best[1], "n": int(len(g)),
+                                      "fitted": pd.Timestamp.now().strftime("%Y-%m-%d")}))
+    return best[0]
 
 
 def log_picks(rows: pd.DataFrame):
@@ -106,6 +167,8 @@ def grade_picks(players: pd.DataFrame, scoring_fpts=None):
 def summarize(g):
     if g is None or g.empty:
         return pd.DataFrame()
+    if "p_blend" in g and g["p_blend"].notna().any():
+        g = g[g["p_blend"].notna()]   # only picks made with the market blend (older rows used raw-model numbers)
     def block(x, label):
         dec = x[x["result"] != "push"]
         n = len(dec)
