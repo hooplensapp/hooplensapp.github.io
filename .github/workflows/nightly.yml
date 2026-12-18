@@ -5,7 +5,7 @@ on:
     types: [games-uploaded]  # the Chromebook signals right after uploading fresh games
   schedule:
     - cron: "47 17 * * *"   # ~12:47 pm Eastern: pull tonight's lines (once a day, saves credits)
-    - cron: "43 23 * * *"   # ~6:43 pm Eastern: refresh injuries + board on the saved lines (no credits)
+    - cron: "1 23 * * *"    # ~6:01 pm Eastern: re-pull lines (catches moves + late injury news)
     - cron: "37 13 * * *"   # ~8:37 am Eastern: grade last night's picks from ESPN box scores
   workflow_dispatch:
     inputs:
@@ -27,6 +27,7 @@ env:
   TZ: America/New_York
   NBA_HOME: ${{ github.workspace }}
   HL_SITE: "1"
+  HL_PULLS_PER_DAY: "2"
 
 jobs:
   run:
@@ -100,7 +101,11 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
           F="output/props_$(date +%F)_lines.csv"
-          if [ -f "$F" ]; then
+          H=$(date +%-H)
+          if [ -n "$ODDS_API_KEY" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$H" -ge 17 ]; then
+            echo "Evening re-check: pulling fresh lines."
+            python main.py fetchprops || python main.py props --file "$F" || python main.py project
+          elif [ -f "$F" ]; then
             echo "Reusing tonight's saved lines (no credits used)."
             python main.py props --file "$F"
           elif [ -z "$ODDS_API_KEY" ]; then

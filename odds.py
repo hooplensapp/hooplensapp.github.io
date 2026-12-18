@@ -51,13 +51,15 @@ def _get(url, params):
     return r.json(), r.headers
 
 
-def affordable(stats, n_games, remaining, date, reserve=10):
+def affordable(stats, n_games, remaining, date, reserve=10, pulls_per_day=None):
     """How many markets we can pull tonight and still last the month (stats are in priority order)."""
     if remaining is None or n_games == 0:
         return stats[:2]
     d = pd.Timestamp(date)
     days_left = (d + pd.offsets.MonthEnd(0)).day - d.day + 1
-    per_night = max(0, (int(remaining) - reserve)) / days_left
+    import os
+    pulls = pulls_per_day or int(os.environ.get("HL_PULLS_PER_DAY", "1"))
+    per_night = max(0, (int(remaining) - reserve)) / days_left / max(1, pulls)
     k = int(per_night // n_games)
     return stats[:max(1, min(len(stats), k))]
 

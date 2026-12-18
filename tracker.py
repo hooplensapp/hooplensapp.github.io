@@ -123,9 +123,11 @@ def fit_blend(graded, min_picks=300):
 
 
 def log_picks(rows: pd.DataFrame):
+    """Latest pull wins: if a line moved since the earlier pull, the newer pick replaces the
+    older one, so each player+stat counts once per night in the record."""
     rows = rows.copy()
     rows["logged_at"] = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
-    return _append(PICKS, rows, ["game_date", "player", "stat", "line"])
+    return _append(PICKS, rows, ["game_date", "player", "stat"])
 
 
 def log_projections(proj: pd.DataFrame):
