@@ -126,6 +126,10 @@ class Predictor:
         dates = df["GAME_DATE"].sort_values().unique()
         cut = dates[int(len(dates) * (1 - calib_frac))]
         tr, ca = df[df["GAME_DATE"] < cut], df[df["GAME_DATE"] >= cut]
+        dead = [c for c in self.features if tr[c].replace([np.inf, -np.inf], np.nan).nunique() < 2]
+        if dead:  # blank or constant in the training window: crashes the binner, carries no signal
+            print("Skipping features with no data in the training window:", ", ".join(dead))
+            self.features = [c for c in self.features if c not in dead]
         ca_min = None
         for t in self.targets:  # MIN comes first, so its projection can set each player's tier
             m = _hgb(t).fit(tr[self.features], tr[t])

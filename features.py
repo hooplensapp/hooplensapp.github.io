@@ -425,7 +425,7 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
     return df.sort_values(["GAME_DATE", "GAME_ID", "PLAYER_ID"]).reset_index(drop=True)
 
 
-NON_FEATURES = {"SEASON_ID", "PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "TEAM_NAME",
+NON_FEATURES = {"JERSEY", "SEASON_ID", "PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "TEAM_NAME",
                 "GAME_ID", "GAME_DATE", "MATCHUP", "WL", "VIDEO_AVAILABLE", "SEASON", "TEAM", "OPP",
                 "POS", "SEASON_TYPE", "FANTASY_PTS", "PLUS_MINUS", "FG_PCT", "FG3_PCT", "FT_PCT",
                 "PF", "FUTURE", "NICKNAME"}
@@ -434,5 +434,10 @@ NON_FEATURES = {"SEASON_ID", "PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREV
 def feature_columns(df: pd.DataFrame) -> list[str]:
     from config import BOX, TARGETS
     same_game = set(BOX) | set(TARGETS) | {"USG_POSS", "FPTS"}
-    return [c for c in df.columns if c not in NON_FEATURES and c not in same_game
+    cols = [c for c in df.columns if c not in NON_FEATURES and c not in same_game
             and pd.api.types.is_numeric_dtype(df[c])]
+    # an all-NaN or single-value column crashes the gradient-boosting binner and carries no signal
+    dead = [c for c in cols if df[c].replace([np.inf, -np.inf], np.nan).nunique(dropna=True) < 2]
+    if dead:
+        print("Skipping empty/constant features:", ", ".join(dead))
+    return [c for c in cols if c not in dead]
