@@ -48,9 +48,11 @@ const V=story?{h:1920,pad:96,h1:104,gap:56,cg:34,cp:40}:{h:1350,pad:64,h1:78,gap
 for(const k in V)document.documentElement.style.setProperty('--'+k,V[k]+(k==='h'||k==='pad'||k==='h1'||k==='gap'||k==='cg'||k==='cp'?'px':''));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
-function pOver(s,mu,L){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind==='nb'){const k=d.k,p=k/(k+mu),n=Math.floor(L);let pmf=Math.exp(k*Math.log(p)),c=0;for(let x=0;x<=n;x++){c+=pmf;pmf*=(x+k)/(x+1)*(1-p)}return Math.min(1,Math.max(0,1-c))}const sd=d.a+d.b*mu;return .5*(1-erf((L-mu)/(sd*Math.SQRT2)))}
+function pOver(s,mu,L,mins){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind==='nb'){let k=d.k;if(d.kt&&mins!=null){let i=0;while(i<d.tiers.length-2&&mins>=d.tiers[i+1])i++;k=d.kt[i]}const p=k/(k+mu),n=Math.floor(L);let pmf=Math.exp(k*Math.log(p)),c=0;for(let x=0;x<=n;x++){c+=pmf;pmf*=(x+k)/(x+1)*(1-p)}let r=Math.min(1,Math.max(0,1-c));
+ if(d.cx){const X=d.cx,Y=d.cy;if(r<=X[0])r=Y[0];else if(r>=X[X.length-1])r=Y[Y.length-1];else{let j=1;while(X[j]<r)j++;const t=(r-X[j-1])/((X[j]-X[j-1])||1);r=Y[j-1]+t*(Y[j]-Y[j-1])}}return r}
+ const sd=d.a+d.b*mu;return .5*(1-erf((L-mu)/(sd*Math.SQRT2)))}
 const imp=o=>o==null?.5238:(o>0?100/(o+100):-o/(-o+100));
-function pick(p,s,b){const po=pOver(s,p.proj[s],b.line),be=b.dfs?.542:null,eo=po-(be??imp(b.over)),eu=(1-po)-(be??imp(b.under));return eo>=eu?{side:'OVER',prob:po,edge:eo}:{side:'UNDER',prob:1-po,edge:eu}}
+function pick(p,s,b){const po=pOver(s,p.proj[s],b.line,p.proj.MIN),be=b.dfs?.542:null,eo=po-(be??imp(b.over)),eu=(1-po)-(be??imp(b.under));return eo>=eu?{side:'OVER',prob:po,edge:eo}:{side:'UNDER',prob:1-po,edge:eu}}
 const TC=/*TC*/{};
 const odd=o=>o==null?'':(o>0?'+':'')+o;
 const LAB={PTS:'PTS',REB:'REB',AST:'AST',PRA:'PRA',PR:'P+R',PA:'P+A',RA:'R+A',FG3M:'3PM',STL:'STL',BLK:'BLK',STOCKS:'STL+BLK',TOV:'TOV',FPTS:'FPTS'};
@@ -63,9 +65,9 @@ function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!==
  if(c.spread!=null&&Math.abs(c.spread)>=10&&!over)o.push('Blowout risk');if(c.b2b&&!over)o.push('Back-to-back');
  return o.slice(0,2)}
 let picks=[];
-for(const p of D.players)for(const s in (p.book||{})){const b=p.book[s];if(b.dfs)continue;const k=pick(p,s,b);picks.push({p,s,b,k})}
-if(picks.length<3)for(const p of D.players)for(const s in (p.book||{})){const b=p.book[s];if(!b.dfs)continue;picks.push({p,s,b,k:pick(p,s,b)})}
-picks.sort((a,b)=>b.k.edge-a.k.edge);const seen=new Set(),top=[];for(const x of picks){if(seen.has(x.p.id))continue;seen.add(x.p.id);top.push(x);if(top.length===3)break}
+for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];if(b.dfs)continue;const k=pick(p,s,b);if(k.edge<=.15)picks.push({p,s,b,k})}}
+if(picks.length<3)for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];if(!b.dfs)continue;const k=pick(p,s,b);if(k.edge<=.15)picks.push({p,s,b,k})}}
+const rk=k=>k.edge+k.prob*.02;picks.sort((a,b)=>rk(b.k)-rk(a.k));const seen=new Set(),top=[];for(const x of picks){if(seen.has(x.p.id))continue;seen.add(x.p.id);top.push(x);if(top.length===3)break}
 const R=(D.record&&D.record.picks)||[],g=R.filter(x=>x.result==='win'||x.result==='loss'),w=g.filter(x=>x.result==='win').length,u=R.reduce((a,x)=>a+(+x.units||0),0);
 const ring=(pr,col)=>{const r=60,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 150 150" style="filter:drop-shadow(0 0 16px ${col})"><circle cx="75" cy="75" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${r}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="76" text-anchor="middle" fill="#eef3ff" font-family="Chakra Petch" font-weight="700" font-size="38">${Math.round(pr*100)}%</text><text x="75" y="104" text-anchor="middle" fill="#8590b0" font-family="Chakra Petch" font-size="18" letter-spacing="2">MODEL</text></svg>`};
 document.getElementById('w').innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="sub">${esc((D.slate||'').toUpperCase())} · MODEL PICKS</div></div></div>

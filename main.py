@@ -29,6 +29,8 @@ from config import BOX, OUT_DIR, TARGETS, DEFAULT_SCORING
 from features import build, feature_columns, prep_player_logs, team_games
 from model import Predictor, backtest, prob_over, quantile
 
+MIN_PLAY_MINUTES = 18   # bench players' stats are mostly noise: no picks below this
+
 
 def norm(name: str) -> str:
     s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode()
@@ -239,7 +241,10 @@ def main():
                 if p is None or stat not in model.disp:
                     rows.append(dict(player=r.player, stat=stat, line=r.line, note="not found")); continue
                 mu = pred.loc[pred.PLAYER_NAME == p, stat].iloc[0]
-                po = float(prob_over(model.disp[stat], mu, r.line))
+                pmin = float(pred.loc[pred.PLAYER_NAME == p, "MIN"].iloc[0])
+                po = float(prob_over(model.disp[stat], mu, r.line, pmin))
+                if pmin < MIN_PLAY_MINUTES:
+                    rows.append(dict(player=p, stat=stat, line=r.line, note=f"skipped: projected {pmin:.0f} min")); continue
                 oo, uo = getattr(r, "over_odds", None), getattr(r, "under_odds", None)
                 dfs = bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False
                 side, pprob, edge, odds = tracker.make_pick(po, oo, uo, dfs)
