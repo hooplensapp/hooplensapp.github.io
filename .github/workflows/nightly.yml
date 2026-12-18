@@ -4,8 +4,7 @@ on:
   repository_dispatch:
     types: [games-uploaded]  # the Chromebook signals right after uploading fresh games
   schedule:
-    - cron: "17 21 * * *"   # ~4:17 pm Eastern: props are usually posted
-    - cron: "43 23 * * *"   # ~6:43 pm Eastern: refresh before tip-off
+    - cron: "43 23 * * *"   # ~6:43 pm Eastern: pull tonight's lines (once a day, saves credits)
   workflow_dispatch:
     inputs:
       retrain:
@@ -87,10 +86,17 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
-          if [ -n "$ODDS_API_KEY" ]; then
+          F="output/props_$(date +%F)_lines.csv"
+          if [ -f "$F" ]; then
+            echo "Reusing tonight's saved lines (no credits used)."
+            python main.py props --file "$F"
+          elif [ -z "$ODDS_API_KEY" ]; then
+            echo "No ODDS_API_KEY secret set - projections only."
+            python main.py project
+          elif [ "$(date +%-H)" -ge 18 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             python main.py fetchprops || python main.py project
           else
-            echo "No ODDS_API_KEY secret set - projections only."
+            echo "Before 6 pm Eastern - projections only; lines are pulled at ~6:43 pm."
             python main.py project
           fi
 
@@ -98,6 +104,7 @@ jobs:
         run: |
           mkdir -p /tmp/state/output
           cp output/tracker_*.csv /tmp/state/output/ 2>/dev/null || true
+          find output -name 'props_*_lines.csv' -mtime -3 -exec cp {} /tmp/state/output/ \; 2>/dev/null || true
           touch /tmp/state/output/.keep
           cd /tmp/state
           git init -q -b state
