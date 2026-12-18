@@ -299,6 +299,11 @@ def update(seasons: list[str], with_snapshots: bool = True) -> None:
     _save(infer_positions(p), "player_index")
     print(f"Box scores: {t['GAME_ID'].nunique():,} games, {len(p):,} player rows "
           f"(latest {p['GAME_DATE'].max()})")
+    try:
+        import injuries
+        injuries.update()
+    except Exception as e:  # noqa: BLE001
+        print("Injury report skipped:", e)
     if with_snapshots:
         if not stats_site_ok():
             print("stats.nba.com is blocking this server - skipping tracking/shot-zone data "

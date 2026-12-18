@@ -18,9 +18,15 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from config import COUNT_TARGETS, MODEL_DIR, MODEL_PARAMS, TARGETS
 
 
+LOW_COUNT = {"BLK", "STL", "STOCKS", "FG3M", "TOV"}
+
+
 def _hgb(target):
     loss = "poisson" if target in COUNT_TARGETS else "squared_error"
-    return HistGradientBoostingRegressor(loss=loss, **MODEL_PARAMS)
+    params = dict(MODEL_PARAMS)
+    if target in LOW_COUNT:  # noisy 0-3 stats: simpler trees, more data per leaf, slower learning
+        params.update(max_leaf_nodes=15, min_samples_leaf=200, l2_regularization=3.0, learning_rate=0.03)
+    return HistGradientBoostingRegressor(loss=loss, **params)
 
 
 def _fit_dispersion(target, y, mu):

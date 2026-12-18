@@ -79,7 +79,14 @@ def assemble(raw=None, scoring=DEFAULT_SCORING, dates=None, out_names=(), vegas=
     if dates:
         sched = raw["schedule"].copy()
         sched["GAME_DATE"] = pd.to_datetime(sched["GAME_DATE"])
-        fp, fut_t = future_rows(players, sched, dates, out_names)
+        try:
+            import injuries
+            auto_out, _ = injuries.out_and_flags()
+        except Exception:  # noqa: BLE001
+            auto_out = []
+        if auto_out:
+            print("Injury report applied: Out/Doubtful players removed from tonight")
+        fp, fut_t = future_rows(players, sched, dates, list(out_names) + auto_out)
         if fp.empty:
             raise SystemExit(f"No unplayed games found on {', '.join(str(d.date()) for d in dates)}")
         players = pd.concat([players, fp], ignore_index=True)

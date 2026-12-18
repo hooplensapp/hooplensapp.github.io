@@ -30,6 +30,14 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
     from main import norm, notes
     props = props or {}
     roster_n = {norm(n) for n in roster}
+    try:
+        import injuries
+        outs, flags = injuries.out_and_flags()
+    except Exception:  # noqa: BLE001
+        outs, flags = [], {}
+    flags = {norm(k): v for k, v in flags.items()}
+    live = {norm(n) for n in hist["PLAYER_NAME"].unique()}
+    n_out = len({norm(n) for n in outs} & live)
     players = []
     for r in fut.itertuples():
         h = hist[hist["PLAYER_ID"] == r.PLAYER_ID].sort_values("GAME_DATE")
@@ -52,7 +60,7 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
             j = j[j != ""]
             jer = j.iloc[-1].split(".")[0] if len(j) else None
         players.append(dict(
-            id=int(r.PLAYER_ID), name=r.PLAYER_NAME, jersey=jer, team=r.TEAM, opp=r.OPP, home=int(r.HOME), pos=r.POS,
+            id=int(r.PLAYER_ID), name=r.PLAYER_NAME, jersey=jer, status=flags.get(norm(r.PLAYER_NAME)), team=r.TEAM, opp=r.OPP, home=int(r.HOME), pos=r.POS,
             date=r.GAME_DATE.strftime("%a %b %d"), mine=norm(r.PLAYER_NAME) in roster_n,
             proj=proj, lines=lines, book=book, games=games, season=r.SEASON,
             avg=dict(season=avgs(cur), home=avgs(cur[cur["HOME"] == 1]), away=avgs(cur[cur["HOME"] == 0]),
@@ -66,7 +74,8 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
             notes=notes(r)))
     slate = fut["GAME_DATE"].min().strftime("%a %b %d") if len(fut) else ""
     meta = dict(games=int(hist["GAME_ID"].nunique()), rows=int(len(hist)), factors=len(model.features),
-                matchups=int(fut["GAME_ID"].nunique()), lines=int(sum(len(p["book"]) for p in players)))
+                matchups=int(fut["GAME_ID"].nunique()), lines=int(sum(len(p["book"]) for p in players)),
+                out=n_out)
     return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, meta=meta,
                 generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record())
 
@@ -87,11 +96,30 @@ def load_record():
 def render(payload, path, scoring=None, **extra):
     """Writes the app (app_template.html + data) and a data.json for hosting later."""
     from pathlib import Path
-    payload = dict(payload, scoring=(scoring or "espn").upper(), **extra)
+    import os
+    payload = dict(payload, scoring=(scoring or "espn").upper(), share=bool(os.environ.get("HL_SITE")), **extra)
     data = json.dumps(payload, separators=(",", ":"), default=str).replace("</", "<\\/")
     tpl = (Path(__file__).parent / "app_template.html").read_text(encoding="utf-8")
     path.write_text(tpl.replace("/*DATA*/null", data), encoding="utf-8")
     (path.parent / "data.json").write_text(json.dumps(payload, default=str), encoding="utf-8")
+    render_share(data, path.parent / "share.html", tpl)
     return path
+
+
+def render_share(data, out, app_tpl):
+    """Share-card page (story 1080x1920 / feed 1080x1350); make_share.py turns it into PNGs."""
+    import re
+    import urllib.parse
+    from pathlib import Path
+    here = Path(__file__).parent
+    st = here / "share_template.html"
+    if not st.exists():
+        return
+    tc = re.search(r"const TC=(\{.*?\});", app_tpl, re.S)
+    logo = (here / "logo.svg").read_text() if (here / "logo.svg").exists() else ""
+    uri = ("data:image/svg+xml," + urllib.parse.quote(logo, safe=" =:/,;'\"-.()")).replace('"', "'")
+    html = (st.read_text(encoding="utf-8").replace("/*DATA*/null", data)
+            .replace("/*TC*/{}", tc.group(1) if tc else "{}").replace("__LOGO__", uri))
+    out.write_text(html, encoding="utf-8")
 
 

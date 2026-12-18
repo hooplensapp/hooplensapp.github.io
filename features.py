@@ -174,6 +174,9 @@ def rating_features(g: pd.DataFrame) -> pd.DataFrame:
         "OREB_PCT": g["OREB"] / (g["OREB"] + g["O_DREB"]),
         "DREB_PCT": g["DREB"] / (g["DREB"] + g["O_OREB"]),
         "STL100": 100 * g["STL"] / poss, "BLK100": 100 * g["BLK"] / poss,
+        "FG2A100": 100 * (g["FGA"] - g["FG3A"]) / poss,   # 2-pt attempts: where blocks come from
+        "TOV100": 100 * g["TOV"] / poss,                  # giveaways: where steals come from
+        "RIM_ALLOWED100": 100 * (g["O_FGA"] - g["O_FG3A"]) / poss,
         "AST_RATE": g["AST"] / g["FGM"],
         "MARGIN": g["PTS"] - g["O_PTS"],
     })
@@ -315,6 +318,8 @@ def player_features(df: pd.DataFrame) -> pd.DataFrame:
     for s in RATE_STATS:
         new[f"{s}_PER36"] = 36 * _ewm(df[s] / mins, key, 15)
     new["USG_PER36"] = 36 * _ewm(df["USG_POSS"] / mins, key, 15)
+    for s_ in ("BLK", "STL", "FG3M"):   # streaky, low-count stats: also a long memory
+        new[f"{s_}_PER36_LONG"] = 36 * _ewm(df[s_] / mins, key, 60)
     new["FG3_PCT_EWM"] = _ewm(df["FG3M"], key, 40) / _ewm(df["FG3A"], key, 40)
     new["FT_RATE_EWM"] = _ewm(df["FTA"], key, 20) / _ewm(df["FGA"], key, 20)
     new["TS_PCT_EWM"] = _ewm(df["PTS"], key, 30) / (2 * _ewm(df["FGA"] + 0.44 * df["FTA"], key, 30))
@@ -391,6 +396,13 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
     df["USG_BOOST"] = df["MISS_USG"] * df["USG_PER36"] / 36
     df["MIN_X_PACE"] = df["MIN_EWM8"] * df["EST_PACE"] / 100
     df["REB_OPPORTUNITY"] = df["REB_PER36"] * (df["OPP_T_OWN_MISS100"] + df["T_FORCE_MISS100"]) / 100
+    # Expected blocks / steals = player's rate x minutes x how much the opponent feeds that stat
+    for stat, opp_col in (("BLK", "OPP_T_FG2A100"), ("STL", "OPP_T_TOV100")):
+        lg = df[opp_col].mean()
+        rate = 0.6 * df[f"{stat}_PER36_LONG"] + 0.4 * df[f"{stat}_PER36"]
+        df[f"{stat}_EXP"] = rate / 36 * df["MIN_EWM8"] * df[opp_col] / lg
+        df[f"{stat}_OPP_FACTOR"] = df[opp_col] / lg
+    df["STOCKS_EXP"] = df["BLK_EXP"] + df["STL_EXP"]
     df["MONTH"] = df["GAME_DATE"].dt.month
     df["IS_G"] = (df["POS"] == "G").astype(int)
     df["IS_C"] = (df["POS"] == "C").astype(int)

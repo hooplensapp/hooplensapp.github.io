@@ -24,6 +24,7 @@ concurrency:
 env:
   TZ: America/New_York
   NBA_HOME: ${{ github.workspace }}
+  HL_SITE: "1"
 
 jobs:
   run:
@@ -82,6 +83,9 @@ jobs:
       - name: Grade yesterday's picks
         run: python main.py grade
 
+      - name: Refresh the injury report (keeps the Chromebook's copy if this server is blocked)
+        run: python -c "import injuries; injuries.update()" || true
+
       - name: Tonight's props (sportsbooks, then PrizePicks) and projections
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
@@ -120,6 +124,11 @@ jobs:
           cp output/data.json site/ 2>/dev/null || true
           cp output/tracker.html site/ 2>/dev/null || true
           cp icon-180.png icon-512.png manifest.webmanifest logo.svg site/
+
+      - name: Make tonight's share images
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          python make_share.py output/share.html site/share || echo "Share images skipped"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
