@@ -200,7 +200,7 @@ def parse_boxscore(js: dict):
                              PLAYER_NAME=pl.get("name") or f"{pl.get('firstName','')} {pl.get('familyName','')}".strip(),
                              TEAM_ID=t["teamId"], TEAM_ABBREVIATION=tri, TEAM_NAME=t.get("teamName", tri),
                              GAME_ID=gid, GAME_DATE=date, MATCHUP=matchup, WL=wl, MIN=round(m, 2),
-                             POSITION=pl.get("position", ""),
+                             POSITION=pl.get("position", ""), JERSEY=pl.get("jerseyNum", ""),
                              **{v: st_.get(k, 0) for k, v in STAT_MAP.items()}))
     return prow, trow
 

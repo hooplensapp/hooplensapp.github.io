@@ -161,9 +161,62 @@ nav.tabs button.on::before{content:"";position:absolute;top:0;left:32%;right:32%
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .play,.lrow,.tile{animation:rise .35s ease both}
 </style>
+
+<style>
+/* ===== Out-of-this-world layer ===== */
+.orb{position:fixed;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.16;z-index:-1;pointer-events:none;animation:drift 26s ease-in-out infinite alternate}
+.orb.a{background:#3cf0ff;top:-30vmax;right:-25vmax}.orb.b{background:#a35cff;bottom:-35vmax;left:-25vmax;animation-delay:-13s}
+@keyframes drift{to{transform:translate(-8vmax,10vmax) scale(1.15)}}
+.ticker{max-width:760px;margin:auto;overflow:hidden;white-space:nowrap;font:600 11px var(--d);letter-spacing:1.4px;color:var(--mu);padding:0 16px 9px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 26s linear infinite}.ticker b{color:var(--ac);font-weight:700}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin-right:6px;animation:pulse 1.6s infinite}
+@keyframes tick{to{transform:translateX(-100%)}}@keyframes pulse{50%{opacity:.35}}
+/* boot */
+#boot{position:fixed;inset:0;z-index:100;background:#05070d;display:grid;place-items:center;transition:opacity .5s,visibility .5s}
+#boot.gone{opacity:0;visibility:hidden}
+.bootin{text-align:center;width:min(320px,80vw)}
+.bootlogo{width:84px;height:84px;margin:auto;position:relative}.bootlogo .logo{width:84px;height:84px;border-radius:22px;animation:breathe 1.6s ease-in-out infinite}
+.bootlogo::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid transparent;border-top-color:var(--ac);border-right-color:var(--ac2);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{50%{box-shadow:0 0 40px rgba(60,240,255,.6)}}
+.bootlines{margin-top:30px;font:600 12.5px/1.9 var(--d);letter-spacing:1px;color:var(--mu);text-align:left;min-height:96px}
+.bootlines div{opacity:0;animation:rise .3s ease forwards}.bootlines b{color:var(--ac)}.bootlines .ok{color:var(--g);float:right}
+.bootbar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}.bootbar i{display:block;height:100%;width:0;background:var(--grad);box-shadow:0 0 10px var(--ac);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+/* avatars */
+.av2{position:relative;width:46px;height:46px;flex:none}
+.av2 .face{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;font:700 15px var(--d);color:#fff;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.5);overflow:hidden}
+.av2 .face::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 45%)}
+.av2 .num{position:absolute;right:-5px;bottom:-5px;min-width:20px;height:18px;padding:0 4px;border-radius:6px;background:#05070d;border:1px solid var(--ln);font:700 10px/16px var(--d);text-align:center;color:var(--tx)}
+.av2 .pos{position:absolute;left:-4px;top:-4px;width:16px;height:16px;border-radius:5px;background:#05070d;border:1px solid var(--ln);font:700 9px/14px var(--d);text-align:center;color:var(--ac)}
+.av2.o{filter:drop-shadow(0 0 7px rgba(61,255,168,.55))}.av2.o .face{box-shadow:0 0 0 2px #3dffa8}
+.av2.u{filter:drop-shadow(0 0 7px rgba(255,77,115,.5))}.av2.u .face{box-shadow:0 0 0 2px #ff4d73}
+.ph .av2{width:60px;height:60px}.ph .av2 .face{border-radius:18px;font-size:20px}
+.play{grid-template-columns:46px 1fr auto}
+/* insight chips */
+.why{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-top:-2px}.why::-webkit-scrollbar{display:none}.why span{flex:none}
+.why span{font:600 10.5px var(--d);letter-spacing:.4px;padding:3px 7px;border-radius:6px;background:rgba(60,240,255,.08);color:#9fefff;border:1px solid rgba(60,240,255,.18)}
+.why span.neg{background:rgba(255,77,115,.08);color:#ffa3b6;border-color:rgba(255,77,115,.2)}
+.ai{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#cfe9ff;background:linear-gradient(120deg,rgba(60,240,255,.08),rgba(163,92,255,.08));border:1px solid rgba(60,240,255,.2);border-radius:12px;padding:10px 12px;margin-top:12px}
+.ai i{font-style:normal;font:700 10px var(--d);letter-spacing:1px;color:#05070d;background:var(--grad);border-radius:5px;padding:2px 5px;flex:none;margin-top:1px}
+/* press + ripple + pointer glow */
+.play,.chip,.cta,.btn,.seg button,nav.tabs button,.pro,.stepper button,.slots button{position:relative;overflow:hidden;transition:transform .12s ease,box-shadow .2s,border-color .2s}
+.play:active,.chip:active,.cta:active,.btn:active,.seg button:active,.pro:active,.stepper button:active,.slots button:active{transform:scale(.96)}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(60,240,255,.45),transparent 70%);transform:scale(0);animation:rip .55s ease-out forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.card.glow{background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(60,240,255,.10),transparent 60%)}
+.play:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.35),0 0 0 1px rgba(60,240,255,.25)}
+.bars .b{transform-origin:bottom;animation:grow .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}}
+.meter i{animation:fill .8s cubic-bezier(.2,.8,.2,1) both}@keyframes fill{from{width:0!important}}
+.ring circle+circle{transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
+.box{animation:rise .4s ease both}.box:nth-child(3){animation-delay:.05s}.box:nth-child(4){animation-delay:.1s}.box:nth-child(5){animation-delay:.15s}.box:nth-child(6){animation-delay:.2s}
+.hero{position:relative}.hero::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.0;animation:scan 3.2s ease-in-out .6s 2}
+@keyframes scan{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(90px)}}
+</style>
 </head><body>
-<header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div></header>
+<header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div><div class="ticker"><span id="tick"></span></div></header>
+<div class="orb a"></div><div class="orb b"></div>
 <main id="app"></main>
+<div id="boot"><div class="bootin"><div class="bootlogo"><div class="logo"></div></div><div class="bootlines" id="bootl"></div><div class="bootbar"><i id="bootb"></i></div></div></div>
 <nav class="tabs"><div>
 <button data-t="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg>Board</button>
 <button data-t="lineup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14c2 .7 3 2.4 3.3 5"/></svg>Lineup</button>
@@ -198,7 +251,19 @@ function pick(p,s,L){const mu=p.proj[s],po=pOver(s,mu,L),b=p.book&&p.book[s]&&p.
  const eo=po-(be??imp(b?b.over:null)),eu=(1-po)-(be??imp(b?b.under:null));return eo>=eu?{side:'OVER',prob:po,edge:eo}:{side:'UNDER',prob:1-po,edge:eu}}
 const pct=v=>Math.round(v*100)+'%',odd=o=>o==null?'':(o>0?'+':'')+o;
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
-const av=p=>`<div class="av" style="background:linear-gradient(135deg,hsl(${hue(p.team)} 45% 32%),hsl(${hue(p.team)} 40% 18%))">${esc(p.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>`;
+const TC={ATL:['#E03A3E','#26282A'],BOS:['#007A33','#BA9653'],BKN:['#2b2b2b','#000'],CHA:['#1D1160','#00788C'],CHI:['#CE1141','#000'],CLE:['#860038','#FDBB30'],DAL:['#00538C','#002B5E'],DEN:['#0E2240','#FEC524'],DET:['#C8102E','#1D42BA'],GSW:['#1D428A','#FFC72C'],HOU:['#CE1141','#000'],IND:['#002D62','#FDBB30'],LAC:['#C8102E','#1D428A'],LAL:['#552583','#FDB927'],MEM:['#5D76A9','#12173F'],MIA:['#98002E','#F9A01B'],MIL:['#00471B','#EEE1C6'],MIN:['#0C2340','#78BE20'],NOP:['#0C2340','#C8102E'],NYK:['#006BB6','#F58426'],OKC:['#007AC1','#EF3B24'],ORL:['#0077C0','#000'],PHI:['#006BB6','#ED174C'],PHX:['#1D1160','#E56020'],POR:['#E03A3E','#000'],SAC:['#5A2D81','#63727A'],SAS:['#3a3f44','#000'],TOR:['#CE1141','#000'],UTA:['#3E2680','#79A3DC'],WAS:['#002B5C','#E31837']};
+const av=(p,side)=>{const c=TC[p.team]||[`hsl(${hue(p.team)} 45% 32%)`,'#111'];return `<div class="av2 ${side||''}"><div class="face" style="background:linear-gradient(150deg,${c[0]},${c[1]})">${esc(p.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div><span class="pos">${esc(p.pos)}</span>${p.jersey?`<span class="num">#${esc(p.jersey)}</span>`:''}</div>`};
+function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!=='UNDER';
+ const hr=(()=>{const a=p.games.slice(-10).filter(x=>x[s]!=null);return a.length?a.filter(x=>x[s]>L).length/a.length:null})();
+ if(dv!=null&&Math.abs(dv)>=5)o.push([(dv>0?'Soft':'Tough')+` D vs ${p.pos} ${dv>0?'+':''}${dv}%`,(dv>0)===over]);
+ if(c.miss>=18)o.push([`${c.miss} min open on ${p.team}`,over]);
+ if(c.oppmiss>=25)o.push(['Opponent short-handed',over]);
+ if(hr!=null&&(hr>=.7||hr<=.3)){const n=Math.round((over?hr:1-hr)*10);o.push([`${over?'Over':'Under'} in ${n}/10 lately`,n>=7])}
+ if(c.total>=234)o.push([`High total ${c.total}`,over]);else if(c.total&&c.total<=214)o.push([`Low total ${c.total}`,!over]);
+ if(c.b2b)o.push(['Back-to-back',!over]);
+ if(c.spread!=null&&Math.abs(c.spread)>=10)o.push(['Blowout risk',!over]);
+ const a=p.avg[p.home?'home':'away'],b=p.avg.season;if(a&&b&&a[s]!=null&&b[s]&&Math.abs(a[s]-b[s])/b[s]>=.1)o.push([`${p.home?'Home':'Road'} ${a[s]>b[s]?'boost':'dip'}`,(a[s]>b[s])===over]);
+ return o.sort((x,y)=>y[1]-x[1]).slice(0,3)}
 const books=()=>{const m={book:0,dfs:0};for(const p of D.players)for(const s in (p.book||{}))m[p.book[s].dfs?'dfs':'book']++;return m};
 /* ---------- board ---------- */
 function board(){const bk=books();if(!S.mode)S.mode=bk.book?'book':bk.dfs?'dfs':'proj';
@@ -210,14 +275,15 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.book?'book':bk.dfs?'dfs':
  const statsWith=ORDER.filter(s=>S.mode==='proj'||D.players.some(p=>p.book&&p.book[s]&&!!p.book[s].dfs===(S.mode==='dfs')));
  if(!statsWith.includes(S.stat)&&statsWith.length)S.stat=statsWith[0];
  const card=r=>{const {p,k,L,b}=r,cls=S.mode==='proj'?'n':k.edge>=.04||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#3dffa8':cls==='u'?'#ff4d73':'#8590b0';
-  return `<button class="card play" data-id="${p.id}">${av(p)}<div><div class="nm">${p.mine?'<span class="star">★</span> ':''}${esc(p.name)}</div>
+  const ws=S.mode==='proj'?[]:why(p,S.stat,L,k.side);
+  return `<button class="card play glow" data-id="${p.id}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${p.mine?'<span class="star">★</span> ':''}${esc(p.name)}</div>
   <div class="sub">${p.home?'vs':'@'} ${esc(p.opp)} · ${b?esc(bkn(b.book))+(b.dfs?'':' '+odd(k.side==='OVER'?b.over:b.under)):'proj '+p.proj[S.stat].toFixed(1)}</div></div>
   <div class="side">${S.mode==='proj'?`<div class="call">${p.proj[S.stat].toFixed(1)}</div><div class="conf">${LAB[S.stat]}</div>`:
   `<div class="call ${cls}">${k.side==='OVER'?'O':'U'} ${L}${k.edge>=.04?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
-  <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}</div>`}</div></button>`};
+  <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}</div>`}</div>${ws.length?`<div class="why" style="grid-column:2/-1">${ws.map(w=>`<span class="${w[1]?'':'neg'}">${esc(w[0])}</span>`).join('')}</div>`:''}</button>`};
  const free=S.pro?rows:rows.slice(0,FREE),rest=S.pro?[]:rows.slice(FREE);
  app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
- <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em>${good}</em> play${good===1?'':'s'} with an edge`}</h1>
+ <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em data-count="${good}">0</em> play${good===1?'':'s'} with an edge`}</h1>
  <p>${S.mode==='dfs'?'PrizePicks lines vs the model. A pick needs ~54% to beat a Flex entry.':S.mode==='book'?'Real sportsbook lines, ranked by the model\'s edge over the odds.':'No lines loaded. Showing what the model expects.'}</p></div>
  ${modes.length>1?`<div class="seg">${modes.map(m=>`<button data-m="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:''}
  <div class="chips">${statsWith.map(s=>`<button class="chip ${s===S.stat?'on':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
@@ -286,12 +352,14 @@ function drawSheet(p,stat){const L=sheetLine??p.lines[stat],mu=p.proj[stat],k=pi
  const c=p.ctx,dv=c.dvp[stat]??c.dvp.FPTS,col=k.side==='OVER'?'#3dffa8':'#ff4d73',R=38,C=2*Math.PI*R;
  const sh=Math.max(1,...p.share.map(s=>s.v));
  $('#sheetin').innerHTML=`<div class="grab"></div>
- <div class="ph">${av(p)}<div><h2>${esc(p.name)}</h2><div class="sub">${({G:'Guard',F:'Forward',C:'Center'})[p.pos]||esc(p.pos)} · ${esc(p.team)} ${p.home?'vs':'@'} ${esc(p.opp)} · ${esc(p.date)}</div></div><button class="x" id="sx" style="margin-left:auto" aria-label="Close">×</button></div>
+ <div class="ph">${av(p,k.side==='OVER'?'o':'u')}<div><h2>${esc(p.name)}</h2><div class="sub">${({G:'Guard',F:'Forward',C:'Center'})[p.pos]||esc(p.pos)} · ${esc(p.team)} ${p.home?'vs':'@'} ${esc(p.opp)} · ${esc(p.date)}</div></div><button class="x" id="sx" style="margin-left:auto" aria-label="Close">×</button></div>
  <div class="chips">${ORDER.map(s=>`<button class="chip ${s===stat?'on':''}" data-ss="${s}">${short(s)}</button>`).join('')}</div>
  <div class="card box"><div class="proj"><svg class="ring" viewBox="0 0 92 92" style="filter:drop-shadow(0 0 10px ${col}55)"><circle cx="46" cy="46" r="${R}" stroke="#171e2c" stroke-width="9" fill="none"/>
- <circle cx="46" cy="46" r="${R}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C*k.prob} ${C}" transform="rotate(-90 46 46)"/>
+ <circle cx="46" cy="46" r="${R}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="0 ${C}" data-dash="${C*k.prob} ${C}" transform="rotate(-90 46 46)"/>
  <text x="46" y="44" text-anchor="middle" fill="#eef2f9" font-family="Chakra Petch" font-weight="700" font-size="19">${pct(k.prob)}</text><text x="46" y="60" text-anchor="middle" fill="#8b96ad" font-size="10">${k.side.toLowerCase()}</text></svg>
  <div><div class="big">${mu.toFixed(1)}</div><p>Projected ${LAB[stat].toLowerCase()} vs line <b style="color:var(--tx)">${L}</b><br>${b?(b.dfs?`${esc(b.book)} · needs 54.2%`:`${esc(b.book)} · O ${odd(b.over)} / U ${odd(b.under)}`)+` · edge <b style="color:${k.edge>=.04?col:'var(--mu)'}">${(k.edge*100).toFixed(1)}%</b>`:'No book line: adjust it below'}</p></div></div></div>
+ ${(()=>{const w=why(p,stat,L,k.side),f=w.filter(x=>x[1]).map(x=>x[0]),a=w.filter(x=>!x[1]).map(x=>x[0]);
+ return `<div class="ai"><i>AI</i><div>Model leans <b style="color:${col}">${k.side} ${L}</b> at ${pct(k.prob)}${f.length?`, driven by: ${f.join(' · ')}`:''}${a.length?`. Working against it: ${a.join(' · ')}`:''}. Projection ${mu.toFixed(1)} vs line ${L}.</div></div>`})()}
  <div class="card box"><h4>Last ${g.length} games<small>green = over ${L}</small></h4>
  <div class="bars">${g.map(x=>`<div class="b ${x[stat]>L?'h':'m'}" style="height:${Math.max(3,x[stat]/mx*H)}px"><i>${x[stat]}</i></div>`).join('')||'<div class="empty" style="width:100%">No games yet</div>'}
  <div class="lineY" style="top:${20+H-L/mx*H}px"><span>${L}</span></div></div>
@@ -305,6 +373,7 @@ function drawSheet(p,stat){const L=sheetLine??p.lines[stat],mu=p.proj[stat],k=pi
  ${p.share.length?`<div class="card box"><h4>${esc(p.team)} shot share<small>recent games</small></h4><div class="share">${p.share.map(s=>`<div><span>${esc(s.n)}</span><i style="width:${s.v/sh*100}%"></i><em>${s.v}%</em></div>`).join('')}</div></div>`:''}
  <p class="disc">Projections are estimates, not guarantees. 21+.</p>`;
  $('#sx').onclick=closeSheet;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-dash]').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.dash))));
  $('#sheetin').querySelectorAll('[data-ss]').forEach(x=>x.onclick=()=>{sheetLine=null;drawSheet(p,x.dataset.ss)});
  const set=v=>{if(v>=0){sheetLine=v;drawSheet(p,stat)}};$('#lu').onclick=()=>set(L+1);$('#ld').onclick=()=>set(L-1);if($('#lr'))$('#lr').onclick=()=>{sheetLine=null;drawSheet(p,stat)};}
 /* ---------- shell ---------- */
@@ -319,6 +388,22 @@ $('#mclose').onclick=()=>$('#modal').classList.remove('on');
 $('#join').onclick=()=>{$('#join').textContent=D.waitlist?'Opening…':'You\'re on the list (demo)';if(D.waitlist)location.href=D.waitlist};
 $('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#modal').classList.remove('on')}});
+function countUps(){document.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count;if(reduce){el.textContent=to;return}const t0=performance.now();
+ const f=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const _render=render;render=function(){_render();countUps()};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.play,.chip,.cta,.btn,.seg button,nav.tabs button,.pro,.stepper button,.slots button');if(!b)return;
+ try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}
+ if(reduce)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,sp=document.createElement('span');sp.className='rip';
+ sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
+document.addEventListener('pointermove',e=>{const c=e.target.closest('.card.glow');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+const M=D.meta||{};
+$('#tick').innerHTML=`<i class="live"></i>MODEL ONLINE &nbsp;·&nbsp; <b>${M.matchups??'–'}</b> GAMES TONIGHT &nbsp;·&nbsp; <b>${M.lines??0}</b> LINES PRICED &nbsp;·&nbsp; <b>${M.factors??'200+'}</b> FACTORS PER PLAYER &nbsp;·&nbsp; <b>${(M.games||0).toLocaleString()}</b> GAMES IN MEMORY &nbsp;·&nbsp; UPDATED ${esc(D.generated)}`;
 render();
+(function boot(){const el=$('#boot');let seen=false;try{seen=sessionStorage.getItem('hl_boot')}catch(_){}
+ if(seen||reduce){el.classList.add('gone');return}try{sessionStorage.setItem('hl_boot',1)}catch(_){}
+ const L=[`Loading <b>${(M.games||0).toLocaleString()}</b> games`,`Scanning <b>${M.matchups??0}</b> matchups tonight`,`Weighing <b>${M.factors??200}</b> factors per player`,`Pricing <b>${M.lines??0}</b> lines vs the books`];
+ const box=$('#bootl');L.forEach((t,i)=>setTimeout(()=>{box.insertAdjacentHTML('beforeend',`<div>${t}<span class="ok">✓</span></div>`);$('#bootb').style.width=((i+1)/L.length*100)+'%'},180+i*280));
+ setTimeout(()=>{el.classList.add('gone');countUps()},180+L.length*280+350)})();
 }
 </script></body></html>

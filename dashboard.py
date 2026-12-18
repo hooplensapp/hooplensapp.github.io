@@ -46,8 +46,13 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
         book = {t: {k: (None if (isinstance(v, float) and not np.isfinite(v)) else v) for k, v in b.items()}
                 for t, b in book.items()}
         lines = {t: book[t]["line"] if t in book else float(np.floor(proj[t] or 0) + 0.5) for t in ORDER}
+        jer = None
+        if "JERSEY" in h:
+            j = h["JERSEY"].dropna().astype(str).str.strip()
+            j = j[j != ""]
+            jer = j.iloc[-1].split(".")[0] if len(j) else None
         players.append(dict(
-            id=int(r.PLAYER_ID), name=r.PLAYER_NAME, team=r.TEAM, opp=r.OPP, home=int(r.HOME), pos=r.POS,
+            id=int(r.PLAYER_ID), name=r.PLAYER_NAME, jersey=jer, team=r.TEAM, opp=r.OPP, home=int(r.HOME), pos=r.POS,
             date=r.GAME_DATE.strftime("%a %b %d"), mine=norm(r.PLAYER_NAME) in roster_n,
             proj=proj, lines=lines, book=book, games=games, season=r.SEASON,
             avg=dict(season=avgs(cur), home=avgs(cur[cur["HOME"] == 1]), away=avgs(cur[cur["HOME"] == 0]),
@@ -60,7 +65,9 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
                      dvp={t: _r(100 * (getattr(r, c) - 1), 0) for t, c in DVP_FOR.items() if pd.notna(getattr(r, c, np.nan))}),
             notes=notes(r)))
     slate = fut["GAME_DATE"].min().strftime("%a %b %d") if len(fut) else ""
-    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate,
+    meta = dict(games=int(hist["GAME_ID"].nunique()), rows=int(len(hist)), factors=len(model.features),
+                matchups=int(fut["GAME_ID"].nunique()), lines=int(sum(len(p["book"]) for p in players)))
+    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, meta=meta,
                 generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record())
 
 

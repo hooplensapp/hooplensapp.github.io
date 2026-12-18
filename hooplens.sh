@@ -4,12 +4,32 @@
 #   bash ~/nba_predictor/hooplens.sh train    -> weekly retrain
 #   bash ~/nba_predictor/hooplens.sh prizepicks -> nightly run with PrizePicks lines
 cd "$(dirname "$0")" || exit 1
+
+# ---- Self-update: pull the newest code from GitHub (no more unzipping) ----
+if [ -f github_token.txt ] && [ -z "$HL_UPDATED" ]; then
+  TOKEN=$(tr -d ' \n' < github_token.txt); REPO=$(cat github_repo.txt 2>/dev/null || echo lucasf2008/hoop-lens)
+  T=$(mktemp -d)
+  if curl -sfL -H "Authorization: Bearer ${TOKEN}" "https://api.github.com/repos/${REPO}/tarball/main" -o "$T/c.tgz" \
+     && tar -xzf "$T/c.tgz" -C "$T" --strip-components=1; then
+    cp "$T"/*.py "$T"/*.html "$T"/requirements.txt . 2>/dev/null
+    if ! cmp -s "$T/hooplens.sh" hooplens.sh; then
+      cp "$T/hooplens.sh" hooplens.sh; rm -rf "$T"
+      echo ">>> Updated Hoop Lens to the newest version."
+      export HL_UPDATED=1; exec bash "$0" "$@"
+    fi
+  else
+    echo "(Couldn't check for updates - using the version you have.)"
+  fi
+  rm -rf "$T"
+fi
 if [ ! -d env ]; then
   echo "First-time setup (one time only) ..."
   python3 -m venv env || { echo "Run: sudo apt install -y python3.11-venv   then try again."; exit 1; }
   source env/bin/activate && pip install -q -r requirements.txt
 fi
 source env/bin/activate
+REQ=$(md5sum requirements.txt | cut -c1-12)
+if [ "$(cat .req_hash 2>/dev/null)" != "$REQ" ]; then pip install -q -r requirements.txt && echo "$REQ" > .req_hash; fi
 
 if [ "$1" == "train" ]; then
   echo ">>> Getting the newest games ..."; python main.py update
