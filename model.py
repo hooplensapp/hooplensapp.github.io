@@ -14,7 +14,6 @@ import numpy as np
 import pandas as pd
 from scipy import stats as st
 from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.isotonic import IsotonicRegression
 
 from config import COUNT_TARGETS, MODEL_DIR, MODEL_PARAMS, TARGETS
 
@@ -48,7 +47,7 @@ def _nb_k(y, mu):
 
 
 def _calibrate(disp, y, mu, minutes):
-    """Per-tier dispersion + an isotonic correction learned on unseen games, so a
+    """Per-tier dispersion + a Platt (logistic) correction learned on unseen games, so a
     model '70%' actually lands ~70% of the time (checked on lines around the projection)."""
     y, mu = np.asarray(y, float), np.clip(np.asarray(mu, float), 0.05, None)
     t = _tier(minutes)
@@ -61,12 +60,10 @@ def _calibrate(disp, y, mu, minutes):
         ok = L > 0
         raw.append(prob_over(disp, mu[ok], L[ok], np.asarray(minutes)[ok], calibrated=False))
         hit.append((y[ok] > L[ok]).astype(float))
-    iso = IsotonicRegression(out_of_bounds="clip", y_min=0.01, y_max=0.99).fit(np.concatenate(raw), np.concatenate(hit))
-    xs, ys = iso.X_thresholds_, iso.y_thresholds_
-    if len(xs) > 60:  # keep it small for the app; piecewise-linear is enough
-        grid = np.linspace(0, 1, 61)
-        xs, ys = grid, iso.predict(grid)
-    disp["cx"], disp["cy"] = [round(float(v), 4) for v in xs], [round(float(v), 4) for v in ys]
+    from sklearn.linear_model import LogisticRegression
+    r = np.clip(np.concatenate(raw), 1e-4, 1 - 1e-4)
+    lr = LogisticRegression(C=1e6).fit(np.log(r / (1 - r))[:, None], np.concatenate(hit))
+    disp["pa"], disp["pb"] = float(lr.coef_[0][0]), float(lr.intercept_[0])   # Platt scaling: smooth, no jumps
     return disp
 
 
@@ -96,8 +93,9 @@ def prob_over(disp, mu, line, minutes=None, calibrated=True):
     if disp["kind"] == "nb":
         k = _k(disp, mu, minutes)
         p = st.nbinom.sf(np.floor(line), k, k / (k + mu))
-        if calibrated and "cx" in disp:
-            p = np.interp(p, disp["cx"], disp["cy"])
+        if calibrated and "pa" in disp:
+            r = np.clip(p, 1e-4, 1 - 1e-4)
+            p = 1 / (1 + np.exp(-(disp["pa"] * np.log(r / (1 - r)) + disp["pb"])))
         return p
     sd = disp["a"] + disp["b"] * mu
     return st.norm.sf(line, mu, sd)
