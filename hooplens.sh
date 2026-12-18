@@ -7,7 +7,7 @@ cd "$(dirname "$0")" || exit 1
 
 # ---- Self-update: pull the newest code from GitHub (no more unzipping) ----
 if [ -f github_token.txt ] && [ -z "$HL_UPDATED" ]; then
-  TOKEN=$(tr -d ' \n' < github_token.txt); REPO=$(cat github_repo.txt 2>/dev/null || echo lucasf2008/hoop-lens)
+  TOKEN=$(tr -d ' \n' < github_token.txt); REPO=$(cat github_repo.txt 2>/dev/null || echo hooplensapp/hooplensapp.github.io)
   T=$(mktemp -d)
   if curl -sfL -H "Authorization: Bearer ${TOKEN}" "https://api.github.com/repos/${REPO}/tarball/main" -o "$T/c.tgz" \
      && tar -xzf "$T/c.tgz" -C "$T" --strip-components=1; then
@@ -50,7 +50,7 @@ if [ -f github_token.txt ]; then
   command -v git >/dev/null || { echo "Installing git (one time) ..."; sudo apt install -y git; }
   echo ">>> Uploading games to GitHub ..."
   TOKEN=$(tr -d ' \n' < github_token.txt)
-  REPO=$(cat github_repo.txt 2>/dev/null || echo lucasf2008/hoop-lens)
+  REPO=$(cat github_repo.txt 2>/dev/null || echo hooplensapp/hooplensapp.github.io)
   TMP=$(mktemp -d) && cp -r data "$TMP/" && cd "$TMP" && git init -q -b data && git add -A && \
     git -c user.name="hoop-lens-chromebook" -c user.email="chromebook@hoop-lens.local" commit -qm "games $(date +%F)" && \
     git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}" data && UPLOADED=1
@@ -64,7 +64,8 @@ if [ -f github_token.txt ]; then
     echo " DONE! Games uploaded. Your online app updates"
     echo " itself in about 5-10 minutes (longer on the"
     echo " first run while it trains):"
-    echo "   https://${REPO%%/*}.github.io/${REPO##*/}/"
+    case "${REPO##*/}" in *.github.io) URL="https://${REPO##*/}/";; *) URL="https://${REPO%%/*}.github.io/${REPO##*/}/";; esac
+    echo "   $URL"
     echo "=============================================="
     exit 0
   fi
