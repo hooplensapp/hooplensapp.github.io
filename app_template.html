@@ -388,7 +388,7 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.d
 $('#probtn').onclick=()=>{if(!S.pro)showPro()};$('#scrim').onclick=closeSheet;
 $('#price').innerHTML=`${esc(D.price||'$4.99')}<small> / month</small>`;
 $('#mclose').onclick=()=>$('#modal').classList.remove('on');
-$('#join').onclick=()=>{$('#join').textContent=D.waitlist?'Opening…':'You\'re on the list (demo)';if(D.waitlist)location.href=D.waitlist};
+$('#join').onclick=()=>{if(D.waitlist){window.open(D.waitlist,'_blank','noopener')}else{$('#join').textContent='Waitlist opens soon'}};
 $('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#modal').classList.remove('on')}});
 function countUps(){document.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count;if(reduce){el.textContent=to;return}const t0=performance.now();

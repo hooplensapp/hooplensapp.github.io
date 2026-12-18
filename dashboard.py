@@ -95,9 +95,15 @@ def load_record():
 
 def render(payload, path, scoring=None, **extra):
     """Writes the app (app_template.html + data) and a data.json for hosting later."""
-    from pathlib import Path
     import os
-    payload = dict(payload, scoring=(scoring or "espn").upper(), share=bool(os.environ.get("HL_SITE")), **extra)
+    from pathlib import Path
+    site = {}
+    try:
+        site = json.loads((Path(__file__).parent / "site.json").read_text())
+    except Exception:  # noqa: BLE001
+        pass
+    payload = dict(payload, scoring=(scoring or "espn").upper(), share=bool(os.environ.get("HL_SITE")),
+                   waitlist=site.get("waitlist") or None, **extra)
     data = json.dumps(payload, separators=(",", ":"), default=str).replace("</", "<\\/")
     tpl = (Path(__file__).parent / "app_template.html").read_text(encoding="utf-8")
     path.write_text(tpl.replace("/*DATA*/null", data), encoding="utf-8")
