@@ -87,6 +87,15 @@ def load_record():
         return {"picks": []}
     g = pd.read_csv(f)
     g = g[g["result"].isin(["win", "loss", "push"])]
+    # The record counts plays only: picks the board flagged before tip-off (edge >= PLAY_EDGE, not a
+    # suspicious >15% edge). Every line is still logged in tracker_graded.csv.
+    try:
+        from tracker import PLAY_EDGE
+    except Exception:  # noqa: BLE001
+        PLAY_EDGE = 0.03
+    if "edge" in g:
+        e = pd.to_numeric(g["edge"], errors="coerce")
+        g = g[(e >= PLAY_EDGE) & (e <= 0.15)]
     picks = [dict(date=str(r.game_date), player=r.player, stat=r.stat, line=float(r.line), pick=r.pick,
                   prob=float(r.pick_prob), actual=_r(r.actual), result=r.result, units=round(float(r.units), 3))
              for r in g.itertuples()]
@@ -135,5 +144,9 @@ def render_share(data, out, app_tpl):
     html = (st.read_text(encoding="utf-8").replace("/*DATA*/null", data)
             .replace("/*TC*/{}", tc.group(1) if tc else "{}").replace("__LOGO__", uri))
     out.write_text(html, encoding="utf-8")
+    rt = here / "recap_template.html"
+    if rt.exists():  # morning recap card (last graded night)
+        (out.parent / "recap.html").write_text(rt.read_text(encoding="utf-8").replace("/*DATA*/null", data)
+                                               .replace("__LOGO__", uri), encoding="utf-8")
 
 
