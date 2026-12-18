@@ -42,13 +42,13 @@ def parse_pdf_text(text: str) -> pd.DataFrame:
     """The PDF's text runs columns together ("Los Angeles Lakers James, LeBron Out ..."),
     so each row yields a few candidate names (1-3 last-name words); only real players match later."""
     rows = []
-    for last, first, status in ROW.findall(re.sub(r"\s+", " ", text)):
+    for i, (last, first, status) in enumerate(ROW.findall(re.sub(r"\s+", " ", text))):
         suf = re.search(rf" ({SUFFIX})$", last)
         sfx = f" {suf.group(1)}" if suf else ""
         toks = (last[: suf.start()] if suf else last).split(" ")
         for k in range(1, min(3, len(toks)) + 1):
-            rows.append(dict(player=f"{first} {' '.join(toks[-k:])}{sfx}", status=status))
-    return pd.DataFrame(rows, columns=["player", "status"]).drop_duplicates("player", keep="last")
+            rows.append(dict(player=f"{first} {' '.join(toks[-k:])}{sfx}", status=status, row=i))
+    return pd.DataFrame(rows, columns=["player", "status", "row"]).drop_duplicates("player", keep="last")
 
 
 def from_nba(now=None):
@@ -104,7 +104,7 @@ def update():
     df["fetched"] = pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d %H:%M")
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(DATA_DIR / "injuries.csv", index=False)
-    n = df["status"].value_counts().to_dict()
+    n = (df.drop_duplicates("row") if "row" in df else df)["status"].value_counts().to_dict()
     print(f"  Injury report ({df['source'].iat[0]}, {df['report'].iat[0]}): "
           + ", ".join(f"{v} {k}" for k, v in n.items()))
     return df
