@@ -110,7 +110,7 @@ jobs:
           elif [ "$H" -ge 14 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             python main.py fetchprops || python main.py project
           else
-            echo "Before noon Eastern - projections only; lines are pulled at ~12:47 pm."
+            echo "Before 2 pm Eastern - projections only; lines are pulled at ~3 pm."
             python main.py project
           fi
 
