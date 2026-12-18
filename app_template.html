@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b12"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#05070d"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233cf0ff'/%3E%3Cstop offset='1' stop-color='%23a35cff'/%3E%3C/linearGradient%3E%3CradialGradient id='c'%3E%3Cstop offset='0' stop-color='%233cf0ff' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%233cf0ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070a14'/%3E%3Ccircle cx='32' cy='32' r='24' fill='url(%23c)'/%3E%3Ccircle cx='32' cy='32' r='18.5' fill='none' stroke='url(%23g)' stroke-width='3.4'/%3E%3Cpath d='M13.5 32h37M32 13.5v37' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M20 18.5c5.5 5 5.5 22 0 27M44 18.5c-5.5 5-5.5 22 0 27' fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3.6' fill='%23fff'/%3E%3Cpath d='M7 15V7h8M57 15V7h-8M7 49v8h8M57 49v8h-8' stroke='%233cf0ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hoop Lens"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <title>Hoop Lens</title>
-<meta name="claude:search" content="A dark, phone-first NBA player prop and fantasy app called Hoop Lens. It ranks tonight's props by the model's edge over sportsbook and PrizePicks lines, ranks a fantasy roster for start or sit, and shows a graded pick record. Bottom tabs for Board, Lineup and Record, with player detail sheets and a Pro paywall.">
+<meta name="claude:search" content="A futuristic dark, phone-first NBA player prop and fantasy app called Hoop Lens. It ranks tonight's props by the model's edge over sportsbook and PrizePicks lines, ranks a fantasy roster for start or sit, and shows a graded pick record. Bottom tabs for Board, Lineup and Record, with player detail sheets and a Pro paywall.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#080b12;--s1:#10151f;--s2:#171e2c;--ln:#232c3e;--tx:#eef2f9;--mu:#8b96ad;--ac:#ff7a1a;--ac2:#ffb067;--g:#2fd896;--r:#ff5b6b;--y:#ffcb47;
 --d:"Space Grotesk",Inter,system-ui,sans-serif;--safe:env(safe-area-inset-bottom,0px)}
@@ -102,8 +102,67 @@ transform:translateY(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);pa
 .mbox h3{font:700 24px/1.1 var(--d)}.mbox ul{list-style:none;padding:0;margin:14px 0}.mbox li{padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.mbox li::before{content:"✓ ";color:var(--g);font-weight:700}
 .price{font:700 30px var(--d)}.price small{font:500 14px Inter;color:var(--mu)}
 .demo{background:#2a1d0c;color:var(--ac2);font-size:12px;padding:8px 12px;border-radius:10px;margin-bottom:12px}
-</style></head><body>
-<header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">Hoop<b>Lens</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div></header>
+</style>
+<style>
+/* ===== Futuristic theme (overrides) ===== */
+:root{--bg:#05070d;--s1:rgba(17,22,38,.62);--s2:rgba(28,35,58,.7);--ln:rgba(120,150,255,.14);--tx:#eef3ff;--mu:#8590b0;
+--ac:#3cf0ff;--ac2:#a35cff;--g:#3dffa8;--r:#ff4d73;--y:#ffd24a;--d:"Chakra Petch",Inter,system-ui,sans-serif;--grad:linear-gradient(120deg,#3cf0ff,#a35cff)}
+body{background:
+ radial-gradient(900px 500px at 85% -10%,rgba(163,92,255,.18),transparent 60%),
+ radial-gradient(700px 500px at -10% 20%,rgba(60,240,255,.12),transparent 60%),
+ linear-gradient(rgba(120,150,255,.05) 1px,transparent 1px) 0 0/32px 32px,
+ linear-gradient(90deg,rgba(120,150,255,.05) 1px,transparent 1px) 0 0/32px 32px,#05070d;background-attachment:fixed}
+.logo{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233cf0ff'/%3E%3Cstop offset='1' stop-color='%23a35cff'/%3E%3C/linearGradient%3E%3CradialGradient id='c'%3E%3Cstop offset='0' stop-color='%233cf0ff' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%233cf0ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070a14'/%3E%3Ccircle cx='32' cy='32' r='24' fill='url(%23c)'/%3E%3Ccircle cx='32' cy='32' r='18.5' fill='none' stroke='url(%23g)' stroke-width='3.4'/%3E%3Cpath d='M13.5 32h37M32 13.5v37' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M20 18.5c5.5 5 5.5 22 0 27M44 18.5c-5.5 5-5.5 22 0 27' fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3.6' fill='%23fff'/%3E%3Cpath d='M7 15V7h8M57 15V7h-8M7 49v8h8M57 49v8h-8' stroke='%233cf0ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") center/cover;border-radius:10px;box-shadow:0 0 18px rgba(60,240,255,.35)}
+.logo::before,.logo::after{display:none}
+.top{background:rgba(5,7,13,.72);border-bottom:1px solid var(--ln)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--grad);opacity:.5}
+.brand{font:700 18px/1 var(--d);letter-spacing:2.5px}.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:4px}
+.date{font-family:var(--d);letter-spacing:.5px}
+.pro{background:var(--grad);color:#05070d;letter-spacing:.8px;box-shadow:0 0 22px rgba(60,240,255,.35)}
+.pro.on{background:transparent;color:var(--ac);border:1px solid rgba(60,240,255,.5);box-shadow:none}
+.card{background:var(--s1);border:1px solid var(--ln);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.25)}
+.hero h1{font-family:var(--d);font-size:32px;letter-spacing:-.2px}
+.hero h1 em{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(60,240,255,.35))}
+.chip{background:rgba(17,22,38,.7);font-family:var(--d);letter-spacing:.6px}
+.chip.on{background:var(--grad);color:#05070d;border-color:transparent;box-shadow:0 0 16px rgba(60,240,255,.35)}
+.seg{background:rgba(17,22,38,.7)}.seg button{font-family:var(--d);letter-spacing:.5px}
+.seg button.on{background:linear-gradient(120deg,rgba(60,240,255,.18),rgba(163,92,255,.18));color:var(--tx);box-shadow:inset 0 0 0 1px rgba(60,240,255,.35)}
+.play{transition:transform .15s,border-color .15s}.play:active{transform:scale(.985)}
+.play:hover{border-color:rgba(60,240,255,.35)}
+.av{border:1px solid rgba(255,255,255,.08);font-family:var(--d)}
+.call{font-family:var(--d);font-size:16px;letter-spacing:.3px}
+.call.o{color:var(--g);text-shadow:0 0 14px rgba(61,255,168,.45)}.call.u{color:var(--r);text-shadow:0 0 14px rgba(255,77,115,.45)}
+.meter{background:rgba(255,255,255,.07)}.meter i{box-shadow:0 0 8px currentColor}
+.edge{background:rgba(60,240,255,.12);color:var(--ac);font-family:var(--d)}
+.lockbox{background:rgba(10,13,24,.92);border:1px solid rgba(60,240,255,.25);box-shadow:0 0 40px rgba(60,240,255,.12),0 20px 60px rgba(0,0,0,.6)}
+.lockbox h3,.mbox h3{font-family:var(--d)}
+.cta{background:var(--grad);color:#05070d;font-family:var(--d);letter-spacing:.8px;box-shadow:0 0 24px rgba(60,240,255,.35)}
+nav.tabs{background:rgba(5,7,13,.8);border-top:1px solid var(--ln)}
+nav.tabs button{font-family:var(--d);letter-spacing:.6px;position:relative}
+nav.tabs button.on svg{color:var(--ac);filter:drop-shadow(0 0 6px rgba(60,240,255,.7))}
+nav.tabs button.on::before{content:"";position:absolute;top:0;left:32%;right:32%;height:2px;border-radius:2px;background:var(--grad);box-shadow:0 0 10px var(--ac)}
+.tile b,.proj .big,.cell b,.hr b,.rk,.slots b,.stepper b,.price{font-family:var(--d)}
+.tile b{font-size:28px}.pos{color:var(--g);text-shadow:0 0 14px rgba(61,255,168,.35)}.neg{color:var(--r)}
+.bars .b.h{background:linear-gradient(180deg,#7dffc8,#18c57f);box-shadow:0 0 12px rgba(61,255,168,.25)}
+.bars .b.m{background:linear-gradient(180deg,#ff8aa2,#d9294f);box-shadow:0 0 12px rgba(255,77,115,.2)}
+.lineY{border-top-color:rgba(60,240,255,.8)}.lineY span{background:var(--grad);color:#05070d}
+.cell{background:rgba(28,35,58,.55)}.cell.hi{box-shadow:inset 0 0 0 1px var(--ac),0 0 14px rgba(60,240,255,.15)}.cell.hi span{color:var(--ac)}
+.badge.st{background:rgba(61,255,168,.12);color:var(--g);box-shadow:inset 0 0 0 1px rgba(61,255,168,.35)}
+.badge.si{background:rgba(255,77,115,.1);color:var(--r);box-shadow:inset 0 0 0 1px rgba(255,77,115,.3)}
+.badge{font-family:var(--d);letter-spacing:.6px}
+.range{background:rgba(255,255,255,.07)}.range i{background:var(--grad);opacity:.85}
+.share i{background:var(--grad)}
+.sheet{background:rgba(6,8,15,.96);border-top:1px solid rgba(60,240,255,.25);box-shadow:0 -20px 60px rgba(60,240,255,.08)}
+.grab{background:var(--grad);opacity:.6}
+.add input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(60,240,255,.15)}
+.demo{background:rgba(163,92,255,.12);color:#d6c2ff;border:1px solid rgba(163,92,255,.3)}
+.mbox{background:rgba(10,13,24,.96);border:1px solid rgba(60,240,255,.25)}
+.mbox li::before{color:var(--ac)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.play,.lrow,.tile{animation:rise .35s ease both}
+</style>
+</head><body>
+<header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div></header>
 <main id="app"></main>
 <nav class="tabs"><div>
 <button data-t="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg>Board</button>
@@ -150,12 +209,12 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.book?'book':bk.dfs?'dfs':
  const good=rows.filter(r=>S.mode!=='proj'&&r.k.edge>=.04).length;
  const statsWith=ORDER.filter(s=>S.mode==='proj'||D.players.some(p=>p.book&&p.book[s]&&!!p.book[s].dfs===(S.mode==='dfs')));
  if(!statsWith.includes(S.stat)&&statsWith.length)S.stat=statsWith[0];
- const card=r=>{const {p,k,L,b}=r,cls=S.mode==='proj'?'n':k.edge>=.04||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'var(--g)':cls==='u'?'var(--r)':'var(--mu)';
+ const card=r=>{const {p,k,L,b}=r,cls=S.mode==='proj'?'n':k.edge>=.04||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#3dffa8':cls==='u'?'#ff4d73':'#8590b0';
   return `<button class="card play" data-id="${p.id}">${av(p)}<div><div class="nm">${p.mine?'<span class="star">★</span> ':''}${esc(p.name)}</div>
   <div class="sub">${p.home?'vs':'@'} ${esc(p.opp)} · ${b?esc(bkn(b.book))+(b.dfs?'':' '+odd(k.side==='OVER'?b.over:b.under)):'proj '+p.proj[S.stat].toFixed(1)}</div></div>
   <div class="side">${S.mode==='proj'?`<div class="call">${p.proj[S.stat].toFixed(1)}</div><div class="conf">${LAB[S.stat]}</div>`:
   `<div class="call ${cls}">${k.side==='OVER'?'O':'U'} ${L}${k.edge>=.04?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
-  <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col}"></i></span>${pct(k.prob)}</div>`}</div></button>`};
+  <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}</div>`}</div></button>`};
  const free=S.pro?rows:rows.slice(0,FREE),rest=S.pro?[]:rows.slice(FREE);
  app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
  <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em>${good}</em> play${good===1?'':'s'} with an edge`}</h1>
@@ -205,10 +264,10 @@ function record(){const R=D.record;
  <div class="sec">Recent picks</div><div class="card">${g.slice().sort((a,b)=>b.date<a.date?-1:1).slice(0,25).map(p=>`<div class="pk"><div><b>${esc(p.player)}</b> <span style="color:var(--mu)">${p.pick==='OVER'?'O':'U'} ${p.line} ${short(p.stat)}</span><div class="sub">${esc(p.date)} · model ${pct(p.prob)} · final ${p.actual}</div></div><b class="${p.result[0]}">${p.result==='win'?'W':p.result==='loss'?'L':'P'}</b></div>`).join('')}</div>
  <p class="disc">Units assume 1 unit per pick at the logged odds. Past results don't guarantee future results.</p>`;
  const svg=$('#ch'),draw=()=>{const W=svg.clientWidth||600,H=170,pad=26,mn=Math.min(0,...pts),mx=Math.max(0,...pts),sx=i=>pad+i*(W-pad-8)/Math.max(1,pts.length-1),sy=v=>8+(mx-v)/((mx-mn)||1)*(H-34);
-  const path=pts.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+sy(v).toFixed(1)).join(' '),last=pts[pts.length-1]??0,col=last>=0?'#2fd896':'#ff5b6b';
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<line x1="${pad}" x2="${W-8}" y1="${sy(0)}" y2="${sy(0)}" stroke="#232c3e" stroke-dasharray="4 4"/>
+  const path=pts.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+sy(v).toFixed(1)).join(' '),last=pts[pts.length-1]??0,col=last>=0?'#3dffa8':'#ff4d73';
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<line x1="${pad}" x2="${W-8}" y1="${sy(0)}" y2="${sy(0)}" stroke="rgba(120,150,255,.25)" stroke-dasharray="4 4"/>
   <text x="2" y="${sy(0)+4}" fill="#8b96ad" font-size="10">0</text><text x="2" y="${sy(mx)+10}" fill="#8b96ad" font-size="10">${mx>0?'+'+mx.toFixed(0):''}</text>
-  <path d="${path} L ${sx(pts.length-1)} ${sy(mn)} L ${sx(0)} ${sy(mn)} Z" fill="${col}" opacity=".08"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="${path} L ${sx(pts.length-1)} ${sy(mn)} L ${sx(0)} ${sy(mn)} Z" fill="${col}" opacity=".08"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px ${col})"/>
   <text x="${pad}" y="${H-4}" fill="#8b96ad" font-size="10">${esc(days[0])}</text><text x="${W-8}" y="${H-4}" fill="#8b96ad" font-size="10" text-anchor="end">${esc(days[days.length-1])}</text>`};
  draw();const ro=new ResizeObserver(draw);ro.observe(svg);}
 /* ---------- player sheet ---------- */
@@ -224,14 +283,14 @@ function drawSheet(p,stat){const L=sheetLine??p.lines[stat],mu=p.proj[stat],k=pi
  const vs=p.games.filter(x=>x.o.endsWith(p.opp)),vsr=vs.length?vs.filter(x=>x[stat]>L).length/vs.length:null;
  const keys=['PTS','REB','AST','FG3M'].includes(stat)?['PTS','REB','AST','FG3M']:[stat,'PTS','REB','AST'];
  const cells=o=>`<div class="grid4">${keys.map(x=>`<div class="cell ${x===stat?'hi':''}"><span>${short(x)}</span><b>${o&&o[x]!=null?(+o[x]).toFixed(1):'–'}</b></div>`).join('')}</div>`;
- const c=p.ctx,dv=c.dvp[stat]??c.dvp.FPTS,col=k.side==='OVER'?'#2fd896':'#ff5b6b',R=38,C=2*Math.PI*R;
+ const c=p.ctx,dv=c.dvp[stat]??c.dvp.FPTS,col=k.side==='OVER'?'#3dffa8':'#ff4d73',R=38,C=2*Math.PI*R;
  const sh=Math.max(1,...p.share.map(s=>s.v));
  $('#sheetin').innerHTML=`<div class="grab"></div>
  <div class="ph">${av(p)}<div><h2>${esc(p.name)}</h2><div class="sub">${({G:'Guard',F:'Forward',C:'Center'})[p.pos]||esc(p.pos)} · ${esc(p.team)} ${p.home?'vs':'@'} ${esc(p.opp)} · ${esc(p.date)}</div></div><button class="x" id="sx" style="margin-left:auto" aria-label="Close">×</button></div>
  <div class="chips">${ORDER.map(s=>`<button class="chip ${s===stat?'on':''}" data-ss="${s}">${short(s)}</button>`).join('')}</div>
- <div class="card box"><div class="proj"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="${R}" stroke="#171e2c" stroke-width="9" fill="none"/>
+ <div class="card box"><div class="proj"><svg class="ring" viewBox="0 0 92 92" style="filter:drop-shadow(0 0 10px ${col}55)"><circle cx="46" cy="46" r="${R}" stroke="#171e2c" stroke-width="9" fill="none"/>
  <circle cx="46" cy="46" r="${R}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C*k.prob} ${C}" transform="rotate(-90 46 46)"/>
- <text x="46" y="44" text-anchor="middle" fill="#eef2f9" font-family="Space Grotesk" font-weight="700" font-size="19">${pct(k.prob)}</text><text x="46" y="60" text-anchor="middle" fill="#8b96ad" font-size="10">${k.side.toLowerCase()}</text></svg>
+ <text x="46" y="44" text-anchor="middle" fill="#eef2f9" font-family="Chakra Petch" font-weight="700" font-size="19">${pct(k.prob)}</text><text x="46" y="60" text-anchor="middle" fill="#8b96ad" font-size="10">${k.side.toLowerCase()}</text></svg>
  <div><div class="big">${mu.toFixed(1)}</div><p>Projected ${LAB[stat].toLowerCase()} vs line <b style="color:var(--tx)">${L}</b><br>${b?(b.dfs?`${esc(b.book)} · needs 54.2%`:`${esc(b.book)} · O ${odd(b.over)} / U ${odd(b.under)}`)+` · edge <b style="color:${k.edge>=.04?col:'var(--mu)'}">${(k.edge*100).toFixed(1)}%</b>`:'No book line: adjust it below'}</p></div></div></div>
  <div class="card box"><h4>Last ${g.length} games<small>green = over ${L}</small></h4>
  <div class="bars">${g.map(x=>`<div class="b ${x[stat]>L?'h':'m'}" style="height:${Math.max(3,x[stat]/mx*H)}px"><i>${x[stat]}</i></div>`).join('')||'<div class="empty" style="width:100%">No games yet</div>'}

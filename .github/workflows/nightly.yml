@@ -119,6 +119,7 @@ jobs:
           cp output/dashboard.html site/index.html
           cp output/data.json site/ 2>/dev/null || true
           cp output/tracker.html site/ 2>/dev/null || true
+          cp icon-180.png icon-512.png manifest.webmanifest logo.svg site/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
