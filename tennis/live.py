@@ -133,10 +133,20 @@ def _is_doubles(label: str, comp) -> bool:
     return any(("athlete" not in c and ("roster" in c or "team" in c)) for c in cs)
 
 
+# Draw placeholders ESPN may put in a slot before it is decided ("TBD", "Qualifier",
+# "Q3", "Lucky Loser", "Winner of ...").  Matched on the squashed name (letters only).
+_PLACEHOLDER_RE = re.compile(r"^(tbd|tba|bye|q|qualifier|qualifiers|luckyloser|ll|alternate|"
+                             r"winnerof.*|loserof.*|winner|tobedetermined|tobeannounced|unknown)$")
+
+
+def is_placeholder(name) -> bool:
+    return not name or bool(_PLACEHOLDER_RE.match(squash(name)))
+
+
 def _player_name(c) -> str | None:
     n = (_g(c, "athlete", "displayName") or _g(c, "athlete", "fullName")
          or _g(c, "athlete", "shortName") or _g(c, "displayName") or _g(c, "name"))
-    if not n or squash(n) in ("tbd", "tba", "bye", "qualifier", "luckyloser"):
+    if not isinstance(n, str) or is_placeholder(n):
         return None
     return normalize_name(n)
 
@@ -163,19 +173,80 @@ def _std_round(text, slam: bool):
     return str(text)
 
 
+# ---------------------------------------------------------------- shape logging
+# live.py was written against a guessed fixture.  Anything that does not look like the
+# guess is printed ONCE per kind (with a short sample of keys) so the first real run's
+# log shows what ESPN actually returns.  Parsing then carries on with what it can use.
+_NOTED: set = set()
+
+
+def _keys(obj, k=18):
+    if isinstance(obj, dict):
+        return sorted(map(str, obj.keys()))[:k]
+    if isinstance(obj, list):
+        return f"list[{len(obj)}]"
+    return type(obj).__name__
+
+
+def note_shape(kind, obj=None, extra=""):
+    if kind in _NOTED:
+        return
+    _NOTED.add(kind)
+    msg = f"  ? ESPN shape [{kind}]"
+    if extra:
+        msg += f" {extra}"
+    if obj is not None:
+        msg += f" keys={_keys(obj)}"
+    print(msg[:400])
+
+
+def describe_payload(payload) -> str:
+    """One line describing the nesting of a scoreboard payload (first item at each level)."""
+    try:
+        ev = (payload.get("events") or [None])[0]
+        grp = ((ev or {}).get("groupings") or [None])[0]
+        comp = ((grp or {}).get("competitions") or (ev or {}).get("competitions") or [None])[0]
+        cpt = ((comp or {}).get("competitors") or [None])[0]
+        return (f"top={_keys(payload)} | event={_keys(ev)} | grouping={_keys(grp)} "
+                f"| grouping.grouping={_keys((grp or {}).get('grouping'))} | competition={_keys(comp)} "
+                f"| status.type={_keys(_g(comp, 'status', 'type'))} | competitor={_keys(cpt)} "
+                f"| athlete={_keys((cpt or {}).get('athlete'))} "
+                f"| linescore={_keys(((cpt or {}).get('linescores') or [None])[0])}")[:1500]
+    except Exception as e:  # never let a diagnostic crash the run
+        return f"(could not describe payload: {type(e).__name__})"
+
+
 def _iter_competitions(payload, default_tour):
     """Yield (event, grouping_label, tour, competition) for every competition we can find."""
-    for ev in (payload or {}).get("events") or []:
+    if not isinstance(payload, dict):
+        note_shape("payload-not-dict", payload)
+        return
+    events = payload.get("events")
+    if events is None:
+        note_shape("payload-without-events", payload)
+    for ev in events or []:
+        if not isinstance(ev, dict):
+            note_shape("event-not-dict", ev)
+            continue
         groupings = ev.get("groupings")
-        if groupings:
-            for grp in groupings:
-                label = _grouping_label(grp)
-                for comp in grp.get("competitions") or []:
+        comps = ev.get("competitions")
+        if not groupings and not comps:
+            note_shape("event-without-groupings-or-competitions", ev)
+        for grp in groupings or []:
+            if not isinstance(grp, dict):
+                continue
+            label = _grouping_label(grp)
+            gc = grp.get("competitions")
+            if gc is None:
+                note_shape("grouping-without-competitions", grp)
+            for comp in gc or []:
+                if isinstance(comp, dict):
                     lab = label + " " + _grouping_label(comp)
                     yield ev, lab, _tour_from_label(lab, default_tour), comp
-        for comp in ev.get("competitions") or []:
-            lab = _grouping_label(comp)
-            yield ev, lab, _tour_from_label(lab, default_tour), comp
+        for comp in comps or []:
+            if isinstance(comp, dict):
+                lab = _grouping_label(comp)
+                yield ev, lab, _tour_from_label(lab, default_tour), comp
 
 
 def _status(comp, ev):
@@ -241,14 +312,85 @@ def parse_upcoming(payload, default_tour, day=None, history=None, include_live=F
 def _linescore_sets(c):
     out = []
     for ls in c.get("linescores") or []:
-        v = ls.get("value") if isinstance(ls, dict) else ls
+        v = ls.get("value", ls.get("displayValue")) if isinstance(ls, dict) else ls
         try:
             g = int(float(v))
         except (TypeError, ValueError):
             continue
-        tb = ls.get("tiebreak") if isinstance(ls, dict) else None
+        tb = None
+        if isinstance(ls, dict):
+            tb = ls.get("tiebreak", ls.get("tieBreak", ls.get("tiebreakPoints")))
         out.append((g, tb))
     return out
+
+
+# competitor statistics, if ESPN ever ships them on the scoreboard
+_STAT_KEYS = {"aces": ("aces", "ace"), "dfs": ("doublefaults", "doublefault", "dfs", "df"),
+              "bp_won": ("breakpointsconverted", "breakpointswon", "breakpointconverted", "breaksofserve")}
+
+
+def _competitor_stats(c) -> dict:
+    out = {}
+    st = c.get("statistics") or c.get("stats")
+    if not isinstance(st, list):
+        return out
+    for item in st:
+        if not isinstance(item, dict):
+            continue
+        key = squash(item.get("name") or item.get("abbreviation") or item.get("label") or "")
+        for k, names in _STAT_KEYS.items():
+            if key in names and k not in out:
+                v = item.get("value", item.get("displayValue"))
+                try:
+                    out[k] = int(float(str(v).split("/")[0]))
+                except (TypeError, ValueError):
+                    pass
+    return out
+
+
+def match_records(payload, default_tour) -> list[dict]:
+    """Every competition in a scoreboard payload as a flat dict, competitors kept in
+    ESPN order (by `order`).  Nothing is filtered here except non-dict junk:
+    doubles/placeholders/state are flagged so callers decide.  Never raises."""
+    recs = []
+    for ev, label, tour, comp in _iter_competitions(payload, default_tour):
+        try:
+            cs_raw = [c for c in (comp.get("competitors") or []) if isinstance(c, dict)]
+            if len(cs_raw) != 2:
+                note_shape("competition-without-2-competitors", comp, f"n={len(cs_raw)}")
+                continue
+            cs = sorted(cs_raw, key=lambda c: (c.get("order") if isinstance(c.get("order"), (int, float)) else 99))
+            doubles = _is_doubles(label, comp)
+            if not doubles and not all("athlete" in c for c in cs):
+                note_shape("singles-competitor-without-athlete", cs[0])
+            state, completed, text = _status(comp, ev)
+            if not state and not completed:
+                note_shape("competition-without-status", comp)
+            tourney = ev.get("name") or ev.get("shortName") or _g(comp, "tournament", "displayName")
+            slam = _is_slam(tourney)
+            cd = _comp_date(comp, ev)
+            players = []
+            for c in cs:
+                raw = (_g(c, "athlete", "displayName") or _g(c, "athlete", "fullName")
+                       or _g(c, "displayName") or _g(c, "name") or _g(c, "roster", "displayName"))
+                w = c.get("winner")
+                players.append(dict(name=_player_name(c), raw=raw if isinstance(raw, str) else None,
+                                    winner=w if isinstance(w, bool) else None,
+                                    sets=_linescore_sets(c), stats=_competitor_stats(c),
+                                    espn_id=str(_g(c, "athlete", "id") or c.get("id") or "") or None))
+            cid = comp.get("id")
+            recs.append(dict(
+                espn_id=str(cid) if cid is not None else None,
+                event_id=str(ev.get("id")) if ev.get("id") is not None else None,
+                tour=tour, tourney=normalize_name(tourney) if tourney else None, slam=slam,
+                label=label, doubles=doubles, state=state, completed=completed, text=text,
+                start=_start_time(comp, ev), date=cd.isoformat() if cd else None,
+                round=_std_round(_g(comp, "round", "displayName") or _g(comp, "round", "name")
+                                 or _g(comp, "type", "round"), slam),
+                players=players))
+        except Exception as e:  # one odd competition never sinks the payload
+            note_shape(f"competition-parse-error-{type(e).__name__}", comp, str(e)[:80])
+    return recs
 
 
 def parse_results(payload, default_tour, history=None, index=None) -> pd.DataFrame:

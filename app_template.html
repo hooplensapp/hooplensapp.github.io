@@ -256,6 +256,43 @@ body.hasslip{padding-bottom:calc(150px + var(--safe))}
 .cmp b.pos{color:var(--g)}.cmp b.neg{color:var(--r)}
 .toast{position:fixed;left:50%;bottom:calc(132px + var(--safe));transform:translate(-50%,8px);opacity:0;z-index:60;background:var(--s2);border:1px solid rgba(138,127,255,.45);padding:9px 14px;border-radius:11px;font:600 13px var(--d);transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* tennis (private beta) */
+body.tn .tray{display:none}body.tn.hasslip{padding-bottom:calc(84px + var(--safe))}
+.thd{padding:6px 2px 4px}.thd h1{font:800 24px/1.1 var(--d);letter-spacing:-.3px}.thd h1 span{color:var(--mu);font-weight:700}
+.thd p{color:var(--mu);font-size:13px;line-height:1.4;margin-top:5px}.thd .tupd{font:600 11.5px var(--d);margin-top:6px}
+.tday{font:800 15px var(--d);margin:16px 2px 2px}
+.tth{display:flex;align-items:center;gap:7px;margin:10px 2px 7px;font:600 12px var(--d);color:var(--mu)}.tth b{color:var(--tx);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tour{flex:none;font:800 9.5px/1 var(--d);letter-spacing:.6px;padding:4px 6px;border-radius:5px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.tour.atp{background:linear-gradient(120deg,#1ba3c6,#3a5bd9)}.tour.wta{background:linear-gradient(120deg,#8a4dff,#c2459a)}
+.tmc{padding:10px 13px 11px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}.tmc:hover{border-color:rgba(138,127,255,.55)}.tmc:active{transform:scale(.99)}
+.tmc:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tmm{display:flex;justify-content:space-between;gap:8px;font:600 11px var(--d);color:var(--mu);margin-bottom:7px}
+.tmp{display:flex;align-items:center;gap:7px;font-size:14.5px;color:var(--mu)}.tmp .tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmp b{margin-left:auto;font:700 15px var(--d)}
+.tmp.f{color:var(--tx);font-weight:600}.tmp.f b{color:var(--ac2)}
+.tmbar{height:4px;border-radius:4px;background:rgba(161,94,255,.22);margin:7px 0;overflow:hidden}.tmbar i{display:block;height:100%;border-radius:4px;background:var(--grad)}
+.thin{flex:none;font:700 9.5px var(--d);padding:2px 5px;border-radius:5px;color:#ffd98a;background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.3)}
+.tload{height:86px;margin-bottom:8px;background:linear-gradient(100deg,var(--s1) 30%,var(--s2) 50%,var(--s1) 70%);background-size:300% 100%;animation:tsh 1.3s linear infinite}
+@keyframes tsh{from{background-position:100% 0}to{background-position:0 0}}
+.terr{padding:14px;display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--mu);margin-top:12px}.terr .btn{margin-left:auto;min-height:40px;font-size:13px}
+.tline{display:flex;align-items:center;gap:10px}.tline label{color:var(--mu);font:600 13px var(--d)}
+.tline input{width:104px;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:8px 10px;font:800 22px var(--d);text-align:center;outline:none;-moz-appearance:textfield}
+.tline input:focus{border-color:rgba(138,127,255,.7);box-shadow:0 0 0 3px rgba(138,127,255,.14)}
+.tline input::-webkit-inner-spin-button,.tline input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.tline .btn{margin-left:auto;min-height:38px;font-size:12px;padding:0 12px}
+.tou{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.toc{background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:9px 12px}.toc span{font:700 11.5px var(--d);color:var(--mu)}.toc b{display:block;font:800 26px/1.15 var(--d)}
+.toc.o.hi{border-color:rgba(70,245,154,.55);background:rgba(70,245,154,.08);box-shadow:0 0 14px rgba(70,245,154,.16)}.toc.o.hi b,.toc.o.hi span{color:var(--g)}
+.toc.u.hi{border-color:rgba(255,91,120,.55);background:rgba(255,91,120,.08);box-shadow:0 0 14px rgba(255,91,120,.16)}.toc.u.hi b,.toc.u.hi span{color:var(--r)}
+.tcells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.thist{display:block;width:100%;height:78px;margin-top:12px}
+.tlg{display:grid;grid-template-columns:minmax(0,1fr) auto 24px;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--ln)}.tlg:last-child{border:0}
+.tlg .tlm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlg .tls{font:700 13px var(--d);margin-top:1px}.tlg .tls span{margin-right:2px}.tlg .sub{font-size:11.5px;white-space:normal}
+.tgb{font:700 11.5px var(--d);padding:5px 9px;border-radius:8px;border:1px solid}
+.tgb.hit{color:var(--g);border-color:rgba(70,245,154,.4);background:rgba(70,245,154,.08)}.tgb.miss{color:var(--r);border-color:rgba(255,91,120,.4);background:rgba(255,91,120,.08)}
+.tgb.void,.tgb.push{color:var(--mu);border-color:var(--ln);background:var(--s2)}
+.tman{display:flex;gap:6px;margin-top:8px}.tman button{font:700 12px var(--d);padding:0 12px;min-height:32px;border-radius:8px;border:1px solid var(--ln);background:var(--s2);color:var(--mu)}
+.tsum{padding:11px 13px;margin-bottom:8px;font:600 13px var(--d);color:var(--mu)}.tsum b{color:var(--tx)}
+.tsec{align-items:center}.tsec .btn{min-height:30px;padding:0 11px;font:700 12px var(--d);border-radius:9px}
 </style>
 </head><body>
 <header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div><div class="ticker"><span id="tick"></span></div></header>
@@ -715,11 +752,158 @@ function drawSheet(p,stat){sheetP=p;sheetStat=stat;const L=sheetLine??defL(p,sta
  $('#sheetin').querySelectorAll('[data-wo]').forEach(x=>x.onclick=()=>{const b=+x.dataset.wo;sheetWo=sheetWo===b?null:b;sheetGrp=null;const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y});
  $('#sheetin').querySelectorAll('[data-shot]').forEach(x=>x.onclick=()=>{shotMode=x.dataset.shot;const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y});
  const set=v=>{if(v>=0){sheetLine=v;drawSheet(p,stat)}};$('#lu').onclick=()=>set(L+1);$('#ld').onclick=()=>set(L-1);if($('#lr'))$('#lr').onclick=()=>{sheetLine=null;drawSheet(p,stat)};}
+/* ---------- tennis (private beta): shown only after opening the page once with ?tennis ---------- */
+/* pure math, exposed as window.TennisMath for tests. A distribution is [lo, counts]: P(lo+i) = counts[i]/sum. */
+const TennisMath=(()=>{const EPS=1e-9;
+ function decode(d,half){if(!Array.isArray(d)||d.length<2||!Array.isArray(d[1]))return [];const lo=+d[0],c=d[1],n=c.reduce((a,b)=>a+(+b||0),0);
+  if(!(n>0)||!isFinite(lo))return [];return c.map((k,i)=>({v:half?(lo+i)/2:lo+i,p:(+k||0)/n}))}   // half: fantasy is stored in half-point units
+ // PrizePicks push semantics: landing exactly on the line is voided, so P(more) = P(X>L) / (P(X>L)+P(X<L))
+ function pOU(dist,L){let gt=0,lt=0,eq=0;for(const x of dist){if(x.v>L+EPS)gt+=x.p;else if(x.v<L-EPS)lt+=x.p;else eq+=x.p}
+  const t=gt+lt;return {over:t>0?gt/t:.5,under:t>0?lt/t:.5,push:eq}}
+ const mean=dist=>dist.reduce((a,x)=>a+x.v*x.p,0);
+ function median(dist){let c=0;for(const x of dist){c+=x.p;if(c>=.5-EPS)return x.v}return dist.length?dist[dist.length-1].v:NaN}
+ // fair line: the median on a .5 step; a whole-number median becomes the x.5 line next to it that is closest to 50/50
+ function fair(dist){const m=median(dist);if(!isFinite(m))return NaN;const r=Math.round(m*2)/2;if(Math.abs(r-Math.round(r))>EPS)return r;
+  const d=L=>Math.abs(pOU(dist,L).over-.5);return d(r-.5)<=d(r+.5)?r-.5:r+.5}
+ const fantasy=(gw,gl,sw,sl,ac,df)=>10+gw-gl+3*sw-3*sl+.5*ac-.5*df;
+ return {decode,pOU,mean,median,fair,fantasy}})();
+window.TennisMath=TennisMath;
+const TBE=.542,TPLAY=.03,TURL='https://raw.githubusercontent.com/hooplensapp/hooplensapp.github.io/tennis/output/tennis_board.json';
+const TSTAT={p:[['games_won','Total games won'],['aces','Aces'],['dfs','Double faults'],['bp_won','Break points won'],['fantasy','Fantasy score']],m:[['total_games','Total games'],['total_sets','Total sets'],['total_tb','Total tie breaks']]};
+const tLab=k=>([...TSTAT.p,...TSTAT.m].find(s=>s[0]===k)||[k,k])[1];
+const TEN=(()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return false}const want=q.has('tennis')?q.get('tennis')!=='0':null;
+ try{if(want===true)localStorage.setItem('hl_tennis','1');else if(want===false)localStorage.removeItem('hl_tennis');return localStorage.getItem('hl_tennis')==='1'}catch(e){return want===true}})();
+if(TEN){const nb=document.createElement('button');nb.dataset.t='tennis';
+ nb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.3 3.3 3.3 9.5 0 12.8M18.4 5.6c-3.3 3.3-3.3 9.5 0 12.8"/></svg>Tennis';
+ $('nav.tabs div').appendChild(nb)}
+const TNS={st:'idle',d:null,err:''};
+function tFetch(){TNS.st='loading';fetch(TURL,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+ .then(j=>{if(!j||!Array.isArray(j.matches))throw new Error('Bad data');TNS.d=j;TNS.st='ok'}).catch(e=>{TNS.st='err';TNS.err=String(e&&e.message||e)})
+ .then(()=>{if(S.tab==='tennis')render()})}
+const tLogGet=()=>{try{const v=JSON.parse(localStorage.getItem('hl_tennis_log')||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch(e){return []}};
+const tLogSet=a=>{try{localStorage.setItem('hl_tennis_log',JSON.stringify(a))}catch(e){}};
+const tLast=n=>{const w=String(n||'').split(' ').filter(x=>!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(x));return w.length>1?w.slice(1).join(' '):String(n||'')};
+const tTime=s=>{if(!s)return '';const d=new Date(s);return isNaN(d)?'':d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const tDayLab=k=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(k||'');if(!m)return k||'Upcoming';const d=new Date(+m[1],m[2]-1,+m[3]),t=new Date();t.setHours(0,0,0,0);
+ const df=Math.round((d-t)/864e5),w=d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});return df===0?`Today · ${w}`:df===1?`Tomorrow · ${w}`:df===-1?`Yesterday · ${w}`:w};
+const tUpd=g=>{const d=new Date(String(g||'').replace(' ','T')+(/[zZ]|[+-]\d\d:?\d\d$/.test(g||'')?'':'Z'));return isNaN(d)?esc(g||''):d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+const tTour=t=>`<span class="tour ${t==='wta'?'wta':'atp'}">${t==='wta'?'WTA':'ATP'}</span>`;
+const tThin=pl=>pl&&pl.conf!=null&&pl.conf<.5?'<span class="thin">thin data</span>':'';
+function tDist(m,who,k){const dd=m&&m.dist;const s=dd?(who==='m'?dd.match:dd[who]):null;return TennisMath.decode(s&&s[k],k==='fantasy')}
+/* grading from a results row: number, 'void' (retired / walkover), or null (stat not available) */
+function tActual(e,r){if(r.retired||r.walkover)return 'void';
+ const g=r.games,s=r.sets,tb=r.tb,two=a=>Array.isArray(a)&&a.length===2&&a[0]!=null&&a[1]!=null;
+ if(e.who==='m'||['total_games','total_sets','total_tb'].includes(e.stat)){const a={total_games:g,total_sets:s,total_tb:tb}[e.stat];return two(a)?a[0]+a[1]:null}
+ const i=fold(r.a).trim()===fold(e.player).trim()?0:fold(r.b).trim()===fold(e.player).trim()?1:e.who==='b'?1:0,j=1-i;
+ if(e.stat==='games_won')return two(g)?g[i]:null;
+ if(['aces','dfs','bp_won'].includes(e.stat))return two(r[e.stat])?r[e.stat][i]:null;
+ if(e.stat==='fantasy')return two(g)&&two(s)&&two(r.aces)&&two(r.dfs)?TennisMath.fantasy(g[i],g[j],s[i],s[j],r.aces[i],r.dfs[i]):null;
+ return null}
+function tGrade(e){const R=(TNS.d&&TNS.d.results)||[],r=R.find(x=>x&&x.id===e.id)||null;
+ if(e.manual)return {res:e.manual,man:true,r};if(!r)return {res:null,r};const v=tActual(e,r);
+ if(v==='void')return {res:'void',r,why:r.walkover?'walkover':'retired'};if(v==null)return {res:null,r};
+ if(Math.abs(v-e.line)<1e-9)return {res:'push',r,v};return {res:(v>e.line)===(e.side==='More')?'hit':'miss',r,v}}
+function tSummary(L){const gr=L.map(e=>({e,g:tGrade(e).res})),w=gr.filter(x=>x.g==='hit'),l=gr.filter(x=>x.g==='miss'),ew=w.filter(x=>x.e.edge>=TPLAY).length,el=l.filter(x=>x.e.edge>=TPLAY).length;
+ const hp=(a,b)=>a+b?pct(a/(a+b)):'–';return `Record <b>${w.length}-${l.length}</b> · Hit <b>${hp(w.length,l.length)}</b> · 3%+ edge <b>${hp(ew,el)}</b>${ew+el?` <span>(${ew}-${el})</span>`:''}`}
+function tLogHTML(){const L=tLogGet().sort((a,b)=>String(b.loggedAt).localeCompare(String(a.loggedAt)));
+ const row=e=>{const g=tGrade(e),k=esc(e.loggedAt),nm=e.who==='m'?String(e.player||'').split(' vs ').map(tLast).join(' vs '):e.player,
+  dt=(()=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.date||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString([],{month:'short',day:'numeric'}):esc(e.date||'')})(),
+  fin=g.r?(g.r.retired||g.r.walkover?(g.r.walkover?'Walkover':'Retired'):`Final ${esc(g.r.score||'')}${g.v!=null?` · ${esc(tLab(e.stat).toLowerCase())} ${g.v}`:''}`):'';
+  const badge=g.res?`<button class="tgb ${g.res}" ${g.man?`data-tclr="${k}" aria-label="Undo manual grade" title="Tap to undo"`:'disabled'}>${g.res==='push'?'Push':g.res[0].toUpperCase()+g.res.slice(1)}</button>`:'<span></span>';
+  const man=g.res?'':`<div class="tman">${['hit','miss','void'].map(x=>`<button data-tset="${x}" data-k="${k}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`;
+  return `<div class="tlg"><div style="min-width:0"><div class="tlm"><b>${esc(nm)}</b></div>
+  <div class="tls"><span class="${e.side==='More'?'w':'l'}">${esc(e.side)} ${e.line}</span> ${esc(tLab(e.stat).toLowerCase())}</div>
+  <div class="sub">${dt} · ${esc(String(e.tour||'').toUpperCase())} · ${pct(e.p)} · edge ${e.edge>=0?'+':''}${(e.edge*100).toFixed(1)}%</div>${fin?`<div class="sub">${fin}</div>`:''}${man}</div>${badge}<button class="x" data-tdel="${k}" aria-label="Delete pick">×</button></div>`};
+ return `<div class="sec tsec">My log${L.length?'<button class="btn" id="texp">Export</button>':''}</div>
+ ${L.length?`<div class="card tsum">${tSummary(L)}</div><div class="card">${L.map(row).join('')}</div>`:`<div class="card tsum">No picks yet. Open a match, type a line and tap Log pick.</div>`}`}
+function tennis(){if(TNS.st==='idle')tFetch();const d=TNS.d;
+ let body='';
+ if(TNS.st==='loading'&&!d)body='<div class="card tload"></div><div class="card tload"></div><div class="card tload"></div>';
+ else if(TNS.st==='err'&&!d)body=`<div class="card terr"><span>Couldn't load tennis matches.</span><button class="btn" id="tretry">Retry</button></div>`;
+ else if(d){const ms=d.matches.filter(m=>m&&m.a&&m.b);
+  if(!ms.length)body='<div class="card empty"><b>No tour matches in the next 2 days</b>The new season starts January 1. This updates 3 times a day.</div>';
+  else{const days=new Map();ms.forEach((m,i)=>{const k=m.date||'';if(!days.has(k))days.set(k,new Map());const t=days.get(k),tk=(m.tour||'')+'|'+(m.tourney||'');if(!t.has(tk))t.set(tk,[]);t.get(tk).push([m,d.matches.indexOf(m)])});
+   body=[...days.keys()].sort().map(k=>`<div class="tday">${esc(tDayLab(k))}</div>${[...days.get(k).values()].map(arr=>{const m0=arr[0][0];
+    arr.sort((x,y)=>String(x[0].start||'').localeCompare(String(y[0].start||'')));
+    return `<div class="tth">${tTour(m0.tour)}<b>${esc(m0.tourney||'')}</b>${m0.surface?`<span>· ${esc(m0.surface)}</span>`:''}</div>${arr.map(([m,i])=>{const pa=m.p_win_a!=null?+m.p_win_a:null,fa=pa!=null&&pa>=.5;
+     return `<div class="card tmc" role="button" tabindex="0" data-mid="${i}"><div class="tmm"><span>${esc(m.round||'')}${m.best_of?` · Best of ${m.best_of}`:''}</span><span>${esc(tTime(m.start))}</span></div>
+     <div class="tmp ${pa!=null&&fa?'f':''}"><span class="tn">${esc(m.a.name)}</span>${tThin(m.a)}<b>${pa!=null?pct(pa):'–'}</b></div>
+     <div class="tmbar"><i style="width:${pa!=null?(pa*100).toFixed(1):50}%"></i></div>
+     <div class="tmp ${pa!=null&&!fa?'f':''}"><span class="tn">${esc(m.b.name)}</span>${tThin(m.b)}<b>${pa!=null?pct(1-pa):'–'}</b></div></div>`}).join('')}`}).join('')}`).join('')}}
+ app.innerHTML=`<div class="thd"><h1>Tennis <span>· beta</span></h1><p>Type the PrizePicks line to see the model's chance. Picks you log stay on this device.</p>${d&&d.generated?`<p class="tupd">Updated ${tUpd(d.generated)}</p>`:''}</div>
+ ${body}${tLogHTML()}<p class="disc">Model estimates, not guarantees. Not affiliated with PrizePicks. 21+.</p>`;
+ if($('#tretry'))$('#tretry').onclick=()=>{tFetch();render()};
+ app.querySelectorAll('[data-mid]').forEach(c=>{c.onclick=()=>tOpen(TNS.d.matches[+c.dataset.mid]);c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();c.click()}}});
+ const upd=f=>{const L=tLogGet();f(L);tLogSet(L);render()};
+ app.querySelectorAll('[data-tset]').forEach(b=>b.onclick=()=>upd(L=>{const e=L.find(x=>x.loggedAt===b.dataset.k);if(e)e.manual=b.dataset.tset}));
+ app.querySelectorAll('[data-tclr]').forEach(b=>b.onclick=()=>upd(L=>{const e=L.find(x=>x.loggedAt===b.dataset.tclr);if(e)delete e.manual}));
+ app.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{upd(L=>{const i=L.findIndex(x=>x.loggedAt===b.dataset.tdel);if(i>=0)L.splice(i,1)});toast('Pick deleted')});
+ if($('#texp'))$('#texp').onclick=tExport}
+function tExport(){const L=tLogGet().sort((a,b)=>String(b.loggedAt).localeCompare(String(a.loggedAt))),cols=['id','date','tour','player','stat','side','line','p','edge','loggedAt','result'];
+ const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+ const csv=[cols.join(','),...L.map(e=>cols.map(c=>q(c==='result'?(tGrade(e).res||''):c==='p'||c==='edge'?(+e[c]).toFixed(4):e[c])).join(','))].join('\n');
+ const fb=()=>{try{const t=document.createElement('textarea');t.value=csv;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();toast(ok?`Copied ${L.length} pick${L.length===1?'':'s'} as CSV`:'Copy failed')}catch(e){toast('Copy failed')}};
+ try{navigator.clipboard.writeText(csv).then(()=>toast(`Copied ${L.length} pick${L.length===1?'':'s'} as CSV`),fb)}catch(e){fb()}}
+/* match sheet: reuses the NBA bottom sheet */
+let TSH=null;
+function tOpen(m){if(!m)return;TSH={m,who:'a',stat:'games_won',L:null,side:null};sheetKind='tennis';tSheet();$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
+function tSheet(){const {m}=TSH,who=TSH.who,grp=who==='m'?'m':'p',stats=TSTAT[grp].filter(s=>tDist(m,who,s[0]).length);
+ if(!stats.some(s=>s[0]===TSH.stat))TSH.stat=stats.length?stats[0][0]:null;
+ const dist=TSH.stat?tDist(m,who,TSH.stat):[],fl=dist.length?TennisMath.fair(dist):NaN;if(TSH.L==null&&isFinite(fl))TSH.L=fl;TSH.fair=fl;TSH.dist=dist;
+ const pa=m.p_win_a!=null?+m.p_win_a:null,nm=w=>w==='m'?'Match':tLast(m[w].name);
+ $('#sheetin').innerHTML=`<div class="grab"></div>
+ <div class="ph"><div style="min-width:0"><h2>${esc(tLast(m.a.name))} vs ${esc(tLast(m.b.name))}</h2><div class="sub" style="margin-top:5px">${tTour(m.tour)} ${esc(m.tourney||'')}${m.surface?' · '+esc(m.surface):''}${m.round?' · '+esc(m.round):''}${m.start?' · '+esc(tTime(m.start)):''}</div></div><button class="x" id="sx" style="margin-left:auto" aria-label="Close">×</button></div>
+ <div class="seg">${['a','b','m'].map(w=>`<button data-tw="${w}" class="${who===w?'on':''}">${esc(nm(w))}${w!=='m'&&pa!=null?` <small style="opacity:.7">${pct(w==='a'?pa:1-pa)}</small>`:''}</button>`).join('')}</div>
+ ${who!=='m'&&tThin(m[who])?`<p class="tip" style="margin:-4px 2px 10px">${esc(m[who].name)} has only ${m[who].n??'a few'} matches in the data, so this read is rough.</p>`:''}
+ <div class="chips">${stats.map(s=>`<button class="chip ${s[0]===TSH.stat?'on':''}" data-tst="${s[0]}">${esc(s[1])}</button>`).join('')}</div>
+ ${dist.length?`<div class="card box"><div class="tline"><label for="tline">Line</label><input id="tline" type="number" step="0.5" min="0" inputmode="decimal" enterkeyhint="done" value="${TSH.L}" aria-label="PrizePicks line"><button class="btn" id="tfair">Fair ${fl}</button></div>
+ <div id="tres"></div></div>
+ <div class="addrow"><button class="sidebtn o" data-tside="More">More</button><button class="sidebtn u" data-tside="Less">Less</button></div>
+ <button class="cta" id="tlog" style="width:100%;margin-top:10px">Log pick</button>
+ <p class="tip" id="tlogtip"></p>`:'<div class="card empty"><b>No model numbers</b>This match has no distributions yet.</div>'}
+ <p class="disc">Model estimates from ${(TNS.d&&TNS.d.n_sims||10000).toLocaleString()} simulated matches. Not affiliated with PrizePicks. 21+.</p>`;
+ const sh=$('#sheetin');$('#sx').onclick=closeSheet;
+ {const on=sh.querySelector('.chips .chip.on');if(on){const c=on.parentElement;c.scrollLeft=Math.max(0,on.offsetLeft-c.offsetLeft-(c.clientWidth-on.offsetWidth)/2)}}
+ sh.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{if(TSH.who===b.dataset.tw)return;TSH.who=b.dataset.tw;TSH.L=null;TSH.side=null;tSheet()});
+ sh.querySelectorAll('[data-tst]').forEach(b=>b.onclick=()=>{if(TSH.stat===b.dataset.tst)return;TSH.stat=b.dataset.tst;TSH.L=null;TSH.side=null;tSheet()});
+ if(!dist.length)return;
+ const inp=$('#tline');inp.oninput=()=>{const v=parseFloat(String(inp.value).replace(',','.'));TSH.L=isFinite(v)&&v>=0?v:null;tRes()};
+ inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
+ $('#tfair').onclick=()=>{TSH.L=TSH.fair;inp.value=TSH.fair;tRes()};
+ sh.querySelectorAll('[data-tside]').forEach(b=>b.onclick=()=>{TSH.side=b.dataset.tside;tRes()});
+ $('#tlog').onclick=tLogPick;tRes()}
+function tCalc(){const L=TSH.L;if(L==null)return null;const r=TennisMath.pOU(TSH.dist,L),best=r.over>=r.under?'More':'Less',bp=Math.max(r.over,r.under);return {...r,best,edge:bp-TBE}}
+function tHist(dist,L){let a=0,b=dist.length-1;const tot=dist.reduce((s,x)=>s+x.p,0);let c=0;while(a<b&&c+dist[a].p<.003*tot){c+=dist[a].p;a++}c=0;while(b>a&&c+dist[b].p<.003*tot){c+=dist[b].p;b--}
+ const ds=dist.slice(a,b+1),n=ds.length,W=320,H=62,bw=W/n,mx=Math.max(...ds.map(x=>x.p),1e-9),step=n>1?ds[1].v-ds[0].v:1;
+ const bars=ds.map((x,i)=>{const h=Math.max(1.5,x.p/mx*(H-10)),cl=L==null?'#3a4a70':x.v>L+1e-9?'rgba(70,245,154,.75)':x.v<L-1e-9?'rgba(255,91,120,.7)':'#8b97b6';
+  return `<rect x="${(i*bw+bw*.12).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${Math.max(.8,bw*.76).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2,bw*.3).toFixed(1)}" fill="${cl}"/>`}).join('');
+ let ln='';if(L!=null){const xi=Math.min(W-1,Math.max(1,((L-ds[0].v)/step+.5)*bw)),tx=Math.min(W-16,Math.max(16,xi));
+  ln=`<line x1="${xi.toFixed(1)}" x2="${xi.toFixed(1)}" y1="10" y2="${H}" stroke="#eef4ff" stroke-width="1.5" stroke-dasharray="3 2"/><text x="${tx.toFixed(1)}" y="8" text-anchor="middle" fill="#eef4ff" font-size="9" font-weight="700" font-family="Archivo,Inter,sans-serif">${L}</text>`}
+ const lab=(x,anc,v)=>`<text x="${x}" y="${H+12}" text-anchor="${anc}" fill="#8b97b6" font-size="9" font-family="Archivo,Inter,sans-serif">${v}</text>`;
+ return `<svg class="thist" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" role="img" aria-label="Model distribution">${bars}${ln}${lab(0,'start',ds[0].v)}${lab(W,'end',ds[n-1].v)}</svg>`}
+function tRes(){const c=tCalc(),el=$('#tres');if(!el)return;const mu=TennisMath.mean(TSH.dist);
+ if(!TSH.side&&c)TSH.autoSide=c.best;const side=TSH.side||TSH.autoSide||'More';
+ const hiO=c&&c.over>=TBE+TPLAY,hiU=c&&c.under>=TBE+TPLAY,ec=c&&c.edge>=TPLAY?(c.best==='More'?'pos':'neg'):'';
+ el.innerHTML=`<div class="tou"><div class="toc o ${hiO?'hi':''}"><span>More</span><b>${c?pct(c.over):'–'}</b></div><div class="toc u ${hiU?'hi':''}"><span>Less</span><b>${c?pct(c.under):'–'}</b></div></div>
+ <div class="tcells"><div class="cell"><span>Model avg</span><b>${mu.toFixed(1)}</b></div><div class="cell"><span>Fair line</span><b>${TSH.fair}</b></div><div class="cell"><span>Edge · ${c?c.best:'–'}</span><b class="${ec}">${c?(c.edge>=0?'+':'')+(c.edge*100).toFixed(1)+'%':'–'}</b></div></div>
+ ${tHist(TSH.dist,c?TSH.L:null)}
+ <p class="tip">${c?`${c.edge>=TPLAY?`<b style="color:${c.best==='More'?'var(--g)':'var(--r)'}">${c.best} clears</b> the 54.2% break-even by ${(c.edge*100).toFixed(1)}%.`:`No side clears 54.2% + 3%.`}${c.push>.0005?` Lands on ${TSH.L} ${pct(c.push)} of the time (push, voided).`:''}`:'Type a line.'}</p>`;
+ $('#sheetin').querySelectorAll('[data-tside]').forEach(b=>{const on=b.dataset.tside===side,p=c?(b.dataset.tside==='More'?c.over:c.under):null;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  b.innerHTML=`${on?'✓ ':''}${b.dataset.tside}${TSH.L!=null?' '+TSH.L:''}${p!=null?`<small>${pct(p)}</small>`:''}`});
+ const pl=TSH.who==='m'?`${TSH.m.a.name} vs ${TSH.m.b.name}`:TSH.m[TSH.who].name,ex=tLogGet().find(e=>e.id===TSH.m.id&&e.player===pl&&e.stat===TSH.stat);
+ $('#tlog').disabled=!c;$('#tlog').style.opacity=c?1:.5;$('#tlog').textContent=ex?'Update logged pick':'Log pick';
+ $('#tlogtip').textContent=ex?`Logged: ${ex.side} ${ex.line}. Logging again replaces it.`:'Saved on this device only.'}
+function tLogPick(){const c=tCalc();if(!c)return;const m=TSH.m,side=TSH.side||TSH.autoSide||c.best,p=side==='More'?c.over:c.under;
+ const pl=TSH.who==='m'?`${m.a.name} vs ${m.b.name}`:m[TSH.who].name;
+ const e={id:m.id,date:m.date,tour:m.tour,player:pl,stat:TSH.stat,side,line:TSH.L,p:+p.toFixed(4),edge:+(p-TBE).toFixed(4),loggedAt:new Date().toISOString(),who:TSH.who};
+ const L=tLogGet().filter(x=>!(x.id===e.id&&x.player===e.player&&x.stat===e.stat));L.push(e);tLogSet(L);
+ toast(`Logged ${TSH.who==='m'?'':tLast(pl)+' '}${side} ${e.line} ${tLab(e.stat).toLowerCase()}`);tRes();if(S.tab==='tennis'){const y=window.scrollY;render();window.scrollTo(0,y)}}
 /* ---------- shell ---------- */
 function showPro(){$('#modal').classList.add('on')}
 function render(){document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
  const pb=$('#probtn');pb.textContent=S.pro?'PRO':'Go Pro';pb.classList.toggle('on',S.pro);
- ({board,record})[S.tab]();app.querySelectorAll('[data-pro]').forEach(b=>b.onclick=showPro)}
+ document.body.classList.toggle('tn',S.tab==='tennis');
+ ({board,record,tennis})[S.tab]();app.querySelectorAll('[data-pro]').forEach(b=>b.onclick=showPro)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render();window.scrollTo(0,0)});
 $('#probtn').onclick=()=>{if(!S.pro)showPro()};$('#scrim').onclick=closeSheet;$('#trayb').onclick=openSlip;
 $('#price').innerHTML=`${esc(D.price||'$4.99')}<small> / month</small>`;
