@@ -4,7 +4,7 @@
 <title>Hoop Lens</title>
 <meta name="claude:search" content="A sleek, professional dark phone-first NBA player prop app with a near-black purple, neon violet-magenta and cyan cyberpunk palette called Hoop Lens. It ranks tonight's props by the model's edge over sportsbook and PrizePicks lines and shows a graded pick record. Bottom tabs for Board and Record, with player detail sheets and a Pro paywall.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#080b12;--s1:#10151f;--s2:#171e2c;--ln:#232c3e;--tx:#eef2f9;--mu:#8b96ad;--ac:#ff7a1a;--ac2:#ffb067;--g:#2fd896;--r:#ff5b6b;--y:#ffcb47;
 --d:"Space Grotesk",Inter,system-ui,sans-serif;--safe:env(safe-area-inset-bottom,0px)}
@@ -189,13 +189,15 @@ body{background:radial-gradient(1100px 420px at 50% -230px,rgba(180,77,255,.22),
 .sorthint{font:600 11px var(--d);color:var(--mu);margin:-4px 2px 10px}
 .seg.mini{margin:0;flex:none}.seg.mini button{padding:7px 9px;font-size:12px}
 /* daily picks */
-.lat{font:600 13px Barlow,sans-serif;color:#c3a6ff;margin-top:10px}
-.daily{margin:4px 0 18px;border-top:2px solid var(--ac);padding-top:12px}
+.lat{font:500 12px Inter,sans-serif;color:var(--mu);margin-top:8px}
+.sortrow{display:flex;justify-content:flex-end;margin:-2px 0 6px}.sortbtn{background:var(--s1);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:7px 11px;font:700 12.5px var(--d);min-height:34px}
+.sortbtn.on{border-color:rgba(180,77,255,.7)}.sortpanel{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:10px;margin:0 0 10px}.sortpanel .sorts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.daily{margin:6px 0 16px;padding:14px 14px 4px;border-radius:18px;background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(120deg,rgba(180,77,255,.8),rgba(255,61,190,.6)) border-box;border:1px solid transparent;box-shadow:0 0 24px rgba(180,77,255,.15)}
 .daily h2{font:700 24px/1 var(--d);margin:0}.daily .dsub{color:var(--mu);font-size:13px;margin:4px 0 6px}
 .dp{display:grid;grid-template-columns:22px 1fr;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:12px 2px;color:var(--tx);cursor:pointer}
 .dp:last-child{border-bottom:0}.dn{font:700 22px/1 var(--d);color:var(--ac)}
 .db{display:block}.dh{display:flex;align-items:center;gap:7px;font:700 18px/1.1 var(--d)}
-.dc{display:block;font:700 22px/1.1 var(--d);margin:4px 0 4px}.dc.o{color:var(--g)}.dc.u{color:var(--r)}.dc em{font:500 14px Barlow,sans-serif;color:var(--mu);font-style:normal;margin-left:8px}
+.dc{display:block;font:700 22px/1.1 var(--d);margin:4px 0 4px}.dc.o{color:var(--g)}.dc.u{color:var(--r)}.dc em{font:500 14px Inter,sans-serif;color:var(--mu);font-style:normal;margin-left:8px}
 .dw{display:block;font-size:14px;line-height:1.45;color:#d7d1ea;max-width:62ch}
 /* research */
 .hr button{background:var(--s2);border-radius:10px;padding:7px 4px;text-align:center;border:1px solid transparent}.hr button.on{border-color:var(--ac);background:rgba(180,77,255,.1)}
@@ -254,93 +256,6 @@ body.hasslip{padding-bottom:calc(150px + var(--safe))}
 .cmp b.pos{color:var(--g)}.cmp b.neg{color:var(--r)}
 .toast{position:fixed;left:50%;bottom:calc(132px + var(--safe));transform:translate(-50%,8px);opacity:0;z-index:60;background:var(--s2);border:1px solid rgba(180,77,255,.45);padding:9px 14px;border-radius:11px;font:600 13px var(--d);transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-/* ===== "ticket" layer: flat, ruled, scoreboard type. Overrides everything above. ===== */
-:root{--bg:#0a0812;--s1:#120f1f;--s2:#1a1630;--ln:#272042;--tx:#efebf8;--mu:#8c85a4;--ac:#a35cff;--ac2:#a35cff;--g:#2fe3cc;--r:#ff4f8e;
---grad:#a35cff;--d:"Barlow Condensed","Barlow",system-ui,sans-serif}
-body{background:var(--bg);font-family:Barlow,Inter,system-ui,sans-serif;font-size:15px}
-.top{background:rgba(10,8,18,.94);backdrop-filter:none}.top::after{height:1px;background:var(--ac);box-shadow:none;opacity:.8}
-.brand{font:700 21px/1 var(--d);letter-spacing:.2px}.brand b{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ac);filter:none}
-.pro,.pro.on{background:none;color:var(--tx);border:1px solid var(--ln);box-shadow:none;font:600 13px var(--d)}
-.cta{background:var(--ac);color:#fff;box-shadow:none;border-radius:8px}
-.card{border-radius:8px;box-shadow:none;background:var(--s1)}
-.hero{padding:10px 2px 16px}.hero::after{display:none}
-.hero h1{font:700 34px/1 var(--d);letter-spacing:.1px}.hero h1 em{background:none;color:var(--tx);filter:none}
-.hero p{font-size:14px;max-width:62ch}
-.btn{border-radius:8px;background:var(--s1);font:600 14px var(--d)!important;letter-spacing:.2px!important;color:var(--tx)!important}
-/* tabs instead of pills */
-.seg{background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:0;gap:0}
-.seg button,.seg button.on{border-radius:0;background:none!important;box-shadow:none!important;font:600 16px var(--d);padding:10px 4px;border-bottom:2px solid transparent;margin-bottom:-1px}
-.seg button.on{color:var(--tx);border-bottom-color:var(--ac)}
-.seg.mini{border:0}.seg.mini button{font-size:14px;padding:6px 4px}
-.chips{gap:2px;padding-bottom:10px}
-.chip,.chip.on,.chip.altc{background:none;border:0;border-radius:0;box-shadow:none;color:var(--mu);font:600 16px var(--d);padding:8px 10px;border-bottom:2px solid transparent;min-height:36px}
-.chip.on{color:var(--tx);border-bottom-color:var(--ac)}.chip.altc{color:#7fd8a8}.chip.altc.on{border-bottom-color:#7fd8a8}
-.sorts button,.sorts button.on{background:none;border:0;border-radius:0;box-shadow:none;font:600 15px var(--d);padding:6px 8px;color:var(--mu)}
-.sorts button.on{color:var(--tx);text-decoration:underline;text-decoration-color:var(--ac);text-underline-offset:6px;text-decoration-thickness:2px}
-.sorts button i{color:var(--tx)}
-.srch{border-radius:8px}
-/* the board: a ruled sheet, one row per play */
-#list .play{background:none;border:0;border-bottom:1px solid var(--ln);border-radius:0;margin:0;padding:14px 6px 14px 14px;box-shadow:inset 3px 0 0 var(--tc,#444);grid-template-columns:1fr auto;animation:none;transform:none}
-#list .play:hover{box-shadow:inset 3px 0 0 var(--tc,#444);background:rgba(255,255,255,.02);border-color:var(--ln)}
-#list .play .av2{display:none}
-#list .play .why{grid-column:1/-1!important;margin-top:2px}
-#list .play .side{align-self:start}
-#list .play .why{display:block}#list .play .why span{display:inline}
-.tray #trayb{background:var(--s1)!important;border:1px solid var(--ln)!important;border-top:2px solid var(--ac)!important;box-shadow:0 -6px 20px rgba(0,0,0,.45)!important;border-radius:10px!important}
-.tray .cnt{background:var(--ac);border-radius:6px}.tray .tt{font:700 17px var(--d)}.tray .tt small{font:400 13px Barlow,sans-serif}.tray .go{font:600 15px var(--d);color:var(--tx);letter-spacing:0}
-#list .play .nm{font:700 19px/1.1 var(--d);letter-spacing:.1px}
-#list .play .sub{font-size:13px;margin-top:3px}
-.tm{border-radius:3px;box-shadow:none;text-shadow:none;font:700 12px/1 var(--d);padding:2px 5px}
-.call{font:700 24px/1 var(--d);letter-spacing:.2px}.call.o,.call.u{text-shadow:none}
-.edge{background:none;padding:0;margin-left:7px;font:600 15px var(--d);color:var(--mu);vertical-align:2px}
-.call.o .edge,.call.u .edge{color:var(--tx)}
-.conf{font:500 13px Barlow,sans-serif;color:var(--mu);margin-top:6px}.conf .hit{font-variant-numeric:tabular-nums}
-.addb{border-radius:6px!important;box-shadow:none!important}
-.why{flex-wrap:wrap;overflow:visible;gap:0;margin-top:6px;font-size:13px;line-height:1.4}
-.why span,.why span.neg,.why span.mk{background:none!important;border:0!important;padding:0!important;border-radius:0;font:400 13px Barlow,sans-serif;color:var(--mu)}
-.why span:not(:first-child)::before{content:", ";color:var(--mu)}
-.why span.neg{color:#c98fa8}.why span.mk{color:#c3a6ff}
-.favb{color:var(--mu)}
-.av2 .face,.av2.o .face,.av2.u .face{box-shadow:none;border-radius:8px}.av2 .face::after{display:none}
-.av2.o .face{box-shadow:0 0 0 2px var(--g)}.av2.u .face{box-shadow:0 0 0 2px var(--r)}
-/* sheet + record */
-.ai{background:none;border:0;border-left:3px solid var(--ac);border-radius:0;padding:4px 0 4px 12px;color:var(--tx);font-size:14px}
-.ai i{display:none}
-.box h4{font:700 18px var(--d)}.box h4 small{font:400 13px Barlow,sans-serif}
-.bars .b.h{background:var(--g);box-shadow:none}.bars .b.m{background:var(--r);box-shadow:none}
-.lineY{border-top:1px dashed rgba(239,235,248,.55)}.lineY span{background:var(--tx);color:var(--bg)}
-.cell,.hr button,.hr div{background:var(--s2);border-radius:6px}
-.hr button.on{background:rgba(163,92,255,.16);border-color:var(--ac)}
-.tile b,.cmp b{font-family:var(--d)}.tile b{font-size:30px}.pos{text-shadow:none}
-.dual em,.net i,.share i{background:var(--ac)}
-.sheet{border-radius:12px 12px 0 0}.grab{background:var(--ln);opacity:1}
-nav.tabs button{font:600 13px var(--d)}nav.tabs button.on::before{background:var(--ac);box-shadow:none;left:42%;right:42%}
-nav.tabs button.on svg{filter:none}
-.lockbox{border-radius:10px;box-shadow:none}
-.mbox{border-radius:12px}
-.why span::after{content:none}
-.meter{display:none}
-@media (prefers-reduced-motion:no-preference){.ring circle+circle{transition:stroke-dasharray .6s ease}}
-.play,.tile,.box,.bars .b,.meter i{animation:none!important}
-/* "without" teammate filter in the player sheet */
-.wo{margin-top:12px;border-top:1px solid var(--ln);padding-top:6px}
-.wo .lbl{margin:6px 0 0}
-.wo .chips{padding-bottom:0}
-.wo .chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.1;padding:7px 10px}
-.wo .chip small{font:500 12px Barlow,sans-serif;color:var(--mu)}
-.wo .chip.out{color:var(--tx)}.wo .chip.out small{color:var(--r)}.wo .chip.q small{color:var(--y)}
-.wonote{margin:0 0 10px;padding-left:10px;border-left:3px solid var(--r);font-size:14px;line-height:1.45;color:var(--tx)}
-.wosum{margin-top:12px;font-size:14px;line-height:1.5;color:var(--tx)}.wosum span{color:var(--mu)}.wosum .wowarn{color:var(--y)}
-.bars .b,.xl div{max-width:44px}
-/* books gap + self-tuning */
-.gsp{display:grid;grid-template-columns:minmax(0,1fr) 96px 40px 38px;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--ln);font-size:13.5px;font-variant-numeric:tabular-nums}
-.gsp:last-of-type{border-bottom:0}.gsp b{font-weight:600;white-space:normal;overflow-wrap:anywhere;min-width:0}.gsp small{color:var(--mu);font-size:11.5px}.gsp>span:nth-child(n+3){text-align:right;color:var(--mu)}
-.gsp.h{font:600 12px var(--d);color:var(--mu);padding-top:2px}.gsp.sub b{font-weight:400;color:var(--mu);padding-left:12px}
-.gsp span.pos{color:var(--g)}.gsp span.neg{color:var(--r)}
-.gsp small{display:block;margin-top:1px}
-.tune .gsp{grid-template-columns:40px minmax(0,1fr) 38px 38px 88px}.tune .gsp .tst{text-align:right;color:var(--mu);white-space:nowrap}.tune .gsp .tst.pos{color:var(--g)}.tune .gsp .tst.neg{color:var(--r)}
-.chip.mu{opacity:.5}
-.tnote{margin:-2px 2px 12px;font-size:13.5px;line-height:1.45;color:var(--mu)}.tnote b{color:var(--tx);font-weight:600}
 </style>
 </head><body>
 <header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div><div class="ticker"><span id="tick"></span></div></header>
@@ -471,28 +386,28 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
   if(alt)ws.unshift([`Break-even ${pct(k.be)}`,'mk']);
   if(S.alt&&S.mode!=='proj'){const tn=tuneNote(st);if(tn)ws.push(tn)}
   const on=!!inSlip(p.id,st);
-  return `<div class="card play" role="button" tabindex="0" data-id="${p.id}" data-st="${st}" style="--tc:${(TC[p.team]||['#555'])[0]}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${favBtn(p)}${p.mine&&!isFav(p.id)?'<span class="star">★</span> ':''}${esc(p.name)}</div>
+  return `<div class="card play glow" role="button" tabindex="0" data-id="${p.id}" data-st="${st}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${favBtn(p)}${p.mine&&!isFav(p.id)?'<span class="star">★</span> ':''}${esc(p.name)}</div>
   <div class="sub">${alt?`<span class="tag ${alt==='goblin'?'gob':'dem'}">${alt==='goblin'?'GOBLIN':'DEMON'}</span>`:''}${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${b?(b.dfs?` · proj ${p.proj[st].toFixed(1)}`:' · '+esc(bkn(b.book))+' '+odd(k.side==='OVER'?b.over:b.under)):' · proj '+p.proj[st].toFixed(1)}</div></div>
   <div class="side">${S.mode==='proj'?`<div class="call">${p.proj[st].toFixed(1)}</div><div class="conf">${LAB[st]}</div>`:
   `<div class="call ${cls}">${sideW(k.side)} ${L}${alt?' '+short(st):''}${k.edge>=PLAY?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
-  <div class="conf"><span class="hit">${pct(k.prob)}</span><button class="addb ${on?'on':''}" data-add="${p.id}" data-st="${st}" data-l="${L}" data-sd="${k.side}" aria-label="${on?'Remove from':'Add to'} slip" aria-pressed="${on}">${on?'✓':'+'}</button></div>`}</div>
+  <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}<button class="addb ${on?'on':''}" data-add="${p.id}" data-st="${st}" data-l="${L}" data-sd="${k.side}" aria-label="${on?'Remove from':'Add to'} slip" aria-pressed="${on}">${on?'✓':'+'}</button></div>`}</div>
   ${ws.length?`<div class="why" style="grid-column:2/-1">${ws.map(w=>`<span class="${w[1]==='mk'?'mk':w[1]?'':'neg'}">${esc(w[0])}</span>`).join('')}</div>`:''}</div>`};
  const xcard=p=>`<div class="card play xp" role="button" tabindex="0" data-id="${p.id}">${av(p,'')}<div><div class="nm">${favBtn(p)}${esc(p.name)}</div>
   <div class="sub">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span> · ${src(p,S.stat)?'bench minutes':'no '+short(S.stat)+' line'}</div></div>
   <div class="side"><div class="call">${(p.proj[S.stat]??0).toFixed(1)}</div><div class="conf">proj ${short(S.stat)}</div></div></div>`;
  app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
- <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s projections':`${good} play${good===1?'':'s'} clear the bar`}</h1>
+ <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em>${good}</em> play${good===1?'':'s'} with an edge`}</h1>
  ${D.share&&S.mode!=='proj'?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Share daily picks</a><a class="btn" href="../share/feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Feed post</a>${vidBtn('daily')}</div>`:''}
- ${D.lines_at&&S.mode!=='proj'?`<p class="lat">Lines as of ${(()=>{const d=new Date(D.lines_at.replace(' ','T'));return isNaN(d)?esc(D.lines_at):d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})()} ET. PrizePicks and the books move lines during the day; check the line in your app before you lock a pick.</p>`:''}
- <p style="margin-top:10px">${S.mode==='dfs'&&S.alt?`Goblins &amp; demons with an edge, every stat. More only. A goblin needs ${pct(PPBE.goblin??.68)} to break even, a demon ${pct(PPBE.demon??.43)} (assumed payouts: check the multiplier on your entry screen).`:S.mode==='dfs'?'PrizePicks lines checked against the model and the sportsbooks. Needs 54.2% to beat a 5–6 pick Flex. <b style="color:#d8c4ff">Books at</b> = the sportsbooks disagree with PrizePicks.':S.mode==='book'?'Real sportsbook lines, ranked by the model\'s edge over the odds.':'No lines loaded. Showing what the model expects.'}${S.mode!=='proj'?' Bench players (under '+MINP+' min) hidden.':''}</p></div>
+ ${D.lines_at&&S.mode!=='proj'?`<p class="lat">Lines as of ${(()=>{const d=new Date(D.lines_at.replace(' ','T'));return isNaN(d)?esc(D.lines_at):d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})()} ET · confirm in your app before you play</p>`:''}
+ ${S.mode==='dfs'&&S.alt?`<p style="margin-top:8px">More only. Goblins need ${pct(PPBE.goblin??.68)}, demons ${pct(PPBE.demon??.43)} (check your entry screen's multiplier).</p>`:''}</div>
  ${(()=>{if(S.mode==='proj'||S.alt)return '';const dp=dailyPicks();if(!dp.length)return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}</p><p class="dw" style="margin-top:6px">No pick clears the bar today. Nothing on the board has a 3% edge over the 54.2% break-even after checking the sportsbooks, so we're not forcing one. Picks are posted only when the edge is there.</p></section>`;return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}. Locked at the noon price.</p>
  ${dp.map(({p,s,b,L,k},i)=>`<button class="dp" data-dp="${p.id}" data-st="${s}"><span class="dn">${i+1}</span><span class="db"><span class="dh"><b>${esc(p.name)}</b> ${tpill(p.team)}</span>
  <span class="dc ${k.side==='OVER'?'o':'u'}">${sideW(k.side)} ${L} ${short(s)}<em>${pct(k.prob)}</em></span><span class="dw">${esc(explain(p,s,L,k.side,b))}</span></span></button>`).join('')}</section>`})()}
  ${modes.length>1?`<div class="seg">${modes.map(m=>`<button data-m="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:''}
  <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search player or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search player or team" value="${esc(S.q)}"><button id="qx" type="button" aria-label="Clear search" ${S.q?'':'hidden'}>×</button></label>
- ${S.mode!=='proj'?`<div class="sortbar"><div class="sorts">${SORTS.map(([v,t])=>`<button data-sort="${v}" class="${sk===v?'on':''}">${t}${sk===v?`<i>${v==='name'?(S.dir<0?'↓':'↑'):(S.dir<0?'↓':'↑')}</i>`:''}</button>`).join('')}</div>
- <div class="seg mini">${[[0,'All'],[.03,'3%+'],[.05,'5%+'],[.08,'8%+']].map(([v,t])=>`<button data-me="${v}" class="${S.minE===v?'on':''}">${t}</button>`).join('')}</div></div>
- ${S.mode!=='proj'?`<div class="sorthint">${({edge:'Edge',prob:'Hit %',gap:'Projection vs line',bgap:'Books\' line vs PrizePicks, toward our side',name:'Name'})[sk]}: ${sk==='name'?(S.dir<0?'A → Z':'Z → A'):(S.dir<0?'highest → lowest':'lowest → highest')} · tap again to flip</div>`:''}`:''}
+ ${S.mode!=='proj'?`<div class="sortrow"><button class="sortbtn ${S.sortOpen?'on':''}" id="sortbtn">⇅ ${({edge:'Edge',prob:'Hit %',gap:'Proj gap',bgap:'Books gap',name:'A–Z'})[sk]} ${sk==='name'?(S.dir<0?'A→Z':'Z→A'):(S.dir<0?'↓':'↑')}${S.minE?` · ${Math.round(S.minE*100)}%+`:''}</button></div>
+ ${S.sortOpen?`<div class="sortpanel"><div class="sorts">${SORTS.map(([v,t])=>`<button data-sort="${v}" class="${sk===v?'on':''}">${t}${sk===v?`<i>${S.dir<0?'↓':'↑'}</i>`:''}</button>`).join('')}</div>
+ <div class="seg mini">${[[0,'All'],[.03,'3%+'],[.05,'5%+'],[.08,'8%+']].map(([v,t])=>`<button data-me="${v}" class="${S.minE===v?'on':''}">${t}</button>`).join('')}</div><p class="tip">Tap a sort again to flip it.</p></div>`:''}`:''}
  <div class="chips">${nAlt?`<button class="chip altc ${S.alt?'on':''}" data-alt>Goblins &amp; demons</button>`:''}${statsWith.map(s=>`<button class="chip ${s===S.stat&&!S.alt?'on':''}${S.mode!=='proj'&&isMuted(s)?' mu':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
  ${S.mode!=='proj'&&!S.alt?statNote(S.stat):''}
  <div id="list"></div>
@@ -500,6 +415,7 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.alt=false;render()});
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.stat=b.dataset.s;S.alt=false;render()});
  app.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{S.alt=!S.alt;render()});
+ if($('#sortbtn'))$('#sortbtn').onclick=()=>{S.sortOpen=!S.sortOpen;render()};
  app.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.dp,b.dataset.st));
  app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const v=b.dataset.sort;if(S.sort===v)S.dir=-S.dir;else{S.sort=v;S.dir=-1}store.set('sort',S.sort);store.set('dir',S.dir);render()});
  app.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{S.minE=+b.dataset.me;store.set('minE',S.minE);app.querySelectorAll('[data-me]').forEach(x=>x.classList.toggle('on',+x.dataset.me===S.minE));drawList()});
@@ -765,7 +681,7 @@ function drawSheet(p,stat){sheetP=p;sheetStat=stat;const L=sheetLine??defL(p,sta
  <div class="chips">${ORDER.map(s=>`<button class="chip ${s===stat?'on':''}" data-ss="${s}">${short(s)}</button>`).join('')}</div>
  <div class="card box"><div class="proj"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="${R}" stroke="#18122a" stroke-width="9" fill="none"/>
  <circle cx="46" cy="46" r="${R}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="0 ${C}" data-dash="${C*k.prob} ${C}" transform="rotate(-90 46 46)"/>
- <text x="46" y="44" text-anchor="middle" fill="#f3efff" font-family="Barlow Condensed" font-weight="700" font-size="19">${pct(k.prob)}</text><text x="46" y="60" text-anchor="middle" fill="#8e86aa" font-size="10">${(S.mode==='dfs'?(k.side==='OVER'?'more':'less'):k.side.toLowerCase())}</text></svg>
+ <text x="46" y="44" text-anchor="middle" fill="#f3efff" font-family="Archivo" font-weight="700" font-size="19">${pct(k.prob)}</text><text x="46" y="60" text-anchor="middle" fill="#8e86aa" font-size="10">${(S.mode==='dfs'?(k.side==='OVER'?'more':'less'):k.side.toLowerCase())}</text></svg>
  <div><div class="big">${mu.toFixed(1)}</div><p>Projected ${LAB[stat].toLowerCase()} vs line <b style="color:var(--tx)">${L}</b><br>${k.market!=null?`Model ${pct(k.model)} · Market ${pct(k.market)} · <b style="color:var(--tx)">Blend ${pct(k.prob)}</b><br>`:''}${b?(b.dfs?`${esc(b.book)} · needs 54.2%${b.rl!=null?` · ${esc(bkn(b.rb||'Books'))} ${b.rl} (O ${odd(b.ro)} / U ${odd(b.ru)})`:''}`:`${esc(b.book)} · O ${odd(b.over)} / U ${odd(b.under)}`)+` · edge <b style="color:${k.edge>=PLAY?col:'var(--mu)'}">${(k.edge*100).toFixed(1)}%</b>`:'No book line: adjust it below'}</p></div></div></div>
  ${(()=>{const w=why(p,stat,L,k.side),f=w.filter(x=>x[1]).map(x=>x[0]),a=w.filter(x=>!x[1]).map(x=>x[0]);
  return `<div class="ai"><div>Model leans <b style="color:${col}">${S.mode==='dfs'?(k.side==='OVER'?'More':'Less'):(k.side==='OVER'?'Over':'Under')} ${L}</b> at ${pct(k.prob)}${f.length?`, driven by: ${f.join(' · ')}`:''}${a.length?`. Working against it: ${a.join(' · ')}`:''}. Projection ${mu.toFixed(1)} vs line ${L}.</div></div>`})()}
