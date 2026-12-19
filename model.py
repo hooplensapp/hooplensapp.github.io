@@ -144,14 +144,18 @@ class Predictor:
         dates = df["GAME_DATE"].sort_values().unique()
         cut = dates[int(len(dates) * (1 - calib_frac))]
         tr, ca = df[df["GAME_DATE"] < cut], df[df["GAME_DATE"] >= cut]
-        dead = [c for c in self.features if tr[c].replace([np.inf, -np.inf], np.nan).nunique() < 2]
-        if dead:  # blank or constant in the training window: crashes the binner, carries no signal
-            print("Skipping features with no data in the training window:", ", ".join(dead))
+        live = lambda d: [c for c in self.features if d[c].replace([np.inf, -np.inf], np.nan).nunique() >= 2]  # noqa: E731
+        dead = [c for c in self.features if c not in live(df)]
+        if dead:  # blank or constant in all the data: crashes the binner, carries no signal
+            print("Skipping features with no data:", ", ".join(dead))
             self.features = [c for c in self.features if c not in dead]
+        # A new data source (e.g. play-by-play) may only exist in the calibration slice: the calibration
+        # model goes without it, the final model (refit on everything) still uses it.
+        tr_feats = live(tr)
         ca_min = None
         for t in self.targets:  # MIN comes first, so its projection can set each player's tier
-            m = _hgb(t).fit(tr[self.features], tr[t])
-            mu = np.clip(m.predict(ca[self.features]), 0, None)
+            m = _hgb(t).fit(tr[tr_feats], tr[t])
+            mu = np.clip(m.predict(ca[tr_feats]), 0, None)
             self.disp[t] = _fit_dispersion(t, ca[t], mu)
             if t == "MIN":
                 ca_min = mu
