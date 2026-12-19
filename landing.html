@@ -3,27 +3,27 @@
 <title>Hoop Lens: AI NBA prop edges</title>
 <meta name="description" content="Hoop Lens prices every NBA player prop with a model built on 200+ factors (injuries, rest, travel, matchups, shot zones) and shows where the sportsbook and PrizePicks lines are off.">
 <meta property="og:title" content="Hoop Lens: AI NBA prop edges, every night"><meta property="og:image" content="share/feed.png">
-<meta name="theme-color" content="#0e0b1d"><link rel="icon" href="logo.svg"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#07060d"><link rel="icon" href="logo.svg"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0b1d;--tx:#f4f1ff;--mu:#9a93bf;--ln:rgba(154,140,230,.14);--ac:#ff5e9c;--ac2:#ffb35c;--g:#2ee6c6;--r:#ff5c7a;--d:"Archivo",Inter,system-ui,sans-serif;--grad:linear-gradient(120deg,#ff5e9c,#ffb35c)}
+:root{--bg:#07060d;--tx:#f3efff;--mu:#8e86aa;--ln:rgba(150,120,255,.14);--ac:#b44dff;--ac2:#ff3dbe;--g:#29f3dd;--r:#ff3d7f;--d:"Archivo",Inter,system-ui,sans-serif;--grad:linear-gradient(120deg,#b44dff,#ff3dbe)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;margin:0;min-width:0}
 body{background:var(--bg);color:var(--tx);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 85% -10%,rgba(123,77,255,.22),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(255,94,156,.14),transparent 60%),
-linear-gradient(rgba(154,140,230,.05) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(154,140,230,.05) 1px,transparent 1px) 0 0/34px 34px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 85% -10%,rgba(138,92,255,.22),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(180,77,255,.14),transparent 60%),
+linear-gradient(rgba(150,120,255,.05) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(150,120,255,.05) 1px,transparent 1px) 0 0/34px 34px}
 a{color:inherit}.wrap{max-width:1140px;margin:auto;padding:0 20px}
 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:14px;font:700 15px var(--d);letter-spacing:1px;text-decoration:none;transition:transform .15s,box-shadow .2s}
-.btn:active{transform:scale(.97)}.btn.p{background:var(--grad);color:#0e0b1d;box-shadow:0 0 30px rgba(255,94,156,.35)}.btn.p:hover{box-shadow:0 0 44px rgba(255,94,156,.55)}
-.btn.s{border:1px solid rgba(255,94,156,.4);color:var(--ac);background:rgba(255,94,156,.06)}
+.btn:active{transform:scale(.97)}.btn.p{background:var(--grad);color:#07060d;box-shadow:0 0 30px rgba(180,77,255,.35)}.btn.p:hover{box-shadow:0 0 44px rgba(180,77,255,.55)}
+.btn.s{border:1px solid rgba(180,77,255,.4);color:var(--ac);background:rgba(180,77,255,.06)}
 </style></head><body>
 
 <style>
 nav{position:sticky;top:0;z-index:10;background:rgba(5,7,13,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
 nav .wrap{display:flex;align-items:center;gap:12px;height:64px}
-.logo{width:34px;height:34px;border-radius:10px;background:url(logo.svg) center/cover;box-shadow:0 0 18px rgba(255,94,156,.4)}
+.logo{width:34px;height:34px;border-radius:10px;background:url(logo.svg) center/cover;box-shadow:0 0 18px rgba(180,77,255,.4)}
 .brand{font:700 18px var(--d);letter-spacing:3px}.brand b{margin-left:4px}
 nav .links{margin-left:auto;display:flex;gap:8px;align-items:center}nav .links a.t{color:var(--mu);text-decoration:none;font:600 14px var(--d);letter-spacing:1px;padding:8px 10px}
 @media(max-width:640px){nav .links a.t{display:none}}
@@ -35,16 +35,16 @@ nav .btn{min-height:40px;padding:0 16px;font-size:13px}
 <style>
 .hero{padding:64px 0 40px}.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.phone{margin:auto}}
-.pill{display:inline-flex;align-items:center;gap:8px;font:700 12px var(--d);letter-spacing:2px;color:var(--ac);border:1px solid rgba(255,94,156,.3);background:rgba(255,94,156,.06);border-radius:999px;padding:7px 14px}
+.pill{display:inline-flex;align-items:center;gap:8px;font:700 12px var(--d);letter-spacing:2px;color:var(--ac);border:1px solid rgba(180,77,255,.3);background:rgba(180,77,255,.06);border-radius:999px;padding:7px 14px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.3}}
 h1{font:700 clamp(40px,7vw,68px)/1.02 var(--d);letter-spacing:-.5px;margin:20px 0 18px}
-.lead{font-size:18px;color:#cfc8ea;max-width:540px}
+.lead{font-size:18px;color:#cdc5e6;max-width:540px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px}
 .fine{color:var(--mu);font-size:13px}
 .stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:30px}.stats div b{display:block;font:700 30px var(--d)}.stats div span{color:var(--mu);font-size:13px}
-.phone{width:min(340px,86vw);aspect-ratio:9/19;border-radius:46px;padding:12px;background:linear-gradient(160deg,#2b2452,#161230);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6),0 0 80px rgba(255,94,156,.18);position:relative;animation:float 6s ease-in-out infinite}
+.phone{width:min(340px,86vw);aspect-ratio:9/19;border-radius:46px;padding:12px;background:linear-gradient(160deg,#2a2042,#100c1b);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6),0 0 80px rgba(180,77,255,.18);position:relative;animation:float 6s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-10px)}}
-.phone .scr{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#0e0b1d;display:grid;place-items:center}
+.phone .scr{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#07060d;display:grid;place-items:center}
 .phone img{width:100%;height:100%;object-fit:contain;display:block}
 .phone .notch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:14px;background:#000;z-index:2}
 </style>
@@ -62,7 +62,7 @@ h1{font:700 clamp(40px,7vw,68px)/1.02 var(--d);letter-spacing:-.5px;margin:20px 
 section.s{padding:56px 0}.s h2{font:700 clamp(30px,4.6vw,44px)/1.08 var(--d);margin-bottom:12px}.s .sub{color:var(--mu);max-width:620px;margin-bottom:30px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
 .card{background:rgba(17,22,38,.62);border:1px solid var(--ln);border-radius:20px;padding:24px;backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.n{font:700 14px var(--d);letter-spacing:2px;color:var(--ac)}.card h3{font:700 22px var(--d);margin:8px 0 6px}.card p{color:#c9c2e6;font-size:15px}
+.n{font:700 14px var(--d);letter-spacing:2px;color:var(--ac)}.card h3{font:700 22px var(--d);margin:8px 0 6px}.card p{color:#c7bfe0;font-size:15px}
 .flow{display:flex;align-items:center;gap:10px;margin:26px 0 0;flex-wrap:wrap}.flow span{font:700 13px var(--d);letter-spacing:1px;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:rgba(17,22,38,.6)}.flow i{font-style:normal;color:var(--ac)}
 </style>
 <section class="s" id="how"><div class="wrap">
@@ -92,7 +92,7 @@ section.s{padding:56px 0}.s h2{font:700 clamp(30px,4.6vw,44px)/1.08 var(--d);mar
 <style>
 .rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:760px){.rec{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rec .card b{display:block;font:700 34px var(--d)}.rec .card span{color:var(--mu);font-size:13px}
-.pos{color:var(--g);text-shadow:0 0 18px rgba(46,230,198,.35)}.neg{color:var(--r)}
+.pos{color:var(--g);text-shadow:0 0 18px rgba(41,243,221,.35)}.neg{color:var(--r)}
 </style>
 <section class="s" id="record"><div class="wrap"><h2>The <span class="grad">record</span>, in public</h2>
 <p class="sub" id="recsub">Every pick is logged before tip-off and graded against the final box score. No deleting losses.</p>
@@ -102,8 +102,8 @@ section.s{padding:56px 0}.s h2{font:700 clamp(30px,4.6vw,44px)/1.08 var(--d);mar
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px}@media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
 .plan h3{font:700 24px var(--d)}.plan .price{font:700 44px var(--d);margin:10px 0}.plan .price small{font:500 15px Inter;color:var(--mu)}
 .plan ul{list-style:none;padding:0;margin:14px 0 22px}.plan li{padding:8px 0;border-bottom:1px solid var(--ln);font-size:15px}.plan li::before{content:"✓  ";color:var(--ac);font-weight:700}
-.plan.pro{border-color:rgba(255,94,156,.45);box-shadow:0 0 50px rgba(255,94,156,.12)}
-.tag{font:700 11px var(--d);letter-spacing:2px;color:#0e0b1d;background:var(--grad);border-radius:6px;padding:4px 8px;margin-left:8px;vertical-align:4px}
+.plan.pro{border-color:rgba(180,77,255,.45);box-shadow:0 0 50px rgba(180,77,255,.12)}
+.tag{font:700 11px var(--d);letter-spacing:2px;color:#07060d;background:var(--grad);border-radius:6px;padding:4px 8px;margin-left:8px;vertical-align:4px}
 </style>
 <section class="s" id="pricing"><div class="wrap"><h2>Simple <span class="grad">pricing</span></h2><p class="sub">Start free. Go Pro when the record convinces you.</p>
 <div class="plans">
@@ -112,7 +112,7 @@ section.s{padding:56px 0}.s h2{font:700 clamp(30px,4.6vw,44px)/1.08 var(--d);mar
 
 <style>
 .faq{max-width:820px}.faq details{border-bottom:1px solid var(--ln);padding:16px 0}.faq summary{cursor:pointer;font:700 17px var(--d);list-style:none}.faq summary::after{content:"+";float:right;color:var(--ac)}
-.faq details[open] summary::after{content:"–"}.faq p{color:#c9c2e6;margin-top:10px}
+.faq details[open] summary::after{content:"–"}.faq p{color:#c7bfe0;margin-top:10px}
 footer{border-top:1px solid var(--ln);padding:32px 0 40px;color:var(--mu);font-size:13px;margin-top:30px}footer .row{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
 footer .soc{display:flex;gap:10px}
 </style>
@@ -143,7 +143,7 @@ Promise.all([get('data.json'),get('site.json')]).then(([D,S])=>{
   .map(([s,b,c])=>`<div class="card"><span>${esc(s)}</span><b class="${c}">${esc(b)}</b></div>`).join('');
  $('#recsub').textContent=P.length<20?`Tracking started${since?' '+since:''}. ${P.length} picks graded so far: every pick is logged before tip-off and graded against the final box score.`:`Since ${since}: every pick logged before tip-off and graded against the final box score. Break-even at −110 is 52.4%.`;
 });
-$('#shot').onerror=function(){this.replaceWith(Object.assign(document.createElement('div'),{textContent:'Tonight\'s Top 3 posts each evening',style:'color:#9a93bf;font:600 14px Archivo,sans-serif;padding:20px;text-align:center'}))};
+$('#shot').onerror=function(){this.replaceWith(Object.assign(document.createElement('div'),{textContent:'Tonight\'s Top 3 posts each evening',style:'color:#8e86aa;font:600 14px Archivo,sans-serif;padding:20px;text-align:center'}))};
 }
 </script>
 </body></html>
