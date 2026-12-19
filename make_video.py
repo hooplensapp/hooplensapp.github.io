@@ -9,11 +9,12 @@ player sheet (probability ring, last-games bars, shot chart vs the opponent's de
 It records the real app (Chromium screencast), so it always matches what people see on the site.
 recap: last night's recap card (share/recap-story.png) with a slow zoom, then the end card.
 
-auto (Eastern time): the daily video only between 2 pm and the 6:50 pm pick lock, only for tonight's slate and only
-with 3+ plays (edge >= 3%). The recap video whenever share/recap-story.png exists (it's the same card all day, so the
+auto (Eastern time): the daily video only between 11 am (lines are pulled at ~11:47 am) and the 6:50 pm pick lock,
+only for tonight's slate and only with 3+ plays (edge >= 3%). The recap video whenever share/recap-story.png exists (it's the same card all day, so the
 app's VIDEO button keeps working on every run). After the lock it carries tonight's video over from the live site.
 Reads share/top3.json and share/recap.json written by make_share.py. No music: add a sound inside TikTok
 (those are licensed there).
+HL_NOW=2026-12-18T11:50 (Eastern) pretends it's that time - for testing the time windows.
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 ET = ZoneInfo("America/New_York")
 URL = os.environ.get("HL_URL", "hooplensapp.github.io")
 LOCK = (18, 50)          # picks lock at 6:50 pm ET (main.py)
+OPEN = 11                # tonight's video from 11 am ET (the line pull runs at ~11:47 am)
 PLAY_EDGE = 0.03
 W, H = 405, 720          # CSS viewport (a phone) recorded at 1080x1920
 SCALE = 1080 / W
@@ -102,6 +104,26 @@ const f=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;el
 # y (inside the sheet's scroll area) that puts element `sel` just under the caption
 SHEET_Y = """(sel)=>{const s=document.getElementById('sheet'),e=s.querySelector(sel);if(!e)return null;
 return Math.round(e.getBoundingClientRect().top-s.getBoundingClientRect().top+s.scrollTop-56)}"""
+
+
+def now_et() -> datetime:
+    """Eastern time now; HL_NOW (ISO, Eastern if no offset) overrides it for tests."""
+    fake = os.environ.get("HL_NOW", "").strip()
+    if fake:
+        t = datetime.fromisoformat(fake)
+        return t.replace(tzinfo=ET) if t.tzinfo is None else t.astimezone(ET)
+    return datetime.now(ET)
+
+
+def daily_window(now: datetime, slate: str) -> str:
+    """What auto does about tonight's video: 'make', 'locked' (carry it over), 'early' or 'not-tonight'."""
+    if slate != now.strftime("%Y-%m-%d"):
+        return "not-tonight"
+    if (now.hour, now.minute) >= LOCK:
+        return "locked"
+    if now.hour < OPEN:
+        return "early"
+    return "make"
 
 
 def _esc(s) -> str:
@@ -287,9 +309,8 @@ def carry_over(share: Path, slate: str) -> bool:
 
 
 def auto(app: Path, share: Path):
-    now = datetime.now(ET)
+    now = now_et()
     today = now.strftime("%Y-%m-%d")
-    hm = (now.hour, now.minute)
     if (share / "recap-story.png").exists():
         try:
             make_recap(share)
@@ -299,15 +320,16 @@ def auto(app: Path, share: Path):
             print("Recap video failed:", e)
     top = json.loads((share / "top3.json").read_text()) if (share / "top3.json").exists() else {}
     slate = top.get("date") or ""
+    w = daily_window(now, slate) if top else None
     if not top:
         print("Daily video skipped: no top3.json (share images didn't run)")
-    elif slate != today:
+    elif w == "not-tonight":
         print(f"Daily video skipped: board is for {slate or '?'}, not tonight ({today})")
-    elif hm >= LOCK:
+    elif w == "locked":
         print("Daily video skipped: picks are locked (6:50 pm ET)")
         carry_over(share, slate)
-    elif now.hour < 14:
-        print("Daily video skipped: lines come in at ~3 pm ET")
+    elif w == "early":
+        print("Daily video skipped: lines come in at ~11:47 am ET")
     else:
         make_daily(app, share)
 
@@ -321,8 +343,8 @@ def main():
     if cmd == "daily":
         app, share = Path(a[1]), Path(a[2] if len(a) > 2 else "site/share")
         top = json.loads((share / "top3.json").read_text())
-        now = datetime.now(ET)
-        if not force and (top.get("date") != now.strftime("%Y-%m-%d") or (now.hour, now.minute) >= LOCK):
+        now = now_et()
+        if not force and daily_window(now, top.get("date") or "") in ("not-tonight", "locked"):
             sys.exit("Not tonight's slate, or past the 6:50 pm lock (use --force to make it anyway)")
         make_daily(app, share)
     elif cmd == "recap":

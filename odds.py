@@ -234,7 +234,7 @@ def _days_left(date):
 
 def move_budget(remaining, date, reserve=10, share=None, cap=None):
     """Credits the 6 pm re-pull may spend tonight. It takes a slice of the same per-night allowance the
-    3 pm pull uses (remaining / days left, which already reflects today's 3 pm spend), so tomorrow's pulls
+    ~11:47 am pull uses (remaining / days left, which already reflects today's noon spend), so tomorrow's pulls
     are recomputed from what's left and the month still lasts. HL_MOVE_SHARE (default 0.5) sets the
     slice; HL_MOVE_MAX (default 30) is a hard cap."""
     if remaining is None:
@@ -276,11 +276,11 @@ def _nan(v):
 
 
 def merge_moves(old: pd.DataFrame, new: pd.DataFrame, plan: dict) -> tuple[pd.DataFrame, dict]:
-    """Fold the 6 pm re-pull into the 3 pm lines file.
+    """Fold the 6 pm re-pull into the noon lines file.
       * Rows in re-pulled (game, stat) pairs take the latest line/prices (and PrizePicks rows the latest
         sportsbook ref_*). Lines no longer posted are kept as they were.
       * open_line/open_over/open_under keep the FIRST sportsbook price we saw for each player+stat
-        (3 pm), so movement = latest vs open. A second re-pull never overwrites the opening price.
+        (the ~11:47 am pull), so movement = latest vs open. A second re-pull never overwrites the opening price.
     Older lines files without the new columns are fine (missing columns are added empty)."""
     old = old.copy()
     for c in LINE_COLS:
@@ -321,7 +321,7 @@ def merge_moves(old: pd.DataFrame, new: pd.DataFrame, plan: dict) -> tuple[pd.Da
         if not replace[i]:
             keep_old.append(i)
         elif slot(r.player, r.stat, r.dfs, r.pp_type, r.line) not in nk:
-            keep_old.append(i); gone += 1   # no longer posted: keep the 3 pm row as it was
+            keep_old.append(i); gone += 1   # no longer posted: keep the noon row as it was
     out = pd.concat([old.loc[keep_old], new], ignore_index=True)
 
     # latest sportsbook line per player+stat -> PrizePicks refs (old alt rows too, when only the main market was re-pulled)
