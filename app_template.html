@@ -171,6 +171,9 @@ body{background:radial-gradient(1100px 420px at 50% -230px,rgba(180,77,255,.22),
 .why span{flex:none;font:600 11px var(--d);padding:3px 8px;border-radius:6px;background:rgba(41,243,221,.08);color:#a6fff2;border:1px solid rgba(41,243,221,.2)}
 .why span.neg{background:rgba(255,61,127,.08);color:#ff9cc0;border-color:rgba(255,61,127,.22)}
 .why span.mk{background:rgba(138,92,255,.16);color:#d8c4ff;border-color:rgba(138,92,255,.45)}
+.tag{display:inline-block;vertical-align:1px;font:700 10px var(--d);letter-spacing:.7px;padding:2px 6px;border-radius:5px;margin-right:6px}
+.tag.gob{color:#46f59a;background:rgba(70,245,154,.1);border:1px solid rgba(70,245,154,.4)}.tag.dem{color:#ff4f5e;background:rgba(255,79,94,.1);border:1px solid rgba(255,79,94,.42)}
+.chip.altc{border-color:rgba(70,245,154,.35);color:#c9ffe2}.chip.altc.on{background:linear-gradient(100deg,rgba(70,245,154,.85),rgba(255,79,94,.85));color:#07060d}
 .ai{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#ece6ff;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:12px}
 .ai i{font:800 10px var(--d);letter-spacing:.8px;color:#1a0b1a;background:var(--grad);border-radius:5px;padding:2px 5px;flex:none;margin-top:1px;font-style:normal}
 .ring circle+circle{transition:stroke-dasharray .7s ease}
@@ -283,6 +286,13 @@ function pick(p,s,L,m){const mu=p.proj[s],po=pOver(s,mu,L,p.proj.MIN),b0=src(p,s
  const pm=b?(b.dfs?mktPP(b,s,p.proj.MIN):mkt(b)):null,pf=pm==null?po:W*po+(1-W)*pm;
  const eo=pf-(be??imp(b?b.over:null)),eu=(1-pf)-(be??imp(b?b.under:null));
  return eo>=eu?{side:'OVER',prob:pf,edge:eo,model:po,market:pm}:{side:'UNDER',prob:1-pf,edge:eu,model:1-po,market:pm==null?null:1-pm}}
+const PPBE=D.ppbe||{standard:.542};
+function pickAlt(p,s,b){const po=pOver(s,p.proj[s],b.line,p.proj.MIN),pm=b.rl!=null?mktPP(b,s,p.proj.MIN):null,pf=pm==null?po:W*po+(1-W)*pm,be=PPBE[b.type]??.542;
+ return {side:'OVER',prob:pf,edge:pm==null?-1:pf-be,model:po,market:pm,be}}  // goblins & demons: More only, vs their own break-even
+const altRows=()=>{const o=[];for(const p of D.players){if(p.proj.MIN<MINP)continue;for(const [s,l] of Object.entries(p.pp_alt||{}))for(const b of l)if(p.proj[s]!=null)o.push({p,b,s,L:b.line,k:pickAlt(p,s,b)})}return o};
+function mvChip(b,side){const m=b&&b.mv;if(!m||Math.abs(m.dp)<.01)return null;const up=m.dp>0,dfs=!!b.dfs,dir=up?(dfs?'MORE':'OVER'):(dfs?'LESS':'UNDER');
+ const amt=Math.abs(m.dl)>=.5&&(m.dl>0)===up?(m.dl>0?'+':'−')+Math.abs(m.dl).toFixed(1):Math.round(Math.abs(m.dp)*100)+'%';
+ return [`Books moved ${amt} toward ${dir}`,up===(side==='OVER')]}
 const pct=v=>Math.round(v*100)+'%',odd=o=>o==null?'':(o>0?'+':'')+o;
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const TC={ATL:['#E03A3E','#26282A'],BOS:['#007A33','#BA9653'],BKN:['#2b2b2b','#000'],CHA:['#1D1160','#00788C'],CHI:['#CE1141','#000'],CLE:['#860038','#FDBB30'],DAL:['#00538C','#002B5E'],DEN:['#0E2240','#FEC524'],DET:['#C8102E','#1D42BA'],GSW:['#1D428A','#FFC72C'],HOU:['#CE1141','#000'],IND:['#002D62','#FDBB30'],LAC:['#C8102E','#1D428A'],LAL:['#552583','#FDB927'],MEM:['#5D76A9','#12173F'],MIA:['#98002E','#F9A01B'],MIL:['#00471B','#EEE1C6'],MIN:['#0C2340','#78BE20'],NOP:['#0C2340','#C8102E'],NYK:['#006BB6','#F58426'],OKC:['#007AC1','#EF3B24'],ORL:['#0077C0','#000'],PHI:['#006BB6','#ED174C'],PHX:['#1D1160','#E56020'],POR:['#E03A3E','#000'],SAC:['#5A2D81','#63727A'],SAS:['#3a3f44','#000'],TOR:['#CE1141','#000'],UTA:['#3E2680','#79A3DC'],WAS:['#002B5C','#E31837']};
@@ -301,41 +311,50 @@ function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!==
  if(c.spread!=null&&Math.abs(c.spread)>=10)o.push(['Blowout risk',!over]);
  const a=p.avg[p.home?'home':'away'],b=p.avg.season;if(a&&b&&a[s]!=null&&b[s]&&Math.abs(a[s]-b[s])/b[s]>=.1)o.push([`${p.home?'Home':'Road'} ${a[s]>b[s]?'boost':'dip'}`,(a[s]>b[s])===over]);
  return o.sort((x,y)=>y[1]-x[1]).slice(0,3)}
-const books=()=>{const m={book:0,dfs:0};for(const p of D.players){m.book+=Object.keys(p.book||{}).length;m.dfs+=Object.keys(p.pp||{}).length}return m};
+const books=()=>{const m={book:0,dfs:0};for(const p of D.players){m.book+=Object.keys(p.book||{}).length;m.dfs+=Object.keys(p.pp||{}).length+Object.keys(p.pp_alt||{}).length}return m};
 const sideW=(sd)=>S.mode==='dfs'?(sd==='OVER'?'MORE':'LESS'):(sd==='OVER'?'O':'U');
+/* share videos (made by make_video.py on some runs only): the button shows once the file is really there */
+const VID={};
+function vidBtn(k){if(VID[k]===undefined){VID[k]=false;fetch(`../share/${k}.mp4`,{method:'HEAD',cache:'no-store'}).then(r=>{VID[k]=r.ok;if(r.ok)document.querySelectorAll(`[data-vid="${k}"]`).forEach(e=>e.style.display='inline-flex')}).catch(()=>{})}
+ return `<a class="btn" data-vid="${k}" href="../share/${k}.mp4" target="_blank" rel="noopener" style="display:${VID[k]?'inline-flex':'none'};align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">▶︎ VIDEO</a>`}
 /* ---------- board ---------- */
 function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':'proj';
  const modes=[['dfs','PrizePicks',bk.dfs],['book','Sportsbooks',bk.book],['proj','Projections',1]].filter(m=>m[2]);
  let rows;
  if(S.mode==='proj'){rows=D.players.filter(p=>p.proj.MIN>=14).map(p=>({p,L:p.lines[S.stat],k:pick(p,S.stat,p.lines[S.stat])})).sort((a,b)=>b.p.proj[S.stat]-a.p.proj[S.stat])}
+ else if(S.mode==='dfs'&&S.alt)rows=altRows().filter(r=>r.k.edge>=PLAY).sort((a,b)=>rankKey(b.k)-rankKey(a.k));
  else rows=D.players.filter(p=>src(p,S.stat)&&p.proj.MIN>=MINP).map(p=>{const b=src(p,S.stat);return {p,b,L:b.line,k:pick(p,S.stat,b.line)}}).sort((a,b)=>rankKey(b.k)-rankKey(a.k));
+ const nAlt=S.mode==='dfs'?altRows().length:0;if(!nAlt)S.alt=false;
  const good=rows.filter(r=>S.mode!=='proj'&&r.k.edge>=PLAY).length;
  const statsWith=ORDER.filter(s=>S.mode==='proj'||D.players.some(p=>src(p,s)));
  if(!statsWith.includes(S.stat)&&statsWith.length)S.stat=statsWith[0];
- const card=r=>{const {p,k,L,b}=r,cls=S.mode==='proj'?'n':k.edge>=PLAY||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#29f3dd':cls==='u'?'#ff3d7f':'#8590b0';
-  const ws=S.mode==='proj'?[]:why(p,S.stat,L,k.side);if(S.mode!=='proj'&&k.edge>CAP)ws.unshift(['Line looks off · check news',false]);
+ const card=r=>{const {p,k,L,b}=r,st=r.s||S.stat,alt=b&&b.type,cls=S.mode==='proj'?'n':k.edge>=PLAY||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#29f3dd':cls==='u'?'#ff3d7f':'#8590b0';
+  const ws=S.mode==='proj'?[]:why(p,st,L,k.side);if(S.mode!=='proj'&&k.edge>CAP)ws.unshift(['Line looks off · check news',false]);
   if(b&&b.dfs&&b.rl!=null&&b.rl!==b.line)ws.unshift([`Books at ${b.rl}`,'mk']);
-  const on=!!inSlip(p.id,S.stat);
-  return `<div class="card play glow" role="button" tabindex="0" data-id="${p.id}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${favBtn(p)}${p.mine&&!isFav(p.id)?'<span class="star">★</span> ':''}${esc(p.name)}</div>
-  <div class="sub">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${b?(b.dfs?` · proj ${p.proj[S.stat].toFixed(1)}`:' · '+esc(bkn(b.book))+' '+odd(k.side==='OVER'?b.over:b.under)):' · proj '+p.proj[S.stat].toFixed(1)}</div></div>
-  <div class="side">${S.mode==='proj'?`<div class="call">${p.proj[S.stat].toFixed(1)}</div><div class="conf">${LAB[S.stat]}</div>`:
-  `<div class="call ${cls}">${sideW(k.side)} ${L}${k.edge>=PLAY?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
-  <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}<button class="addb ${on?'on':''}" data-add="${p.id}" data-st="${S.stat}" data-l="${L}" data-sd="${k.side}" aria-label="${on?'Remove from':'Add to'} slip" aria-pressed="${on}">${on?'✓':'+'}</button></div>`}</div>
+  const mc=S.mode==='proj'?null:mvChip(b,k.side);if(mc)ws.unshift(mc);
+  if(alt)ws.unshift([`Break-even ${pct(k.be)}`,'mk']);
+  const on=!!inSlip(p.id,st);
+  return `<div class="card play glow" role="button" tabindex="0" data-id="${p.id}" data-st="${st}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${favBtn(p)}${p.mine&&!isFav(p.id)?'<span class="star">★</span> ':''}${esc(p.name)}</div>
+  <div class="sub">${alt?`<span class="tag ${alt==='goblin'?'gob':'dem'}">${alt==='goblin'?'GOBLIN':'DEMON'}</span>`:''}${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${b?(b.dfs?` · proj ${p.proj[st].toFixed(1)}`:' · '+esc(bkn(b.book))+' '+odd(k.side==='OVER'?b.over:b.under)):' · proj '+p.proj[st].toFixed(1)}</div></div>
+  <div class="side">${S.mode==='proj'?`<div class="call">${p.proj[st].toFixed(1)}</div><div class="conf">${LAB[st]}</div>`:
+  `<div class="call ${cls}">${sideW(k.side)} ${L}${alt?' '+short(st):''}${k.edge>=PLAY?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
+  <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}<button class="addb ${on?'on':''}" data-add="${p.id}" data-st="${st}" data-l="${L}" data-sd="${k.side}" aria-label="${on?'Remove from':'Add to'} slip" aria-pressed="${on}">${on?'✓':'+'}</button></div>`}</div>
   ${ws.length?`<div class="why" style="grid-column:2/-1">${ws.map(w=>`<span class="${w[1]==='mk'?'mk':w[1]?'':'neg'}">${esc(w[0])}</span>`).join('')}</div>`:''}</div>`};
  const xcard=p=>`<div class="card play xp" role="button" tabindex="0" data-id="${p.id}">${av(p,'')}<div><div class="nm">${favBtn(p)}${esc(p.name)}</div>
   <div class="sub">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span> · ${src(p,S.stat)?'bench minutes':'no '+short(S.stat)+' line'}</div></div>
   <div class="side"><div class="call">${(p.proj[S.stat]??0).toFixed(1)}</div><div class="conf">proj ${short(S.stat)}</div></div></div>`;
  app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
  <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em data-count="${good}">0</em> play${good===1?'':'s'} with an edge`}</h1>
- ${D.share&&S.mode!=='proj'?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">⇪ TOP 3 · STORY</a><a class="btn" href="../share/feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">⇪ POST</a></div>`:''}
- <p style="margin-top:10px">${S.mode==='dfs'?'PrizePicks lines checked against the model and the sportsbooks. Needs 54.2% to beat a 5–6 pick Flex. <b style="color:#d8c4ff">Books at</b> = the sportsbooks disagree with PrizePicks.':S.mode==='book'?'Real sportsbook lines, ranked by the model\'s edge over the odds.':'No lines loaded. Showing what the model expects.'}${S.mode!=='proj'?' Bench players (under '+MINP+' min) hidden.':''}</p></div>
+ ${D.share&&S.mode!=='proj'?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">⇪ TOP 3 · STORY</a><a class="btn" href="../share/feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">⇪ POST</a>${vidBtn('daily')}</div>`:''}
+ <p style="margin-top:10px">${S.mode==='dfs'&&S.alt?`Goblins &amp; demons with an edge, every stat. More only. A goblin needs ${pct(PPBE.goblin??.68)} to break even, a demon ${pct(PPBE.demon??.43)} (assumed payouts: check the multiplier on your entry screen).`:S.mode==='dfs'?'PrizePicks lines checked against the model and the sportsbooks. Needs 54.2% to beat a 5–6 pick Flex. <b style="color:#d8c4ff">Books at</b> = the sportsbooks disagree with PrizePicks.':S.mode==='book'?'Real sportsbook lines, ranked by the model\'s edge over the odds.':'No lines loaded. Showing what the model expects.'}${S.mode!=='proj'?' Bench players (under '+MINP+' min) hidden.':''}</p></div>
  ${modes.length>1?`<div class="seg">${modes.map(m=>`<button data-m="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:''}
  <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search player or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search player or team" value="${esc(S.q)}"><button id="qx" type="button" aria-label="Clear search" ${S.q?'':'hidden'}>×</button></label>
- <div class="chips">${statsWith.map(s=>`<button class="chip ${s===S.stat?'on':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
+ <div class="chips">${nAlt?`<button class="chip altc ${S.alt?'on':''}" data-alt>Goblins &amp; demons</button>`:''}${statsWith.map(s=>`<button class="chip ${s===S.stat&&!S.alt?'on':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
  <div id="list"></div>
  <p class="disc">Projections are estimates, not guarantees. Not affiliated with PrizePicks or any sportsbook. Pick'em and sports betting aren't legal in every state, and age limits vary. Gambling problem? Call 1-800-GAMBLER.</p>`;
- app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;render()});
- app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.stat=b.dataset.s;render()});
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.alt=false;render()});
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.stat=b.dataset.s;S.alt=false;render()});
+ app.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{S.alt=!S.alt;render()});
  const drawList=()=>{const qt=qTokens(S.q),hit=p=>qMatch(p,qt);
   // free users keep exactly the same 3 visible plays: search and favorites only filter / reorder inside each group
   let free=S.pro?rows:rows.slice(0,FREE),rest=S.pro?[]:rows.slice(FREE);
@@ -343,13 +362,13 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
   const others=qt.length?D.players.filter(p=>hit(p)&&!rows.some(r=>r.p.id===p.id)).sort((a,b)=>(b.proj.MIN||0)-(a.proj.MIN||0)).slice(0,8):[];
   const nq=free.length+rest.length;
   $('#list').innerHTML=`${qt.length?`<div class="qn">${nq} ${S.mode==='proj'?'projection':'play'}${nq===1?'':'s'}${others.length?` · ${others.length} more player${others.length>1?'s':''}`:''} for “${esc(S.q.trim())}”</div>`:''}
-  ${!rows.length&&!qt.length?'<div class="empty"><b>No lines for this stat yet</b>Books usually post props by the afternoon.</div>':''}
+  ${!rows.length&&!qt.length?`<div class="empty">${S.alt?'<b>No goblins or demons with an edge</b>None clear their break-even tonight.':'<b>No lines for this stat yet</b>Books usually post props by the afternoon.'}</div>`:''}
   ${qt.length&&!nq&&!others.length?`<div class="empty"><b>No match</b>Try a last name or a team like “BOS” or “Lakers”.</div>`:''}
   ${free.map(card).join('')}
   ${rest.length?`<div class="locked">${rest.slice(0,4).map(card).join('')}<div class="lock"><div class="lockbox"><div class="logo" style="margin:auto"></div><h3>${rest.length} more ${qt.length?'match':'play'}${rest.length>1?(qt.length?'es':'s'):''} tonight</h3><p>Unlock the full board, PrizePicks edges and every player page.</p><button class="cta" data-pro>Unlock Pro</button></div></div></div>`:''}
   ${others.length?`<div class="sec">Other players<span>no ${esc(short(S.stat))} play · projection only</span></div>${others.map(xcard).join('')}`:''}`;
   const L=$('#list');L.querySelectorAll('[data-pro]').forEach(b=>b.onclick=showPro);
-  L.querySelectorAll('.play').forEach(b=>{b.onclick=()=>openSheet(+b.dataset.id,S.stat);b.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===b){e.preventDefault();b.click()}}});
+  L.querySelectorAll('.play').forEach(b=>{b.onclick=()=>openSheet(+b.dataset.id,b.dataset.st||S.stat);b.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===b){e.preventDefault();b.click()}}});
   L.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();togFav(+b.dataset.fav);drawList()});
   L.querySelectorAll('.addb').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=D.players.find(x=>x.id===+b.dataset.add);
    if(inSlip(p.id,b.dataset.st))rmLeg(p.id,b.dataset.st);else addLeg(p,b.dataset.st,+b.dataset.l,b.dataset.sd,S.mode)})};
@@ -468,10 +487,11 @@ function proofBlock(P,title){if(!P||!P.hit)return '';const h=P.hit,lo=Math.max(.
  <div class="grid4" style="grid-template-columns:repeat(${P.vs.blend!=null?3:2},minmax(0,1fr));margin-top:10px"><div class="cell"><span>Model</span><b class="${better?'pos':''}">${P.vs.model.toFixed(3)}</b></div><div class="cell"><span>Books</span><b class="${better?'':'pos'}">${P.vs.market.toFixed(3)}</b></div>${P.vs.blend!=null?`<div class="cell"><span>Blend</span><b class="${P.vs.blend<Math.min(P.vs.model,P.vs.market)?'pos':''}">${P.vs.blend.toFixed(3)}</b></div>`:''}</div>
  <p style="color:var(--mu);font-size:12.5px;margin-top:8px">${better?'The model is reading games better than the sportsbooks so far: that is a real edge.':'The books are still sharper than the model alone. That is why picks blend the two.'}</p></div>`})():'';
  const cal=P.cal&&P.cal.length?`<div class="card box"><h4>Does ${'60%'} mean 60%?<small>plays by confidence</small></h4><div class="cal h"><span>Group</span><span>Model said</span><span>Actually hit</span><span>Plays</span></div>${P.cal.map(c=>`<div class="cal"><b>${esc(c.b)}</b><span>${pct(c.said)}</span><span class="${Math.abs(c.hit-c.said)<=.06?'pos':'neg'}">${pct(c.hit)}</span><span style="color:var(--mu)">${c.n}</span></div>`).join('')}<p style="color:var(--mu);font-size:12px;margin-top:8px">Small groups bounce around a lot. Judge this after a few hundred plays.</p></div>`:'';
+ const clv=P.clv&&P.clv.n?`<div class="card box"><h4>Beat the closing line ${pct(P.clv.beat)} of the time<small>${P.clv.n} plays the books moved on</small></h4><p style="color:var(--mu);font-size:13px">Between the 3 pm pull and the 6 pm re-check, the sportsbooks moved toward our side on <b class="${P.clv.beat>=.5?'pos':'neg'}">${Math.round(P.clv.beat*P.clv.n)} of ${P.clv.n}</b> plays (average ${P.clv.avg>=0?'+':''}${(P.clv.avg*100).toFixed(1)} pts of win chance${P.clv.tracked>P.clv.n?`, ${P.clv.tracked-P.clv.n} didn't move`:''}). ${P.clv.beat>.55?'Sharp money keeps moving our way: a sign the edge is real, not luck.':'Beating the close more than half the time, over many plays, is one of the best signs an edge is real.'}</p></div>`:'';
  return `<div class="sec">${esc(title)}</div><div class="card verdict"><b class="${v[2]}">${v[0]}</b><p>${v[1]}</p>
  <div class="rng"><div class="t"></div><div class="ci" style="left:${x(h.lo)};right:calc(100% - ${x(h.hi)})"></div><div class="be" style="left:${x(h.be)}"><span>${pct(h.be)} break-even</span></div><div class="pt" style="left:${x(h.wp)}"></div></div>
- <div class="rngl"><span>${pct(lo)}</span><span>Likely true win rate: ${pct(h.lo)}–${pct(h.hi)}</span><span>${pct(hi)}</span></div></div>${vs}${cal}`}
-function proofHTML(P){if(!P)return '';return proofBlock(P.pp,'Proof · PrizePicks plays')+proofBlock(P.all,P.pp?'Proof · all plays':'Proof: skill or coin flip?')}
+ <div class="rngl"><span>${pct(lo)}</span><span>Likely true win rate: ${pct(h.lo)}–${pct(h.hi)}</span><span>${pct(hi)}</span></div></div>${clv}${vs}${cal}`}
+function proofHTML(P){if(!P)return '';return proofBlock(P.pp,'Proof · PrizePicks plays')+proofBlock(P.all,P.pp?'Proof · all plays':'Proof: skill or coin flip?')+proofBlock(P.alt,'Proof · goblins & demons (graded separately)')}
 /* ---------- record ---------- */
 function record(){const R=D.record;
  if(!R||!R.picks||!R.picks.length){app.innerHTML=`<div class="hero"><h1>The <em>record</em></h1><p>Every pick is logged and graded against the real box score.</p></div><div class="card empty"><b>No graded picks yet</b>Picks get graded the morning after each slate. Check back tomorrow.</div>`;return}
@@ -479,7 +499,7 @@ function record(){const R=D.record;
  const units=g.reduce((a,p)=>a+p.units,0),wp=w+l?w/(w+l):0,roi=w+l?units/(w+l):0;
  const days=[...new Set(g.map(p=>p.date))].sort();let run=0;const pts=days.map(d=>{run+=g.filter(p=>p.date===d).reduce((a,p)=>a+p.units,0);return run});
  const stats=[...new Set(g.map(p=>p.stat))].map(s=>{const x=g.filter(p=>p.stat===s&&p.result!=='push');return {s,n:x.length,wp:x.length?x.filter(p=>p.result==='win').length/x.length:0}}).sort((a,b)=>b.n-a.n);
- app.innerHTML=`<div class="hero"><h1>${units>=0?'Up':'Down'} <em>${Math.abs(units).toFixed(1)} units</em></h1><p>${g.length} graded picks${D.demo?' (simulated)':''}. Every pick is logged before tip-off and graded against the final box score. Plays only: picks with a 3%+ edge.</p>${D.share?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/recap-story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">⇪ RECAP · STORY</a><a class="btn" href="../share/recap-feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">⇪ POST</a></div>`:''}</div>
+ app.innerHTML=`<div class="hero"><h1>${units>=0?'Up':'Down'} <em>${Math.abs(units).toFixed(1)} units</em></h1><p>${g.length} graded picks${D.demo?' (simulated)':''}. Every pick is logged before tip-off and graded against the final box score. Plays only: picks with a 3%+ edge.</p>${D.share?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/recap-story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">⇪ RECAP · STORY</a><a class="btn" href="../share/recap-feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">⇪ POST</a>${vidBtn('recap')}</div>`:''}</div>
  <div class="tiles"><div class="card tile"><span>Record</span><b>${w}-${l}${pu?'-'+pu:''}</b></div><div class="card tile"><span>Win rate</span><b class="${wp>=.524?'pos':'neg'}">${(wp*100).toFixed(1)}%</b></div>
  <div class="card tile"><span>Units</span><b class="${units>=0?'pos':'neg'}">${units>=0?'+':''}${units.toFixed(2)}</b></div><div class="card tile"><span>ROI</span><b class="${roi>=0?'pos':'neg'}">${(roi*100).toFixed(1)}%</b></div></div>
  ${proofHTML(R.proof)}

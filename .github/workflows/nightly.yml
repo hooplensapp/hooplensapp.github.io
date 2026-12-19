@@ -5,7 +5,7 @@ on:
     types: [games-uploaded]  # the Chromebook signals right after uploading fresh games
   schedule:
     - cron: "57 19 * * *"   # ~2:57 pm Eastern: pull tonight's lines (once a day)
-    - cron: "7 23 * * *"    # ~6:07 pm Eastern: scratch check - new injury report, same lines (no credits)
+    - cron: "7 23 * * *"    # ~6:07 pm Eastern: scratch check - new injury report + a small budgeted re-pull of the lines that matter (line movement)
     - cron: "37 13 * * *"   # ~8:37 am Eastern: grade last night's picks from ESPN box scores
   workflow_dispatch:
     inputs:
@@ -28,6 +28,8 @@ env:
   NBA_HOME: ${{ github.workspace }}
   HL_SITE: "1"
   HL_PULLS_PER_DAY: "1"
+  HL_MOVE_PULL: "1"       # 6 pm re-pull of plays / off-market PrizePicks lines; skipped by itself when the month's budget is tight
+  HL_MOVE_SHARE: "0.3"     # share of the nightly budget the 6 pm re-pull may use (keeps the 3 pm pull wide)
 
 jobs:
   run:
@@ -113,7 +115,10 @@ jobs:
         run: |
           F="output/props_$(date +%F)_lines.csv"
           H=$(date +%-H)
-          if [ -f "$F" ]; then
+          if [ -f "$F" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$H" -ge 17 ] && [ -n "$ODDS_API_KEY" ] && [ "$HL_MOVE_PULL" != "0" ]; then
+            echo "Scratch check: re-pulling only the lines that matter (budgeted), then rebuilding the card."
+            python main.py movepull --file "$F" || python main.py props --file "$F"
+          elif [ -f "$F" ]; then
             echo "Reusing tonight's saved lines (no credits used)."
             python main.py props --file "$F"
           elif [ -z "$ODDS_API_KEY" ]; then
@@ -131,6 +136,7 @@ jobs:
           mkdir -p /tmp/state/output
           cp output/tracker_*.csv /tmp/state/output/ 2>/dev/null || true
           cp output/blend.json /tmp/state/output/ 2>/dev/null || true
+          cp output/discord_posted.json /tmp/state/output/ 2>/dev/null || true
           find output -name 'props_*_lines.csv' -mtime -3 -exec cp {} /tmp/state/output/ \; 2>/dev/null || true
           touch /tmp/state/output/.keep
           cd /tmp/state
@@ -154,6 +160,26 @@ jobs:
         run: |
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           python make_share.py output/share.html site/share || echo "Share images skipped"
+
+      # ~1 min. Tonight's video only from ~3 pm to the 6:50 pm lock (and 3+ plays); recap video when there's a recap card
+      - name: Make the TikTok videos (tonight's top 3, morning recap)
+        run: |
+          command -v ffmpeg >/dev/null || pip install -q imageio-ffmpeg
+          timeout 240 python make_video.py auto site/app/index.html site/share || echo "Videos skipped"
+
+      # Picks on the ~6:07 pm run (final after the scratch check), recap on the ~8:37 am run. Each posted once.
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: timeout 120 python discord_post.py auto --share site/share --log output/discord_posted.json || echo "Discord post skipped"
+
+      - name: Save the Discord post log to the state branch
+        run: |
+          if [ -f output/discord_posted.json ] && [ -d /tmp/state/.git ] && ! cmp -s output/discord_posted.json /tmp/state/output/discord_posted.json; then
+            cp output/discord_posted.json /tmp/state/output/
+            cd /tmp/state && git add -A && git commit -qm "discord log $(date +%F)" && \
+            git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" state || echo "Couldn't save the Discord log"
+          fi
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

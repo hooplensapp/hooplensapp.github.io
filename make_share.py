@@ -1,4 +1,6 @@
-"""Turn output/share.html into share/story.png + feed.png, and output/recap.html into share/recap-story.png + recap-feed.png."""
+"""Turn output/share.html into share/story.png + feed.png, and output/recap.html into share/recap-story.png + recap-feed.png.
+Also saves what the cards show as share/top3.json and share/recap.json (used by make_video.py and discord_post.py)."""
+import json
 import sys
 from pathlib import Path
 
@@ -31,4 +33,8 @@ with sync_playwright() as p:
         pg.wait_for_timeout(600)
         pg.screenshot(path=str(dst / f"{name}.png"))
         print("saved", dst / f"{name}.png")
+        side = {"story": "top3.json", "recap-story": "recap.json"}.get(name)
+        info = pg.evaluate("document.body.dataset.top||document.body.dataset.recap||''") if side else ""
+        if info:
+            (dst / side).write_text(json.dumps(json.loads(info), indent=1))
     b.close()

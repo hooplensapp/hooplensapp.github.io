@@ -81,6 +81,10 @@ document.getElementById('w').innerHTML=`<div class="top"><div class="logo"></div
  <div class="call">${b.dfs?(k.side==='OVER'?'MORE':'LESS'):(k.side==='OVER'?'OVER':'UNDER')} ${b.line}<small>${LAB[s]||s}</small></div>${why(p,s,b.line,k.side).length?`<div class="why">${why(p,s,b.line,k.side).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>${ring(k.prob,col)}<div class="meterbox">MODEL <b>${Math.round(k.prob*100)}%</b><div class="bar"><i style="width:${Math.round(k.prob*100)}%"></i></div>${k.edge>0?`EDGE <b>+${(k.edge*100).toFixed(0)}%</b>`:''}</div></div>`}).join('')||'<div class="c"><div></div><div class="nm">Lines post later today</div><div></div></div>'}</div>
 <div class="foot"><div class="rec">${g.length>=20?`RECORD <b>${w}-${g.length-w}</b> · ${u>=0?'+':''}${u.toFixed(1)}u`:'TRACKED · GRADED · PUBLIC'}</div><div class="url">${esc(D.site||'hooplensapp.github.io')}</div></div>
 <div class="disc">Model estimates, not guarantees. 21+. Gambling problem? Call 1-800-GAMBLER.</div>`;
+// what this card shows, as data: make_share.py saves it as top3.json for the daily video and the Discord post
+document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',plays:top.map(({p,s,b,k})=>({id:p.id,player:p.name,team:p.team,opp:p.opp,home:!!p.home,
+ stat:s,label:LAB[s]||s,line:b.line,side:b.dfs?(k.side==='OVER'?'MORE':'LESS'):k.side,dfs:!!b.dfs,book:b.book||'',odds:b.dfs?null:(k.side==='OVER'?b.over:b.under),
+ prob:Math.round(k.prob*1000)/1000,edge:Math.round(k.edge*1000)/1000}))});
 document.body.dataset.ready=1;
 }
 </script></body></html>

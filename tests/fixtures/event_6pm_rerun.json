@@ -1,0 +1,182 @@
+{
+ "id": "ev1",
+ "sport_key": "basketball_nba",
+ "commence_time": "2026-12-18T00:10:00Z",
+ "home_team": "Philadelphia 76ers",
+ "away_team": "Los Angeles Lakers",
+ "bookmakers": [
+  {
+   "key": "draftkings",
+   "title": "DraftKings",
+   "markets": [
+    {
+     "key": "player_points",
+     "last_update": "2026-12-17T19:55:00Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 26.5,
+       "price": -110
+      },
+      {
+       "name": "Under",
+       "description": "LeBron James",
+       "point": 26.5,
+       "price": -110
+      },
+      {
+       "name": "Over",
+       "description": "Tyrese Maxey",
+       "point": 26.5,
+       "price": -150
+      },
+      {
+       "name": "Under",
+       "description": "Tyrese Maxey",
+       "point": 26.5,
+       "price": 120
+      }
+     ]
+    },
+    {
+     "key": "player_points_alternate",
+     "last_update": "2026-12-17T19:55:00Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 19.5,
+       "price": -300
+      },
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 29.5,
+       "price": 260
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "fanduel",
+   "title": "FanDuel",
+   "markets": [
+    {
+     "key": "player_points",
+     "last_update": "2026-12-17T19:55:00Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 24.5,
+       "price": -105
+      },
+      {
+       "name": "Under",
+       "description": "LeBron James",
+       "point": 24.5,
+       "price": -115
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "prizepicks",
+   "title": "PrizePicks",
+   "markets": [
+    {
+     "key": "player_points",
+     "last_update": "2026-12-17T19:55:00Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 23.5,
+       "price": -137
+      },
+      {
+       "name": "Under",
+       "description": "LeBron James",
+       "point": 23.5,
+       "price": -137
+      },
+      {
+       "name": "Over",
+       "description": "Tyrese Maxey",
+       "point": 25.5,
+       "price": -137
+      }
+     ]
+    },
+    {
+     "key": "player_points_alternate",
+     "last_update": "2026-12-17T19:55:00Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 19.5,
+       "price": -137
+      },
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 23.5,
+       "price": -137
+      },
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 28.5,
+       "price": 100
+      },
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 31.5,
+       "price": 100
+      },
+      {
+       "name": "Under",
+       "description": "LeBron James",
+       "point": 31.5,
+       "price": 100
+      },
+      {
+       "name": "Over",
+       "description": "Kelly Oubre Jr.",
+       "point": 17.5,
+       "price": 100
+      },
+      {
+       "name": "Over",
+       "description": "Paul George",
+       "point": 12.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "underdog",
+   "title": "Underdog",
+   "markets": [
+    {
+     "key": "player_points_alternate",
+     "last_update": "2026-12-17T19:55:00Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "LeBron James",
+       "point": 21.5,
+       "price": -150
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

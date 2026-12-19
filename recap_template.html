@@ -81,6 +81,7 @@ w.innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HO
 ${rows.length>n?`<div class="more">+ ${rows.length-n} more graded · full record in the app</div>`:''}</div>
 <div class="foot"><div class="rec">All-time <b style="${tu<0?'color:var(--r);text-shadow:none':''}">${sg(tu)}u</b></div><div class="url">hooplensapp.github.io</div></div>
 <p class="disc">Every pick is logged before tip-off and graded on the box score. Not financial advice. 21+.</p>`;
+document.body.dataset.recap=JSON.stringify({day,w:W,l:L,p:P,units:Math.round(u*100)/100,tw,tl,tu:Math.round(tu*100)/100,n:g.length});
 document.body.dataset.ready=1}
 }
 </script></body></html>

@@ -53,6 +53,8 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
         clean = lambda b: {k: (None if (isinstance(v, float) and not np.isfinite(v)) else v) for k, v in b.items()}  # noqa: E731
         book = {t: clean(props[(norm(r.PLAYER_NAME), t)]) for t in ORDER if (norm(r.PLAYER_NAME), t) in props}
         pp = {t: clean(props[(norm(r.PLAYER_NAME), t, "pp")]) for t in ORDER if (norm(r.PLAYER_NAME), t, "pp") in props}
+        pp_alt = {t: [clean(e) for e in props[(norm(r.PLAYER_NAME), t, "alt")]]
+                  for t in ORDER if (norm(r.PLAYER_NAME), t, "alt") in props}  # goblins & demons (More only)
         lines = {t: book[t]["line"] if t in book else float(np.floor(proj[t] or 0) + 0.5) for t in ORDER}
         jer = None
         if "JERSEY" in h:
@@ -62,7 +64,7 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
         players.append(dict(
             id=int(r.PLAYER_ID), name=r.PLAYER_NAME, jersey=jer, status=flags.get(norm(r.PLAYER_NAME)), team=r.TEAM, opp=r.OPP, home=int(r.HOME), pos=r.POS,
             date=r.GAME_DATE.strftime("%a %b %d"), mine=norm(r.PLAYER_NAME) in roster_n,
-            proj=proj, lines=lines, book=book, pp=pp, games=games, season=r.SEASON,
+            proj=proj, lines=lines, book=book, pp=pp, pp_alt=pp_alt, games=games, season=r.SEASON,
             avg=dict(season=avgs(cur), home=avgs(cur[cur["HOME"] == 1]), away=avgs(cur[cur["HOME"] == 0]),
                      vs=avgs(h[h["OPP"] == r.OPP].tail(6))),
             vs_n=int((h["OPP"] == r.OPP).tail(6).sum()),
@@ -73,6 +75,7 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
                      dvp={t: _r(100 * (getattr(r, c) - 1), 0) for t, c in DVP_FOR.items() if pd.notna(getattr(r, c, np.nan))}),
             notes=notes(r)))
     slate = fut["GAME_DATE"].min().strftime("%a %b %d") if len(fut) else ""
+    slate_date = pd.Timestamp(fut["GAME_DATE"].min()).strftime("%Y-%m-%d") if len(fut) else ""  # videos / Discord: lock check
     meta = dict(games=int(hist["GAME_ID"].nunique()), rows=int(len(hist)), factors=len(model.features),
                 matchups=int(fut["GAME_ID"].nunique()), lines=int(sum(len(p["book"]) + len(p["pp"]) for p in players)),
                 out=n_out)
@@ -86,7 +89,12 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
     except Exception as e:  # noqa: BLE001  the slip falls back to independent legs
         print("slip correlations skipped:", e)
         corr = None
-    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, meta=meta, rs=rs, corr=corr,
+    try:
+        from tracker import pp_breakeven
+        ppbe = {t: round(pp_breakeven(t), 4) for t in ("standard", "goblin", "demon")}
+    except Exception:  # noqa: BLE001
+        ppbe = {"standard": 0.542}
+    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, slate_date=slate_date, meta=meta, rs=rs, corr=corr, ppbe=ppbe,
                 generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record())
 
 
@@ -283,6 +291,15 @@ def _proof(allg, plays):
             ll = lambda p: float(-(y * np.log(np.clip(p, 1e-4, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-4, 1))).mean())  # noqa: E731
             out["vs"] = dict(n=int(len(m)), model=round(ll(m["p_over"]), 4), market=round(ll(m["p_market"]), 4),
                              blend=round(ll(m["p_blend"]), 4) if "p_blend" in m and m["p_blend"].notna().all() else None)
+    # closing-line value: did the books' price move toward our side between 3 pm and 6 pm?
+    if "clv_beat" in plays:
+        c = plays.assign(cb=pd.to_numeric(plays["clv_beat"], errors="coerce"),
+                         cv=pd.to_numeric(plays["clv"], errors="coerce") if "clv" in plays else np.nan)
+        tot = int(c["cv"].notna().sum())
+        c = c[c["cb"].notna()]
+        if len(c):
+            out["clv"] = dict(n=int(len(c)), beat=round(float(c["cb"].mean()), 4), avg=round(float(c["cv"].mean()), 4),
+                              tracked=tot)
     if n:
         bins = pd.cut(d["pick_prob"].astype(float), [0, .55, .60, .65, 1.0], labels=["50-55%", "55-60%", "60-65%", "65%+"])
         out["cal"] = [dict(b=str(b), n=int(len(x)), said=round(float(x["pick_prob"].mean()), 3),
@@ -298,6 +315,10 @@ def load_record():
         return {"picks": []}
     allg = pd.read_csv(f)
     allg = allg[allg["result"].isin(["win", "loss", "push"])]
+    # goblins & demons are graded too, but kept out of the main record: their win rates sit far from 50%
+    # by design and their payouts are assumed (tracker.PP_PAYOUT_MULT), so they get their own proof block
+    t = allg["pp_type"].fillna("").astype(str) if "pp_type" in allg else pd.Series("", index=allg.index)
+    alt_all, allg = allg[t.isin(["goblin", "demon"])], allg[~t.isin(["goblin", "demon"])]
     g = allg
     # The record counts plays only: picks the board flagged before tip-off (edge >= PLAY_EDGE, not a
     # suspicious >15% edge). Every line is still logged in tracker_graded.csv.
@@ -316,6 +337,11 @@ def load_record():
     proof = {"all": _proof(allg, g)}
     if dfs.any():
         proof["pp"] = _proof(allg[allg["dfs"].fillna(False).astype(bool)], g[dfs])
+    if len(alt_all) and "edge" in alt_all:
+        e = pd.to_numeric(alt_all["edge"], errors="coerce")
+        ap = alt_all[(e >= PLAY_EDGE) & (e <= 0.15)]
+        if len(ap):
+            proof["alt"] = _proof(alt_all, ap)
     return {"picks": picks, "proof": proof}
 
 

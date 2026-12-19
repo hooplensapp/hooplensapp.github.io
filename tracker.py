@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import html
+import os
 
 import numpy as np
 import pandas as pd
@@ -46,6 +47,34 @@ def _append(path, new, keys):
 DFS_BREAKEVEN = 0.542   # per-pick win rate a 5/6-pick PrizePicks Flex needs (2-pick Power: 0.577)
 DFS_ODDS = -118.34       # American odds with exactly that break-even (54.2%), used for edges and grading units
 
+# Goblins & demons. PrizePicks doesn't publish a fixed per-leg payout for them: its help center says demon
+# boosts vary (higher line -> bigger boost) and goblins pay less (https://www.prizepicks.com/help-center/demons-and-goblins),
+# and The Odds API only carries placeholder prices (goblins: the default, demons: +100), which say nothing
+# about the real payout. So the break-even comes from a configurable payout multiplier per leg, relative to
+# a standard leg:
+#     break-even(type) = DFS_BREAKEVEN / multiplier(type)
+# This is exact for an all-must-hit (Power) entry, where a leg's payout factor is multiplied into the entry
+# payout (a 1.25x leg needs 1/1.25 the win rate of a standard leg); for Flex entries it's an approximation.
+# Defaults are deliberately conservative (a smaller demon boost / a bigger goblin cut than PrizePicks often
+# shows) so a goblin/demon only counts as a play with real room. Override with HL_GOBLIN_MULT / HL_DEMON_MULT
+# after checking the multiplier your entry screen shows.
+PP_PAYOUT_MULT = {"standard": 1.0,
+                  "goblin": float(os.environ.get("HL_GOBLIN_MULT", "0.80")),
+                  "demon": float(os.environ.get("HL_DEMON_MULT", "1.25"))}
+ALT_TYPES = ("goblin", "demon")
+
+
+def pp_breakeven(pp_type=None):
+    """Per-pick win rate a PrizePicks leg of this type needs (standard 54.2%)."""
+    m = PP_PAYOUT_MULT.get(str(pp_type or "standard").lower(), 1.0) or 1.0
+    return float(min(0.95, max(0.05, DFS_BREAKEVEN / m)))
+
+
+def be_to_american(be):
+    """American odds whose break-even is `be` (0.542 -> -118.34)."""
+    be = float(be)
+    return round(-100 * be / (1 - be), 2) if be >= 0.5 else round(100 * (1 - be) / be, 2)
+
 
 BLEND_FILE = OUT_DIR / "blend.json"
 BLEND_W_DEFAULT = 0.35   # weight on the model; the rest goes to the market's own (de-vigged) price
@@ -76,13 +105,17 @@ def market_over(over_odds=None, under_odds=None, dfs=False):
     return 0.5
 
 
-def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None):
+def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None, pp_type=None):
     """Blend the model's P(over) with the market's fair price, then take the side whose
     blended probability beats the price you'd actually pay by the most.
+    Goblin/demon lines are More-only and measured against their own break-even (pp_breakeven).
     Returns (side, blended prob of that side, edge vs the price, odds used, market P(over), blended P(over))."""
     w = blend_w() if w is None else w
     pm = market_over(over_odds, under_odds, dfs) if pm is None else pm  # pick'em: pass the sportsbook-implied P(over)
     pf = w * po + (1 - w) * pm
+    if dfs and str(pp_type or "").lower() in ALT_TYPES:
+        be = pp_breakeven(pp_type)
+        return "OVER", pf, pf - be, be_to_american(be), pm, pf
     if dfs:
         over_odds = under_odds = DFS_ODDS
     oo = -110 if over_odds is None or pd.isna(over_odds) else float(over_odds)
@@ -142,7 +175,30 @@ def log_picks(rows: pd.DataFrame):
     if "dfs" not in rows:
         rows["dfs"] = False
     rows["dfs"] = rows["dfs"].fillna(False).astype(bool)
-    return _append(PICKS, rows, ["game_date", "player", "stat", "dfs"])  # a sportsbook + a PrizePicks pick can coexist
+    if "pp_type" not in rows:
+        rows["pp_type"] = None
+    rows["pp_type"] = _pp_types(rows)
+    alt = rows["pp_type"].isin(ALT_TYPES)
+    if alt.any() and "edge" in rows:  # one goblin and one demon per player+stat: the rung with the best edge
+        best = rows[alt].sort_values("edge", ascending=False).drop_duplicates(["game_date", "player", "stat", "pp_type"])
+        rows = pd.concat([rows[~alt], best], ignore_index=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if PICKS.exists():  # older logs have no pp_type column: their PrizePicks rows are standard lines
+        old = pd.read_csv(PICKS)
+        old["dfs"] = old["dfs"].fillna(False).astype(bool) if "dfs" in old else False
+        old["pp_type"] = _pp_types(old)
+        rows = pd.concat([old, rows], ignore_index=True)
+    rows = rows.drop_duplicates(["game_date", "player", "stat", "dfs", "pp_type"], keep="last")  # sportsbook, PP, goblin, demon can coexist
+    rows.to_csv(PICKS, index=False)
+    return rows
+
+
+def _pp_types(df):
+    """'standard' for PrizePicks rows with no type (older logs), '' for sportsbook rows."""
+    t = df["pp_type"] if "pp_type" in df else pd.Series(None, index=df.index, dtype=object)
+    d = df["dfs"].fillna(False).astype(bool) if "dfs" in df else pd.Series(False, index=df.index)
+    return [("standard" if dd else "") if (v is None or (isinstance(v, float) and np.isnan(v)) or v == "") else str(v)
+            for v, dd in zip(t, d)]
 
 
 def log_projections(proj: pd.DataFrame):
@@ -177,8 +233,30 @@ def grade_picks(players: pd.DataFrame, scoring_fpts=None):
                   np.where((g["actual"] > g["line"]) == (g["pick"] == "OVER"), "win", "loss")))
     g["units"] = np.select([g["result"] == "win", g["result"] == "loss"],
                            [g["pick_odds"].map(payout), -1.0], 0.0)
+    g = add_clv(g)
     g.to_csv(OUT_DIR / "tracker_graded.csv", index=False)
     return g, summarize(g[g["result"].isin(["win", "loss", "push"])])
+
+
+CLV_EPS = 0.005  # a market move under half a percentage point counts as "no move"
+
+
+def add_clv(g):
+    """Closing-line value: did the sportsbooks' price move toward our pick between the 3 pm pull (open)
+    and the 6 pm re-pull (latest)? Both prices are the market's fair P(over) at the pick's own line.
+      clv      = move toward the pick's side, in implied probability (+0.03 = books moved 3 points our way)
+      clv_beat = 1 moved our way, 0 moved against, empty = no move / no 6 pm price
+    The side is the one we'd have published at 3 pm (pick_open) when known, so a pick that flipped
+    because of the move doesn't get credit for it."""
+    g = g.copy()
+    if not {"p_market_open", "p_market"} <= set(g.columns):
+        g["clv"], g["clv_beat"] = np.nan, np.nan
+        return g
+    side = g["pick_open"].fillna(g["pick"]) if "pick_open" in g else g["pick"]
+    mv = pd.to_numeric(g["p_market"], errors="coerce") - pd.to_numeric(g["p_market_open"], errors="coerce")
+    g["clv"] = np.where(side == "OVER", mv, -mv).round(4)
+    g["clv_beat"] = np.where(g["clv"].isna() | (g["clv"].abs() < CLV_EPS), np.nan, (g["clv"] > 0).astype(float))
+    return g
 
 
 def summarize(g):

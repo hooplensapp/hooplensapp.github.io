@@ -1,0 +1,30 @@
+{
+ "id": "ev2",
+ "commence_time": "2026-12-18T00:40:00Z",
+ "bookmakers": [
+  {
+   "key": "draftkings",
+   "title": "DraftKings",
+   "markets": [
+    {
+     "key": "player_points",
+     "last_update": "2026-12-17T19:55:00Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "Jalen Brunson",
+       "point": 27.5,
+       "price": -115
+      },
+      {
+       "name": "Under",
+       "description": "Jalen Brunson",
+       "point": 27.5,
+       "price": -105
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

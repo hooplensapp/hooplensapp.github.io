@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import os
 import re
 import unicodedata
 
@@ -136,9 +137,11 @@ def make_dashboard(df, model, props=None, roster=(), path=None, scoring=DEFAULT_
     pmap = {}
     if props is not None and len(props):
         mp = match_names(props["player"], fut["PLAYER_NAME"].unique())
+        mins = dict(zip(fut["PLAYER_NAME"].values, pred["MIN"].values)) if "MIN" in pred else {}
         for r in props.itertuples():
             name = mp.get(r.player) or r.player
             dfs = bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False
+            stat = str(r.stat).upper()
             ent = dict(line=float(r.line), over=getattr(r, "over_odds", None), under=getattr(r, "under_odds", None),
                        book=getattr(r, "book", "your line"), dfs=dfs)
             if dfs:
@@ -146,10 +149,40 @@ def make_dashboard(df, model, props=None, roster=(), path=None, scoring=DEFAULT_
                 if rl is not None and pd.notna(rl):
                     ent.update(rl=float(rl), ro=getattr(r, "ref_over", None), ru=getattr(r, "ref_under", None),
                                rb=getattr(r, "ref_book", None))
-            pmap[(norm(name), str(r.stat).upper()) + (("pp",) if dfs else ())] = ent
+            mv = line_move(model.disp.get(stat), r, dfs, mins.get(name)) if stat in model.disp else None
+            if mv:
+                ent["mv"] = mv
+            kind = pp_kind(r) if dfs else None
+            if kind in tracker.ALT_TYPES:  # goblins & demons: a list per player+stat (a ladder can have several)
+                ent["type"] = kind
+                pmap.setdefault((norm(name), stat, "alt"), []).append(ent)
+                continue
+            pmap[(norm(name), stat) + (("pp",) if dfs else ())] = ent
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = path or OUT_DIR / "dashboard.html"
     return render(build_payload(df, model, pred, pmap, roster), path, scoring)
+
+
+def line_move(disp, r, dfs, minutes):
+    """Sportsbook movement since the 3 pm pull, read at this row's own line:
+    dl = change in the book line, dp = change in the books' fair P(over this line). None if no 6 pm price."""
+    ol = _num(getattr(r, "open_line", None))
+    if ol is None or disp is None:
+        return None
+    if dfs:
+        rl, ro, ru = getattr(r, "ref_line", None), getattr(r, "ref_over", None), getattr(r, "ref_under", None)
+    else:
+        rl, ro, ru = r.line, getattr(r, "over_odds", None), getattr(r, "under_odds", None)
+    if _num(rl) is None:
+        return None
+    try:
+        now = book_p_over(disp, r.line, rl, ro, ru, minutes)
+        then = book_p_over(disp, r.line, ol, getattr(r, "open_over", None), getattr(r, "open_under", None), minutes)
+    except Exception:  # noqa: BLE001
+        return None
+    if now is None or then is None:
+        return None
+    return dict(dl=round(float(rl) - ol, 1), dp=round(now - then, 3), ol=ol)
 
 
 def match_names(wanted, available):
@@ -160,6 +193,29 @@ def match_names(wanted, available):
     return m
 
 
+def _num(v):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if np.isfinite(v) else None
+
+
+def book_p_over(disp, line, rl, ro, ru, minutes):
+    """The sportsbooks' fair P(over `line`) from their line `rl` and prices (None if no book line)."""
+    rl = _num(rl)
+    if rl is None:
+        return None
+    pr = tracker.market_over(_num(ro), _num(ru))
+    return implied_over(disp, rl, pr, float(line), minutes)
+
+
+def pp_kind(r):
+    """standard / goblin / demon for a PrizePicks row ('standard' when an older lines file has no pp_type)."""
+    t = getattr(r, "pp_type", None)
+    return "standard" if t is None or (isinstance(t, float) and np.isnan(t)) or t == "" else str(t)
+
+
 def american_to_prob(o):
     o = float(o)
     return 100 / (o + 100) if o > 0 else -o / (-o + 100)
@@ -168,7 +224,7 @@ def american_to_prob(o):
 # ------------------------------------------------------------------ CLI
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["update", "train", "backtest", "project", "startsit", "props", "fetchprops", "grade", "demo"])
+    ap.add_argument("cmd", choices=["update", "train", "backtest", "project", "startsit", "props", "fetchprops", "movepull", "grade", "demo"])
     ap.add_argument("--date", default=str(pd.Timestamp.today().date()))
     ap.add_argument("--days", type=int, default=1, help="project this many days (weekly start/sit)")
     ap.add_argument("--out", default="", help="comma-separated players ruled OUT")
@@ -180,6 +236,10 @@ def main():
     ap.add_argument("--no-snapshots", action="store_true")
     ap.add_argument("--stats", default="PRA,PTS,REB,AST,PA,RA,PR,FG3M", help="fetchprops: stats in priority order; trimmed to the credit budget")
     ap.add_argument("--books", default="", help="fetchprops: e.g. draftkings,fanduel or prizepicks")
+    ap.add_argument("--alt", default=os.environ.get("HL_ALT_STATS", "PTS,PRA,REB,AST"),
+                    help="fetchprops: stats whose PrizePicks goblins/demons to pull (alternate markets, +1 credit "
+                         "per game each). They go last in the budget order, so they're only pulled when tonight's "
+                         "budget covers every standard market first. '' = none")
     a = ap.parse_args()
     OUT_DIR.mkdir(exist_ok=True)
     outs = [s for s in a.out.split(",") if s.strip()]
@@ -190,6 +250,8 @@ def main():
         import odds
         books = [b.strip() for b in a.books.split(",") if b.strip()] or odds.DEFAULT_BOOKS
         stats = [x.strip().upper() for x in a.stats.split(",") if x.strip()]
+        stats += [x.strip().upper() + odds.ALT_SUFFIX for x in a.alt.split(",")
+                  if x.strip() and x.strip().upper() in stats and "prizepicks" in books]
         lines = odds.fetch_props(pd.Timestamp(a.date), stats, books)
         if lines.empty:
             raise SystemExit("No prop lines posted yet - books usually post them by the afternoon.")
@@ -202,6 +264,14 @@ def main():
             lines = pd.concat([lines, old], ignore_index=True)
         lines.to_csv(a.file, index=False)
         lines.to_csv(OUT_DIR.parent / "props_today.csv", index=False)
+        a.cmd = "props"
+
+    if a.cmd == "movepull":
+        a.file = a.file or str(OUT_DIR / f"props_{a.date}_lines.csv")
+        try:
+            move_pull(a.date, a.file, [b.strip() for b in a.books.split(",") if b.strip()])
+        except SystemExit as e:  # never lose tonight's board over the optional re-pull
+            print(f"Line-movement pull skipped: {e}")
         a.cmd = "props"
 
     if a.cmd == "update":
@@ -262,21 +332,34 @@ def main():
                     rows.append(dict(player=p, stat=stat, line=r.line, note=f"skipped: projected {pmin:.0f} min")); continue
                 oo, uo = getattr(r, "over_odds", None), getattr(r, "under_odds", None)
                 dfs = bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False
+                kind = pp_kind(r) if dfs else ""
                 pm = None
-                if dfs:  # PrizePicks line: what do the sportsbooks say about THIS line?
-                    rl = getattr(r, "ref_line", None)
-                    if rl is not None and pd.notna(rl):
-                        pr_ = tracker.market_over(getattr(r, "ref_over", None), getattr(r, "ref_under", None))
-                        pm = implied_over(model.disp[stat], float(rl), pr_, float(r.line), pmin)
-                side, pprob, edge, odds, pmkt, pblend = tracker.make_pick(po, oo, uo, dfs, pm=pm)
+                if dfs:  # PrizePicks line: what do the sportsbooks say about THIS line? (latest price if re-pulled at 6 pm)
+                    pm = book_p_over(model.disp[stat], r.line, getattr(r, "ref_line", None),
+                                     getattr(r, "ref_over", None), getattr(r, "ref_under", None), pmin)
+                if kind in tracker.ALT_TYPES and pm is None:
+                    rows.append(dict(player=p, stat=stat, line=r.line, pp_type=kind,
+                                     note="skipped: no sportsbook line to price this goblin/demon")); continue
+                side, pprob, edge, odds, pmkt, pblend = tracker.make_pick(po, oo, uo, dfs, pm=pm, pp_type=kind)
+                # the 3 pm (opening) sportsbook price for the same line: closing-line value at grading
+                pmo = pick_open = None
+                if _num(getattr(r, "open_line", None)) is not None:
+                    pmo = book_p_over(model.disp[stat], r.line, r.open_line, getattr(r, "open_over", None),
+                                      getattr(r, "open_under", None), pmin)
+                    if pmo is not None:
+                        pick_open = tracker.make_pick(po, getattr(r, "open_over", None) if not dfs else None,
+                                                      getattr(r, "open_under", None) if not dfs else None,
+                                                      dfs, pm=pmo, pp_type=kind)[0]
                 gd = pred.loc[pred.PLAYER_NAME == p, "GAME_DATE"].iloc[0]
                 rows.append(dict(game_date=gd, player=p, stat=stat, line=float(r.line),
                                  over_odds=oo, under_odds=uo, projection=round(mu, 1),
                                  p_over=round(po, 3), p_market=round(pmkt, 3), p_blend=round(pblend, 3),
                                  pick=side, pick_prob=round(pprob, 3),
                                  pick_odds=odds, edge=round(edge, 3),
-                                 book=getattr(r, "book", ""), dfs=dfs,
-                                 ref_line=getattr(r, "ref_line", None) if dfs else None))
+                                 book=getattr(r, "book", ""), dfs=dfs, pp_type=kind,
+                                 ref_line=getattr(r, "ref_line", None) if dfs else None,
+                                 open_line=_num(getattr(r, "open_line", None)),
+                                 p_market_open=None if pmo is None else round(pmo, 3), pick_open=pick_open))
             res = pd.DataFrame(rows)
             print(res.drop(columns=["over_odds", "under_odds"], errors="ignore").to_string(index=False))
             res.to_csv(OUT_DIR / f"props_{a.date}.csv", index=False)
@@ -319,6 +402,76 @@ def main():
         print("Tracker page:", path)
     elif a.cmd == "demo":
         run_demo(a.scoring)
+
+
+def move_pull(date, lines_file, books=None):
+    """6 pm scratch-check run: re-pull only the games + markets that matter (plays with a 3%+ edge, and
+    PrizePicks lines that differ from the books), within a budget slice so the month's credits last.
+    Opening (3 pm) prices are kept in open_* for line movement and closing-line value.
+    HL_MOVE_PULL=0 turns it off."""
+    import odds
+    from pathlib import Path
+    if os.environ.get("HL_MOVE_PULL", "1").strip() == "0":
+        print("Line-movement pull off (HL_MOVE_PULL=0) - using the 3 pm lines.")
+        return
+    f = Path(lines_file)
+    if not f.exists():
+        raise SystemExit(f"no lines file {f}")
+    now = pd.Timestamp.now(tz="America/New_York")
+    if str(date) < now.strftime("%Y-%m-%d") or (str(date) == now.strftime("%Y-%m-%d") and (now.hour, now.minute) >= (18, 50)):
+        raise SystemExit("picks are locked for this slate (after 6:50 pm ET) - a re-pull would change nothing")
+    lines = pd.read_csv(f)
+    if "event_id" not in lines or lines["event_id"].isna().all():
+        raise SystemExit("this lines file predates game ids (pulled before this update) - nothing to re-pull")
+    prev = OUT_DIR / f"props_{date}.csv"
+    if not prev.exists():
+        raise SystemExit(f"no 3 pm picks file ({prev.name}) to see which lines matter")
+    res = pd.read_csv(prev)
+    flagged = {}
+    if "edge" in res:
+        e = pd.to_numeric(res["edge"], errors="coerce")
+        for r in res[e >= tracker.PLAY_EDGE].itertuples():
+            k = (norm(r.player), r.stat)
+            flagged[k] = max(flagged.get(k, 0.0), float(r.edge))
+    if "ref_line" in res and "dfs" in res:
+        d = res[res["dfs"].fillna(False).astype(bool) & res["ref_line"].notna()]
+        for r in d[d["ref_line"].astype(float) != d["line"].astype(float)].itertuples():
+            k = (norm(r.player), r.stat)
+            flagged.setdefault(k, 0.0)
+    # lines-file names are the books' spelling: match them to the model's names
+    mp = match_names(lines["player"].unique(), {p for p, _ in flagged} | set(res["player"].map(norm)))
+    want = {}
+    for r in lines.dropna(subset=["event_id"]).itertuples():
+        k = (norm(mp.get(r.player) or r.player), r.stat)
+        if k not in flagged or not odds.SHORT.get(r.stat):
+            continue
+        pair = (str(r.event_id), odds.SHORT[r.stat])  # the main market: it carries the book line and PP's standard line
+        n, best = want.get(pair, (0, 0.0))
+        want[pair] = (n + 1, max(best, flagged[k]))
+    if not want:
+        print("Line-movement pull: no plays or off-market PrizePicks lines to re-check.")
+        return
+    key = odds.api_key()
+    events, hdr = odds._events_with_headers(key)  # free
+    live = {str(e["id"]) for e in events if pd.Timestamp(e["commence_time"]) > pd.Timestamp.now(tz="UTC") + pd.Timedelta(minutes=5)}
+    want = {k: v for k, v in want.items() if k[0] in live}
+    remaining = hdr.get("x-requests-remaining")
+    budget = odds.move_budget(remaining, date)
+    need = len(want)
+    if budget < 1 or not want:
+        print(f"Line-movement pull skipped: {remaining} credits left with {odds._days_left(date)} days to go "
+              f"(budget {budget} tonight, {need} game-markets wanted) - saving credits for the 3 pm pulls.")
+        return
+    plan = odds.move_plan(want, budget)
+    cost = sum(len(v) for v in plan.values())
+    print(f"Line-movement pull: {cost} of {need} game-markets wanted ({len(plan)} games), budget {budget} "
+          f"of {remaining} credits left.")
+    new, left = odds.fetch_moves(plan, books or odds.DEFAULT_BOOKS, key)
+    merged, info = odds.merge_moves(lines, new, plan)
+    merged.to_csv(f, index=False)
+    merged.to_csv(OUT_DIR.parent / "props_today.csv", index=False)
+    print(f"  {info['rows']} fresh lines, {info['moved']} sportsbook prices moved since 3 pm, "
+          f"{info['gone']} no longer posted (kept). Credits left: {left}")
 
 
 def run_demo(scoring):
