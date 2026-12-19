@@ -1,0 +1,96 @@
+name: Tennis data + backtest
+
+# Manual only: Actions tab -> "Tennis data + backtest" -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First season to download"
+        type: string
+        default: "2015"
+      end:
+        description: "Last season to download"
+        type: string
+        default: "2026"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tennis
+  cancel-in-progress: false
+
+jobs:
+  tennis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      START: ${{ inputs.start }}
+      END: ${{ inputs.end }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install pandas numpy scipy scikit-learn openpyxl xlrd requests
+
+      - name: Check inputs
+        run: |
+          [[ "$START" =~ ^[0-9]{4}$ && "$END" =~ ^[0-9]{4}$ ]] || { echo "::error::start/end must be 4-digit years"; exit 1; }
+
+      - name: Download and merge match data (Sackmann + tennis-data.co.uk)
+        run: python -m tennis.fetch_data --start "$START" --end "$END" --out data/tennis/matches.csv.gz --cache /tmp/tennis_raw
+
+      - name: Walk-forward backtest
+        continue-on-error: true   # keep the data even if the backtest breaks
+        run: |
+          if [ -f tennis/backtest.py ]; then
+            python -m tennis.backtest
+          else
+            echo "tennis/backtest.py is not in this commit yet - skipping the backtest"
+          fi
+
+      - name: Upload data + backtest as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tennis-${{ github.run_number }}
+          path: |
+            data/tennis/matches.csv.gz
+            output/tennis_backtest.*
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Save to the tennis branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          rm -rf /tmp/tennis_branch && mkdir -p /tmp/tennis_branch && cd /tmp/tennis_branch
+          git init -q
+          git config user.name "Hoop Lens"
+          git config user.email "hooplensapp@users.noreply.github.com"
+          if git fetch -q --depth 1 "$url" tennis 2>/dev/null; then
+            git checkout -q -B tennis FETCH_HEAD
+          else
+            echo "No tennis branch yet - creating it (orphan)"
+            git checkout -q --orphan tennis
+          fi
+          mkdir -p data/tennis output
+          cp "$GITHUB_WORKSPACE/data/tennis/matches.csv.gz" data/tennis/
+          cp "$GITHUB_WORKSPACE"/output/tennis_backtest.* output/ 2>/dev/null || echo "No backtest output to save"
+          git add -A data/tennis output
+          if git diff --cached --quiet; then
+            echo "Nothing changed on the tennis branch"
+            exit 0
+          fi
+          git commit -qm "tennis data ${START}-${END} (run ${RUN})"
+          # only ever (force-)pushes the tennis branch
+          git push -q -f "$url" HEAD:refs/heads/tennis
+          echo "Saved to the tennis branch"
