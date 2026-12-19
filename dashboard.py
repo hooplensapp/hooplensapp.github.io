@@ -81,8 +81,68 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
     except Exception as e:  # noqa: BLE001  research cards are extras: never break the board
         print("research data skipped:", e)
         rs = None
-    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, meta=meta, rs=rs,
+    try:
+        corr = {k: v for k, v in slip_corr(hist).items() if k != "phi"}
+    except Exception as e:  # noqa: BLE001  the slip falls back to independent legs
+        print("slip correlations skipped:", e)
+        corr = None
+    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, meta=meta, rs=rs, corr=corr,
                 generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record())
+
+
+def slip_corr(hist, min_minutes=20):
+    """How much prop legs move together, for the slip builder's Gaussian copula.
+
+    Every player-game (20+ min) is turned into a normal score per stat *within that player's season*
+    (rank -> inverse normal), so "above his own usual" is the latent event the copula models. Then:
+      same: same player, stat a vs stat b in the same game     (e.g. PTS vs PRA)
+      tm:   two teammates in the same game, stat a vs stat b   (usage fights vs pace / blowouts)
+      op:   two opponents in the same game, stat a vs stat b   (game total / pace)
+    Pearson correlation of normal scores = the Gaussian-copula rho. Also stores phi of the
+    plain over-his-average indicators for reference. Cached in output/corr.json keyed by data date."""
+    from scipy.stats import norm as _nd
+    from config import OUT_DIR
+    stats = [s for s in ORDER if s in hist.columns]
+    h = hist[(hist["MIN"] >= min_minutes)][["PLAYER_ID", "GAME_ID", "TEAM", "OPP", "SEASON", "GAME_DATE", *stats]].dropna(subset=stats)
+    key = f"{pd.to_datetime(h['GAME_DATE']).max().date()}|{len(h)}|{','.join(stats)}|{min_minutes}"
+    f = OUT_DIR / "corr.json"
+    try:
+        c = json.loads(f.read_text())
+        if c.get("key") == key:
+            return c
+    except Exception:  # noqa: BLE001
+        pass
+    g = h.groupby(["PLAYER_ID", "SEASON"])
+    h = h[g["GAME_ID"].transform("size") >= 10].copy()  # need a real "usual" to be above/below
+    g = h.groupby(["PLAYER_ID", "SEASON"])
+    n = g["GAME_ID"].transform("size").to_numpy(float)
+    Z = np.column_stack([_nd.ppf((g[s].rank(method="average").to_numpy() - .5) / n) for s in stats])
+    O = np.column_stack([(h[s] > g[s].transform("mean")).to_numpy(float) for s in stats])
+
+    def cc(A, B):  # cross-correlation matrix of columns of A vs columns of B
+        A = (A - A.mean(0)) / (A.std(0) + 1e-12)
+        B = (B - B.mean(0)) / (B.std(0) + 1e-12)
+        return A.T @ B / len(A)
+
+    def rnd(M):
+        M = (M + M.T) / 2  # pairs are counted both ways: make it exactly symmetric
+        return [[round(float(v), 3) for v in row] for row in M]
+
+    idx = pd.DataFrame({"i": np.arange(len(h)), "PLAYER_ID": h["PLAYER_ID"].to_numpy(), "GAME_ID": h["GAME_ID"].to_numpy(),
+                        "TEAM": h["TEAM"].to_numpy()})
+    pr = idx.merge(idx, on="GAME_ID")
+    pr = pr[pr["PLAYER_ID_x"] != pr["PLAYER_ID_y"]]
+    tm, op = pr[pr["TEAM_x"] == pr["TEAM_y"]], pr[pr["TEAM_x"] != pr["TEAM_y"]]
+    out = dict(key=key, stats=stats,
+               same=rnd(cc(Z, Z)), tm=rnd(cc(Z[tm["i_x"]], Z[tm["i_y"]])), op=rnd(cc(Z[op["i_x"]], Z[op["i_y"]])),
+               phi=dict(same=rnd(cc(O, O)), tm=rnd(cc(O[tm["i_x"]], O[tm["i_y"]])), op=rnd(cc(O[op["i_x"]], O[op["i_y"]]))),
+               n=dict(games=int(h["GAME_ID"].nunique()), rows=int(len(h)), tm=int(len(tm) // 2), op=int(len(op) // 2)),
+               asof=str(pd.to_datetime(h["GAME_DATE"]).max().date()))
+    try:
+        f.write_text(json.dumps(out))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 
 ZONES = ["Restricted Area", "In The Paint (Non-RA)", "Mid-Range", "Left Corner 3", "Right Corner 3", "Above the Break 3"]
