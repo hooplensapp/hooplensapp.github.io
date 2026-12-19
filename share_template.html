@@ -37,6 +37,7 @@ body.story .meterbox b{color:var(--col);font-size:44px;text-shadow:0 0 24px var(
 body.story .bar{flex:1;height:16px;border-radius:16px;background:rgba(255,255,255,.08);overflow:hidden}
 body.story .bar i{display:block;height:100%;background:var(--col);box-shadow:0 0 20px var(--col);border-radius:16px}
 body:not(.story) .meterbox{display:none}
+.ex{font:500 25px/1.35 Inter,sans-serif;color:#d9d2ee;margin-top:10px;max-width:760px}
 </style></head><body><div class="wrap" id="w"></div>
 <script>
 {
@@ -66,6 +67,21 @@ function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!==
  if(c.total>=234&&over)o.push(`High total ${c.total}`);if(c.total&&c.total<=214&&!over)o.push(`Low total ${c.total}`);
  if(c.spread!=null&&Math.abs(c.spread)>=10&&!over)o.push('Blowout risk');if(c.b2b&&!over)o.push('Back-to-back');
  return o.slice(0,2)}
+/* plain-English reason for a pick, built only from the data on the card */
+function explain(p,s,L,side,b){const over=side!=='UNDER',c=p.ctx||{},mu=p.proj[s];
+ const LB={PTS:'points',REB:'rebounds',AST:'assists',PRA:'pts+reb+ast',PR:'pts+reb',PA:'pts+ast',RA:'reb+ast',FG3M:'threes',STL:'steals',BLK:'blocks',STOCKS:'steals+blocks',TOV:'turnovers'},lab=LB[s]||s;
+ const nm=(p.name.split(' ').filter(w=>!/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w)).slice(-1)[0])||p.name,POS={G:'guards',F:'forwards',C:'centers'}[p.pos]||'his position';
+ const out=[],risk=[];
+ if(mu!=null)out.push(`We project ${nm} for ${mu.toFixed(1)} ${lab}, ${Math.abs(mu-L).toFixed(1)} ${mu>L?'over':'under'} the ${L} line.`);
+ const g=(p.games||[]).filter(x=>x[s]!=null).slice(-10);if(g.length>=5){const h=g.filter(x=>over?x[s]>L:x[s]<L).length;if(h>=6)out.push(`He's gone ${over?'over':'under'} ${L} in ${h} of his last ${g.length}.`);else if(h<=3)risk.push(`he's only gone ${over?'over':'under'} ${L} in ${h} of his last ${g.length}`)}
+ if(b&&b.dfs&&b.rl!=null&&b.rl!==b.line){const gp=Math.round((over?b.rl-b.line:b.line-b.rl)*10)/10;if(gp>0)out.push(`Sportsbooks have him at ${b.rl}, ${gp} ${gp===1?'point':'points'} ${over?'higher':'lower'} than PrizePicks.`);else risk.push(`sportsbooks are at ${b.rl}`)}
+ const wo=p.wo&&p.wo.m?p.wo.m.find(m=>m.out):null;
+ if(over&&wo)out.push(`${wo.n} is out tonight, which frees up minutes and shots.`);else if(over&&c.missf>=15)out.push(`About ${Math.round(c.missf)} minutes are open on his team tonight.`);else if(!over&&(wo||c.missf>=15))risk.push('teammates are out, which could mean more minutes');
+ const dv=c.dvp?(c.dvp[s]??c.dvp.FPTS):null;if(dv!=null&&Math.abs(dv)>=5){if((dv>0)===over)out.push(`${p.opp} ${dv>0?'gives up':'allows'} ${Math.abs(dv)}% ${dv>0?'more':'fewer'} than average to ${POS}.`);else risk.push(`${p.opp} is ${dv>0?'soft':'tough'} on ${POS}`)}
+ if(over&&c.total>=234)out.push(`The game total is high (${c.total}).`);
+ if(!over&&c.spread!=null&&Math.abs(c.spread)>=10)out.push('A blowout could cut his minutes.');
+ if(!over&&c.b2b)out.push("It's the second night of a back-to-back.");
+ let t=out.slice(0,3).join(' ');if(risk.length)t+=` Watch out: ${risk[0]}.`;return t}
 let picks=[];
 // self-tuning (output/tuning.json): stats that haven't beaten the break-even after enough plays, and plays under a
 // raised minimum edge, never make the Top 3 (so not the video or Discord either - both read top3.json from here)
@@ -79,17 +95,17 @@ const rk=x=>x.k.edge+x.k.prob*.02+(GB&&gapOf(x.b,x.k)>0?GB*Math.min(3,gapOf(x.b,
 const R=(D.record&&D.record.picks)||[],g=R.filter(x=>x.result==='win'||x.result==='loss'),w=g.filter(x=>x.result==='win').length,u=R.reduce((a,x)=>a+(+x.units||0),0);
 const ring=(pr,col)=>{const r=60,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 150 150" ><circle cx="75" cy="75" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${r}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="76" text-anchor="middle" fill="#eef3ff" font-family="Archivo" font-weight="700" font-size="38">${Math.round(pr*100)}%</text><text x="75" y="104" text-anchor="middle" fill="#8590b0" font-family="Archivo" font-size="18" letter-spacing="2">MODEL</text></svg>`};
 document.getElementById('w').innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="sub">${esc((D.slate||'').toUpperCase())} · MODEL PICKS</div></div></div>
-<h1>Tonight's <em>Top ${top.length||3}</em></h1>
+<h1>Daily <em>picks</em></h1>
 <div class="cards">${top.map((x,i)=>{const {p,s,b,k}=x,col=k.side==='OVER'?'#29f3dd':'#ff3d7f',c=TC[p.team]||['#334','#112'];
  return `<div class="c" style="--col:${col}"><div class="rank">#${i+1}</div><div class="av"><div class="face" style="background:linear-gradient(150deg,${c[0]},${c[1]})">${esc(p.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>${p.jersey?`<span class="num">#${esc(p.jersey)}</span>`:''}</div>
  <div><div class="nm">${esc(p.name)}</div><div class="mt"><span style="display:inline-block;padding:2px 10px;border-radius:8px;color:#fff;font-weight:800;background:linear-gradient(120deg,${c[0]},${c[1]})">${esc(p.team)}</span> ${p.home?'vs':'@'} ${esc(p.opp)} · ${esc(b.book)}${b.dfs?'':' '+odd(k.side==='OVER'?b.over:b.under)}</div>
- <div class="call">${b.dfs?(k.side==='OVER'?'MORE':'LESS'):(k.side==='OVER'?'OVER':'UNDER')} ${b.line}<small>${LAB[s]||s}</small></div>${why(p,s,b.line,k.side).length?`<div class="why">${why(p,s,b.line,k.side).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>${ring(k.prob,col)}<div class="meterbox">MODEL <b>${Math.round(k.prob*100)}%</b><div class="bar"><i style="width:${Math.round(k.prob*100)}%"></i></div>${k.edge>0?`EDGE <b>+${(k.edge*100).toFixed(0)}%</b>`:''}</div></div>`}).join('')||'<div class="c"><div></div><div class="nm">Lines post later today</div><div></div></div>'}</div>
+ <div class="call">${b.dfs?(k.side==='OVER'?'MORE':'LESS'):(k.side==='OVER'?'OVER':'UNDER')} ${b.line}<small>${LAB[s]||s}</small></div><div class="ex">${esc(explain(p,s,b.line,k.side,b))}</div></div>${ring(k.prob,col)}<div class="meterbox">MODEL <b>${Math.round(k.prob*100)}%</b><div class="bar"><i style="width:${Math.round(k.prob*100)}%"></i></div>${k.edge>0?`EDGE <b>+${(k.edge*100).toFixed(0)}%</b>`:''}</div></div>`}).join('')||'<div class="c"><div></div><div class="nm">Lines post later today</div><div></div></div>'}</div>
 <div class="foot"><div class="rec">${g.length>=20?`RECORD <b>${w}-${g.length-w}</b> · ${u>=0?'+':''}${u.toFixed(1)}u`:'TRACKED · GRADED · PUBLIC'}</div><div class="url">${esc(D.site||'hooplensapp.github.io')}</div></div>
 <div class="disc">Model estimates, not guarantees. 21+. Gambling problem? Call 1-800-GAMBLER.</div>`;
 // what this card shows, as data: make_share.py saves it as top3.json for the daily video and the Discord post
 document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',plays:top.map(({p,s,b,k})=>({id:p.id,player:p.name,team:p.team,opp:p.opp,home:!!p.home,
  stat:s,label:LAB[s]||s,line:b.line,side:b.dfs?(k.side==='OVER'?'MORE':'LESS'):k.side,dfs:!!b.dfs,book:b.book||'',odds:b.dfs?null:(k.side==='OVER'?b.over:b.under),
- prob:Math.round(k.prob*1000)/1000,edge:Math.round(k.edge*1000)/1000}))});
+ prob:Math.round(k.prob*1000)/1000,edge:Math.round(k.edge*1000)/1000,why:explain(p,s,b.line,k.side,b)}))});
 document.body.dataset.ready=1;
 }
 </script></body></html>

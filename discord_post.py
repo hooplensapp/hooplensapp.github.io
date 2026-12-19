@@ -98,12 +98,13 @@ def picks_message(top: dict):
         price = "" if p.get("dfs") else f' ({int(round(p["odds"])):+d} {p.get("book", "")})' if isinstance(p.get("odds"), (int, float)) else ""
         lines.append(f'**{i}. {p["player"]}** · `{p["team"]}` {where}\n'
                      f'{"🟢" if up else "🔴"} **{p["side"]} {p["line"]} {p["label"]}**{price} · '
-                     f'{round(p["prob"] * 100)}% · edge +{round(p["edge"] * 100)}%')
+                     f'{round(p["prob"] * 100)}% · edge +{round(p["edge"] * 100)}%'
+                     + (f'\n{p["why"]}' if p.get("why") else ""))
     when = top.get("slate") or datetime.now(ET).strftime("%a %b %-d")
-    embed = {"title": f"Tonight's Top {len(plays)} · {when}", "url": f"{URL}/app/", "color": PURPLE,
+    embed = {"title": f"Daily picks · {when}", "url": f"{URL}/app/", "color": PURPLE,
              "description": "\n\n".join(lines) + f"\n\nFull board, player research and the graded record: {URL}/app/",
              "image": {"url": "attachment://story.png"},
-             "footer": {"text": "PrizePicks lines · picks lock 6:50 pm ET · " + FOOT}}
+             "footer": {"text": "Locked at the noon price · " + FOOT}}
     return embed, "story.png"
 
 
