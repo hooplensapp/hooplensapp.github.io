@@ -113,23 +113,28 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
-          F="output/props_$(date +%F)_lines.csv"
-          H=$(date +%-H)
-          if [ -f "$F" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$H" -ge 17 ] && [ -n "$ODDS_API_KEY" ] && [ "$HL_MOVE_PULL" != "0" ]; then
-            echo "Scratch check: re-pulling only the lines that matter (budgeted), then rebuilding the card."
-            python main.py movepull --file "$F" || python main.py props --file "$F"
-          elif [ -f "$F" ]; then
-            echo "Reusing tonight's saved lines (no credits used)."
-            python main.py props --file "$F"
-          elif [ -z "$ODDS_API_KEY" ]; then
-            echo "No ODDS_API_KEY secret set - projections only."
-            python main.py project
-          elif [ "$H" -ge 14 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            python main.py fetchprops || python main.py project
-          else
-            echo "Before 2 pm Eastern - projections only; lines are pulled at ~3 pm."
-            python main.py project
-          fi
+          (
+            F="output/props_$(date +%F)_lines.csv"
+            H=$(date +%-H)
+            if [ -f "$F" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$H" -ge 17 ] && [ -n "$ODDS_API_KEY" ] && [ "$HL_MOVE_PULL" != "0" ]; then
+              echo "Scratch check: re-pulling only the lines that matter (budgeted), then rebuilding the card."
+              python main.py movepull --file "$F" || python main.py props --file "$F"
+            elif [ -f "$F" ]; then
+              echo "Reusing tonight's saved lines (no credits used)."
+              python main.py props --file "$F"
+            elif [ -z "$ODDS_API_KEY" ]; then
+              echo "No ODDS_API_KEY secret set - projections only."
+              python main.py project
+            elif [ "$H" -ge 14 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              python main.py fetchprops || python main.py project
+            else
+              echo "Before 2 pm Eastern - projections only; lines are pulled at ~3 pm."
+              python main.py project
+            fi
+          ) || {
+            echo "No games left on today's slate - showing the next one."
+            python main.py project --date "$(date -d tomorrow +%F)" || python main.py project --date "$(date -d '+2 days' +%F)"
+          }
 
       - name: Save pick history to the state branch
         run: |
