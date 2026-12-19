@@ -101,6 +101,24 @@ def prob_over(disp, mu, line, minutes=None, calibrated=True):
     return st.norm.sf(line, mu, sd)
 
 
+def implied_over(disp, ref_line, p_ref, line, minutes=None):
+    """Market P(over `line`) implied by a sportsbook's fair P(over `ref_line`): find the mean that makes
+    the stat's own distribution (uncalibrated: it's the market's view, not ours) match the book, then
+    read it at the pick'em line. Same line -> just p_ref."""
+    if ref_line is None or p_ref is None or not np.isfinite(float(ref_line)) or not np.isfinite(float(p_ref)):
+        return None
+    if float(ref_line) == float(line):
+        return float(p_ref)
+    lo, hi = 0.05, 400.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if float(prob_over(disp, mid, ref_line, minutes, calibrated=False)) < p_ref:
+            lo = mid
+        else:
+            hi = mid
+    return float(prob_over(disp, (lo + hi) / 2, line, minutes, calibrated=False))
+
+
 def quantile(disp, mu, q, minutes=None):
     mu = np.clip(np.asarray(mu, float), 0.05, None)
     if disp["kind"] == "nb":

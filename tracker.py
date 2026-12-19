@@ -76,12 +76,12 @@ def market_over(over_odds=None, under_odds=None, dfs=False):
     return 0.5
 
 
-def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None):
+def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None):
     """Blend the model's P(over) with the market's fair price, then take the side whose
     blended probability beats the price you'd actually pay by the most.
     Returns (side, blended prob of that side, edge vs the price, odds used, market P(over), blended P(over))."""
     w = blend_w() if w is None else w
-    pm = market_over(over_odds, under_odds, dfs)
+    pm = market_over(over_odds, under_odds, dfs) if pm is None else pm  # pick'em: pass the sportsbook-implied P(over)
     pf = w * po + (1 - w) * pm
     if dfs:
         over_odds = under_odds = DFS_ODDS
@@ -139,7 +139,10 @@ def log_picks(rows: pd.DataFrame):
     older one, so each player+stat counts once per night in the record."""
     rows = rows.copy()
     rows["logged_at"] = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
-    return _append(PICKS, rows, ["game_date", "player", "stat"])
+    if "dfs" not in rows:
+        rows["dfs"] = False
+    rows["dfs"] = rows["dfs"].fillna(False).astype(bool)
+    return _append(PICKS, rows, ["game_date", "player", "stat", "dfs"])  # a sportsbook + a PrizePicks pick can coexist
 
 
 def log_projections(proj: pd.DataFrame):

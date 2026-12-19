@@ -24,8 +24,8 @@ MARKETS = {"player_points": "PTS", "player_rebounds": "REB", "player_assists": "
 SHORT = {v: k for k, v in MARKETS.items()}
 DEFAULT_MARKETS = ["PRA", "PTS", "REB", "AST", "PA", "RA", "PR", "FG3M"]  # priority order: strongest first
 DFS_BOOKS = {"prizepicks", "underdog", "pick6", "parlayplay", "dabble_us_dfs", "betr_us_dfs"}
-DEFAULT_BOOKS = ["draftkings", "fanduel", "hardrockbet", "betmgm", "williamhill_us",
-                 "espnbet", "betrivers", "fanatics", "bovada", "betonlineag"]
+DEFAULT_BOOKS = ["prizepicks", "draftkings", "fanduel", "betmgm", "williamhill_us",
+                 "espnbet", "fanatics", "hardrockbet", "betrivers", "bovada"]  # 10 = same credit cost as 1 book
 
 
 def api_key() -> str:
@@ -80,10 +80,11 @@ def _events_with_headers(key):
 
 
 def parse_event(js: dict, books: list[str]) -> list[dict]:
-    """One row per player+stat: the first available book in `books` order;
-    if a book lists several lines, the one priced closest to even."""
+    """Per player+stat: the best sportsbook line (first book in `books` order; if a book lists several
+    lines, the one priced closest to even) and, separately, the PrizePicks/pick'em line. The pick'em row
+    carries the sportsbook line + odds as ref_* so we can tell when the pick'em line is off-market."""
     rank = {b: i for i, b in enumerate(books)}
-    cand = {}
+    cand, dcand = {}, {}
     for bk in js.get("bookmakers", []):
         for m in bk.get("markets", []):
             stat = MARKETS.get(m["key"])
@@ -97,18 +98,26 @@ def parse_event(js: dict, books: list[str]) -> list[dict]:
                 pairs.setdefault((who, o["point"]), {})[side] = o.get("price")
             dfs = bk["key"] in DFS_BOOKS
             for (who, pt), pr in pairs.items():
-                if not dfs and ("over" not in pr or "under" not in pr):
-                    continue
-                if dfs:  # pick'em: no real per-pick odds; the payout depends on the entry
-                    pr = {"over": None, "under": None}
-                    score = (rank.get(bk["key"], 99), 0)
-                else:
-                    score = (rank.get(bk["key"], 99), abs(abs(pr["over"]) - 110) + abs(abs(pr["under"]) - 110))
                 k = (who, stat)
+                if dfs:  # pick'em: no per-pick odds; a both-ways line is the standard one (not goblin/demon)
+                    score = (rank.get(bk["key"], 99), 0 if ("over" in pr and "under" in pr) else 1)
+                    if k not in dcand or score < dcand[k][0]:
+                        dcand[k] = (score, dict(player=who, stat=stat, line=float(pt), over_odds=None, under_odds=None,
+                                                book=bk.get("title", bk["key"]), dfs=True))
+                    continue
+                if "over" not in pr or "under" not in pr:
+                    continue
+                score = (rank.get(bk["key"], 99), abs(abs(pr["over"]) - 110) + abs(abs(pr["under"]) - 110))
                 if k not in cand or score < cand[k][0]:
                     cand[k] = (score, dict(player=who, stat=stat, line=float(pt), over_odds=pr["over"],
-                                           under_odds=pr["under"], book=bk.get("title", bk["key"]), dfs=dfs))
-    return [v[1] for v in cand.values()]
+                                           under_odds=pr["under"], book=bk.get("title", bk["key"]), dfs=False))
+    out = [v[1] for v in cand.values()]
+    for k, (_, d) in dcand.items():
+        ref = cand.get(k, (None, None))[1]
+        d.update(ref_line=ref["line"] if ref else None, ref_over=ref["over_odds"] if ref else None,
+                 ref_under=ref["under_odds"] if ref else None, ref_book=ref["book"] if ref else None)
+        out.append(d)
+    return out
 
 
 def fetch_props(date: pd.Timestamp, stats=DEFAULT_MARKETS, books=DEFAULT_BOOKS) -> pd.DataFrame:
@@ -135,6 +144,7 @@ def fetch_props(date: pd.Timestamp, stats=DEFAULT_MARKETS, books=DEFAULT_BOOKS) 
         left = hdr.get("x-requests-remaining", left)
         if js:
             rows += parse_event(js, books)
-    df = pd.DataFrame(rows, columns=["player", "stat", "line", "over_odds", "under_odds", "book", "dfs"])
+    df = pd.DataFrame(rows, columns=["player", "stat", "line", "over_odds", "under_odds", "book", "dfs",
+                                     "ref_line", "ref_over", "ref_under", "ref_book"])
     print(f"Got {len(df)} player props. Credits left this month: {left}")
     return df

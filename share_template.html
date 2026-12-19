@@ -1,31 +1,30 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Hoop Lens share card</title>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
-:root{--ac:#3cf0ff;--ac2:#a35cff;--g:#3dffa8;--r:#ff4d73;--tx:#eef3ff;--mu:#8590b0;--d:"Chakra Petch",Inter,sans-serif;--grad:linear-gradient(120deg,#3cf0ff,#a35cff)}
+:root{--ac:#ff5e9c;--ac2:#ffb35c;--g:#2ee6c6;--r:#ff5c7a;--tx:#f4f1ff;--mu:#9a93bf;--d:"Archivo",Inter,sans-serif;--grad:linear-gradient(100deg,#ff5e9c,#ff8a63 55%,#ffb35c)}
 body{width:1080px;height:var(--h);overflow:hidden;color:var(--tx);font-family:Inter,sans-serif;position:relative;
-background:radial-gradient(900px 700px at 90% -5%,rgba(163,92,255,.30),transparent 60%),radial-gradient(800px 700px at -10% 35%,rgba(60,240,255,.18),transparent 60%),
-linear-gradient(rgba(120,150,255,.06) 2px,transparent 2px) 0 0/54px 54px,linear-gradient(90deg,rgba(120,150,255,.06) 2px,transparent 2px) 0 0/54px 54px,#05070d}
+background:radial-gradient(1400px 700px at 50% -380px,rgba(255,94,156,.28),transparent 70%),radial-gradient(900px 700px at 110% 20%,rgba(123,77,255,.22),transparent 60%),#0e0b1d}
 .wrap{position:absolute;inset:0;padding:var(--pad) 72px;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:22px}
-.logo{width:92px;height:92px;border-radius:24px;background:url("__LOGO__") center/cover;box-shadow:0 0 40px rgba(60,240,255,.45)}
+.logo{width:92px;height:92px;border-radius:24px;background:url("__LOGO__") center/cover;box-shadow:0 0 40px rgba(255,94,156,.45)}
 .brand{font:700 46px/1 var(--d);letter-spacing:7px}.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:10px}
 .sub{font:600 24px var(--d);letter-spacing:4px;color:var(--mu);margin-top:10px}
 h1{font:700 var(--h1)/1 var(--d);margin:var(--gap) 0 calc(var(--gap)*.7);letter-spacing:1px}
-h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(60,240,255,.45))}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,94,156,.45))}
 .cards{display:flex;flex-direction:column;gap:var(--cg);flex:1}
-.c{position:relative;border-radius:36px;padding:var(--cp) 40px;background:rgba(17,22,38,.72);border:2px solid rgba(120,150,255,.18);box-shadow:inset 0 2px 0 rgba(255,255,255,.06),0 20px 60px rgba(0,0,0,.4);display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center;overflow:hidden}
+.c{position:relative;border-radius:36px;padding:var(--cp) 40px;background:rgba(22,18,48,.92);border:2px solid #2b2452;box-shadow:inset 0 2px 0 rgba(255,255,255,.06),0 20px 60px rgba(0,0,0,.4);display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center;overflow:hidden}
 .c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--col);box-shadow:0 0 30px var(--col)}
 .rank{position:absolute;right:32px;top:20px;font:700 26px var(--d);color:var(--mu);letter-spacing:2px}
 .av{position:relative;width:120px;height:120px}.face{position:absolute;inset:0;border-radius:34px;display:grid;place-items:center;font:700 42px var(--d);color:#fff;box-shadow:0 0 0 5px var(--col),0 0 40px var(--col);overflow:hidden}
 .face::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.25),transparent 45%)}
-.num{position:absolute;right:-12px;bottom:-12px;padding:2px 12px;border-radius:14px;background:#05070d;border:2px solid rgba(120,150,255,.3);font:700 24px var(--d)}
+.num{position:absolute;right:-12px;bottom:-12px;padding:2px 12px;border-radius:14px;background:#0e0b1d;border:2px solid #2b2452;font:700 24px var(--d)}
 .nm{font:700 46px/1.05 var(--d)}.mt{font:600 26px Inter;color:var(--mu);margin-top:6px}
 .call{font:700 54px/1 var(--d);color:var(--col);text-shadow:0 0 30px var(--col);margin-top:14px;letter-spacing:1px}.call small{font-size:30px;color:var(--tx);text-shadow:none;margin-left:8px}
-.why{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.why span{font:600 22px var(--d);padding:6px 14px;border-radius:12px;background:rgba(60,240,255,.1);color:#9fefff;border:2px solid rgba(60,240,255,.22)}
+.why{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.why span{font:600 22px var(--d);padding:6px 14px;border-radius:12px;background:rgba(255,94,156,.1);color:#9fefff;border:2px solid rgba(255,94,156,.22)}
 .ring{width:150px;height:150px}
 .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:var(--gap)}
-.rec{font:700 30px var(--d);letter-spacing:1px}.rec b{color:var(--g);text-shadow:0 0 20px rgba(61,255,168,.5)}
+.rec{font:700 30px var(--d);letter-spacing:1px}.rec b{color:var(--g);text-shadow:none}
 .url{font:700 30px var(--d);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:right}
 .disc{font:500 19px Inter;color:var(--mu);margin-top:14px;text-align:center}
 body.story .c{flex:1;grid-template-columns:auto 1fr;grid-template-rows:auto auto;padding:44px 44px}
@@ -48,13 +47,14 @@ const V=story?{h:1920,pad:96,h1:104,gap:56,cg:34,cp:40}:{h:1350,pad:64,h1:78,gap
 for(const k in V)document.documentElement.style.setProperty('--'+k,V[k]+(k==='h'||k==='pad'||k==='h1'||k==='gap'||k==='cg'||k==='cp'?'px':''));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
-function pOver(s,mu,L,mins){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind==='nb'){let k=d.k;if(d.kt&&mins!=null){let i=0;while(i<d.tiers.length-2&&mins>=d.tiers[i+1])i++;k=d.kt[i]}const p=k/(k+mu),n=Math.floor(L);let pmf=Math.exp(k*Math.log(p)),c=0;for(let x=0;x<=n;x++){c+=pmf;pmf*=(x+k)/(x+1)*(1-p)}let r=Math.min(1,Math.max(0,1-c));
- if(d.pa!=null){const q=Math.min(1-1e-4,Math.max(1e-4,r));r=1/(1+Math.exp(-(d.pa*Math.log(q/(1-q))+d.pb)))}return r}
+function pOver(s,mu,L,mins,raw){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind==='nb'){let k=d.k;if(d.kt&&mins!=null){let i=0;while(i<d.tiers.length-2&&mins>=d.tiers[i+1])i++;k=d.kt[i]}const p=k/(k+mu),n=Math.floor(L);let pmf=Math.exp(k*Math.log(p)),c=0;for(let x=0;x<=n;x++){c+=pmf;pmf*=(x+k)/(x+1)*(1-p)}let r=Math.min(1,Math.max(0,1-c));
+ if(d.pa!=null&&!raw){const q=Math.min(1-1e-4,Math.max(1e-4,r));r=1/(1+Math.exp(-(d.pa*Math.log(q/(1-q))+d.pb)))}return r}
  const sd=d.a+d.b*mu;return .5*(1-erf((L-mu)/(sd*Math.SQRT2)))}
 const imp=o=>o==null?.5238:(o>0?100/(o+100):-o/(-o+100));
 const W=D.blend??.35;
 function mkt(b){if(b.dfs)return .5;const io=b.over!=null?imp(b.over):null,iu=b.under!=null?imp(b.under):null;return io!=null&&iu!=null?io/(io+iu):io!=null?io-.024:iu!=null?1-(iu-.024):.5}
-function pick(p,s,b){const po=pOver(s,p.proj[s],b.line,p.proj.MIN),pf=W*po+(1-W)*mkt(b),be=b.dfs?.542:null,eo=pf-(be??imp(b.over)),eu=(1-pf)-(be??imp(b.under));return eo>=eu?{side:'OVER',prob:pf,edge:eo}:{side:'UNDER',prob:1-pf,edge:eu}}
+function mktPP(b,s,mins){if(b.rl==null)return .5;const pr=mkt({over:b.ro,under:b.ru});if(b.rl===b.line)return pr;let lo=.05,hi=400;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pOver(s,m,b.rl,mins,1)<pr)lo=m;else hi=m}return pOver(s,(lo+hi)/2,b.line,mins,1)}
+function pick(p,s,b){const po=pOver(s,p.proj[s],b.line,p.proj.MIN),pf=W*po+(1-W)*(b.dfs?mktPP(b,s,p.proj.MIN):mkt(b)),be=b.dfs?.542:null,eo=pf-(be??imp(b.over)),eu=(1-pf)-(be??imp(b.under));return eo>=eu?{side:'OVER',prob:pf,edge:eo}:{side:'UNDER',prob:1-pf,edge:eu}}
 const TC=/*TC*/{};
 const odd=o=>o==null?'':(o>0?'+':'')+o;
 const LAB={PTS:'PTS',REB:'REB',AST:'AST',PRA:'PRA',PR:'P+R',PA:'P+A',RA:'R+A',FG3M:'3PM',STL:'STL',BLK:'BLK',STOCKS:'STL+BLK',TOV:'TOV',FPTS:'FPTS'};
@@ -67,17 +67,18 @@ function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!==
  if(c.spread!=null&&Math.abs(c.spread)>=10&&!over)o.push('Blowout risk');if(c.b2b&&!over)o.push('Back-to-back');
  return o.slice(0,2)}
 let picks=[];
-for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];if(b.dfs)continue;const k=pick(p,s,b);if(k.edge<=.15)picks.push({p,s,b,k})}}
-if(picks.length<3)for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];if(!b.dfs)continue;const k=pick(p,s,b);if(k.edge<=.15)picks.push({p,s,b,k})}}
+// PrizePicks first (that's the audience); sportsbook lines only if there aren't 3 PrizePicks plays
+for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.pp||{})){const b=p.pp[s];const k=pick(p,s,b);if(k.edge<=.15)picks.push({p,s,b,k})}}
+if(picks.filter(x=>x.k.edge>=.03).length<3)for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];const k=pick(p,s,b);if(k.edge<=.15)picks.push({p,s,b,k})}}
 const rk=k=>k.edge+k.prob*.02;picks.sort((a,b)=>rk(b.k)-rk(a.k));const seen=new Set(),top=[];for(const x of picks){if(seen.has(x.p.id))continue;seen.add(x.p.id);top.push(x);if(top.length===3)break}
 const R=(D.record&&D.record.picks)||[],g=R.filter(x=>x.result==='win'||x.result==='loss'),w=g.filter(x=>x.result==='win').length,u=R.reduce((a,x)=>a+(+x.units||0),0);
-const ring=(pr,col)=>{const r=60,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 150 150" style="filter:drop-shadow(0 0 16px ${col})"><circle cx="75" cy="75" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${r}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="76" text-anchor="middle" fill="#eef3ff" font-family="Chakra Petch" font-weight="700" font-size="38">${Math.round(pr*100)}%</text><text x="75" y="104" text-anchor="middle" fill="#8590b0" font-family="Chakra Petch" font-size="18" letter-spacing="2">MODEL</text></svg>`};
+const ring=(pr,col)=>{const r=60,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 150 150" ><circle cx="75" cy="75" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${r}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="76" text-anchor="middle" fill="#eef3ff" font-family="Archivo" font-weight="700" font-size="38">${Math.round(pr*100)}%</text><text x="75" y="104" text-anchor="middle" fill="#8590b0" font-family="Archivo" font-size="18" letter-spacing="2">MODEL</text></svg>`};
 document.getElementById('w').innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="sub">${esc((D.slate||'').toUpperCase())} · MODEL PICKS</div></div></div>
 <h1>Tonight's <em>Top ${top.length||3}</em></h1>
-<div class="cards">${top.map((x,i)=>{const {p,s,b,k}=x,col=k.side==='OVER'?'#3dffa8':'#ff4d73',c=TC[p.team]||['#334','#112'];
+<div class="cards">${top.map((x,i)=>{const {p,s,b,k}=x,col=k.side==='OVER'?'#2ee6c6':'#ff5c7a',c=TC[p.team]||['#334','#112'];
  return `<div class="c" style="--col:${col}"><div class="rank">#${i+1}</div><div class="av"><div class="face" style="background:linear-gradient(150deg,${c[0]},${c[1]})">${esc(p.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>${p.jersey?`<span class="num">#${esc(p.jersey)}</span>`:''}</div>
  <div><div class="nm">${esc(p.name)}</div><div class="mt">${esc(p.team)} ${p.home?'vs':'@'} ${esc(p.opp)} · ${esc(b.book)}${b.dfs?'':' '+odd(k.side==='OVER'?b.over:b.under)}</div>
- <div class="call">${k.side==='OVER'?'OVER':'UNDER'} ${b.line}<small>${LAB[s]||s}</small></div>${why(p,s,b.line,k.side).length?`<div class="why">${why(p,s,b.line,k.side).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>${ring(k.prob,col)}<div class="meterbox">MODEL <b>${Math.round(k.prob*100)}%</b><div class="bar"><i style="width:${Math.round(k.prob*100)}%"></i></div>${k.edge>0?`EDGE <b>+${(k.edge*100).toFixed(0)}%</b>`:''}</div></div>`}).join('')||'<div class="c"><div></div><div class="nm">Lines post later today</div><div></div></div>'}</div>
+ <div class="call">${b.dfs?(k.side==='OVER'?'MORE':'LESS'):(k.side==='OVER'?'OVER':'UNDER')} ${b.line}<small>${LAB[s]||s}</small></div>${why(p,s,b.line,k.side).length?`<div class="why">${why(p,s,b.line,k.side).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>${ring(k.prob,col)}<div class="meterbox">MODEL <b>${Math.round(k.prob*100)}%</b><div class="bar"><i style="width:${Math.round(k.prob*100)}%"></i></div>${k.edge>0?`EDGE <b>+${(k.edge*100).toFixed(0)}%</b>`:''}</div></div>`}).join('')||'<div class="c"><div></div><div class="nm">Lines post later today</div><div></div></div>'}</div>
 <div class="foot"><div class="rec">${g.length>=20?`RECORD <b>${w}-${g.length-w}</b> · ${u>=0?'+':''}${u.toFixed(1)}u`:'TRACKED · GRADED · PUBLIC'}</div><div class="url">${esc(D.site||'hooplensapp.github.io')}</div></div>
 <div class="disc">Model estimates, not guarantees. 21+. Gambling problem? Call 1-800-GAMBLER.</div>`;
 document.body.dataset.ready=1;

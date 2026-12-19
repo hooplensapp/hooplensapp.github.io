@@ -27,7 +27,7 @@ import fetch
 import tracker
 from config import BOX, OUT_DIR, TARGETS, DEFAULT_SCORING
 from features import build, feature_columns, prep_player_logs, team_games
-from model import Predictor, backtest, prob_over, quantile
+from model import Predictor, backtest, implied_over, prob_over, quantile
 
 MIN_PLAY_MINUTES = 18   # bench players' stats are mostly noise: no picks below this
 
@@ -138,10 +138,15 @@ def make_dashboard(df, model, props=None, roster=(), path=None, scoring=DEFAULT_
         mp = match_names(props["player"], fut["PLAYER_NAME"].unique())
         for r in props.itertuples():
             name = mp.get(r.player) or r.player
-            pmap[(norm(name), str(r.stat).upper())] = dict(
-                line=float(r.line), over=getattr(r, "over_odds", None), under=getattr(r, "under_odds", None),
-                book=getattr(r, "book", "your line"),
-                dfs=bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False)
+            dfs = bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False
+            ent = dict(line=float(r.line), over=getattr(r, "over_odds", None), under=getattr(r, "under_odds", None),
+                       book=getattr(r, "book", "your line"), dfs=dfs)
+            if dfs:
+                rl = getattr(r, "ref_line", None)
+                if rl is not None and pd.notna(rl):
+                    ent.update(rl=float(rl), ro=getattr(r, "ref_over", None), ru=getattr(r, "ref_under", None),
+                               rb=getattr(r, "ref_book", None))
+            pmap[(norm(name), str(r.stat).upper()) + (("pp",) if dfs else ())] = ent
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = path or OUT_DIR / "dashboard.html"
     return render(build_payload(df, model, pred, pmap, roster), path, scoring)
@@ -257,14 +262,21 @@ def main():
                     rows.append(dict(player=p, stat=stat, line=r.line, note=f"skipped: projected {pmin:.0f} min")); continue
                 oo, uo = getattr(r, "over_odds", None), getattr(r, "under_odds", None)
                 dfs = bool(getattr(r, "dfs", False)) if pd.notna(getattr(r, "dfs", False)) else False
-                side, pprob, edge, odds, pmkt, pblend = tracker.make_pick(po, oo, uo, dfs)
+                pm = None
+                if dfs:  # PrizePicks line: what do the sportsbooks say about THIS line?
+                    rl = getattr(r, "ref_line", None)
+                    if rl is not None and pd.notna(rl):
+                        pr_ = tracker.market_over(getattr(r, "ref_over", None), getattr(r, "ref_under", None))
+                        pm = implied_over(model.disp[stat], float(rl), pr_, float(r.line), pmin)
+                side, pprob, edge, odds, pmkt, pblend = tracker.make_pick(po, oo, uo, dfs, pm=pm)
                 gd = pred.loc[pred.PLAYER_NAME == p, "GAME_DATE"].iloc[0]
                 rows.append(dict(game_date=gd, player=p, stat=stat, line=float(r.line),
                                  over_odds=oo, under_odds=uo, projection=round(mu, 1),
                                  p_over=round(po, 3), p_market=round(pmkt, 3), p_blend=round(pblend, 3),
                                  pick=side, pick_prob=round(pprob, 3),
                                  pick_odds=odds, edge=round(edge, 3),
-                                 book=getattr(r, "book", ""), dfs=dfs))
+                                 book=getattr(r, "book", ""), dfs=dfs,
+                                 ref_line=getattr(r, "ref_line", None) if dfs else None))
             res = pd.DataFrame(rows)
             print(res.drop(columns=["over_odds", "under_odds"], errors="ignore").to_string(index=False))
             res.to_csv(OUT_DIR / f"props_{a.date}.csv", index=False)
