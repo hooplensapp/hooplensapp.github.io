@@ -23,6 +23,113 @@ def _r(x, d=1):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), d)
 
 
+WO_STATS = ["MIN", "PTS", "REB", "AST", "FG3M", "STL", "BLK", "TOV", "FPTS"]  # combos are sums: built in the app
+WO_CORE_MIN = 20.0   # a core teammate averages this many minutes over his last 10 games
+WO_TOP = 5           # core teammates by minutes (plus anyone flagged tonight)
+WO_MAX = 6
+WO_FLAG = ("Out", "Doubtful", "Questionable")
+
+
+def _n(x, d=1):  # rounded, and written as an int when whole (smaller JSON)
+    x = _r(x, d)
+    return int(x) if x is not None and x == int(x) else x
+
+
+def _prev_season(s):
+    y = int(str(s)[:4]) - 1
+    return f"{y}-{(y + 1) % 100:02d}"
+
+
+def without_data(hist, fut, status=None):
+    """'Without' filter for the player sheet: for each player tonight, his core teammates
+    (~20+ min over their last 10, top 5 by minutes, plus anyone Out/Doubtful/Questionable or missing
+    tonight, listed first) and his games this season + last where at least one of them did not play.
+
+    Returns {PLAYER_ID: dict(m=[mates], g=[rows])}. A mate: n name, s tonight's status, out 1 if not
+    playing tonight, k games without him, w = his averages (WO_STATS) in games WITH that mate, nw their count.
+    A row: [M/D/YY, opp, bitmask of the mates who sat, *WO_STATS]. A teammate only counts as missing when he
+    was on the team then (between his first and last game for it; open-ended if he is still there)."""
+    from main import norm
+    status = status or {}
+    if not len(fut):
+        return {}
+    cur = str(fut["SEASON"].max())
+    h = hist[hist["SEASON"].astype(str).isin([cur, _prev_season(cur)]) & (hist["MIN"] > 0)]
+    h = h.sort_values(["GAME_DATE", "GAME_ID"])
+    played = {k: set(v) for k, v in h.groupby(["GAME_ID", "TEAM"], sort=False)["PLAYER_ID"]}
+    seg, last_team, rmin, name, last_cur = {}, {}, {}, {}, {}
+    for pid, g in h.groupby("PLAYER_ID", sort=False):
+        teams, dates = g["TEAM"].to_numpy(), g["GAME_DATE"].to_numpy()
+        starts = np.flatnonzero(np.r_[True, teams[1:] != teams[:-1]])
+        ends = np.r_[starts[1:] - 1, len(teams) - 1]
+        seg[pid] = [(teams[a], dates[a], dates[b]) for a, b in zip(starts, ends)]
+        last_team[pid] = teams[-1]
+        rmin[pid] = float(g["MIN"].tail(10).mean())
+        name[pid] = g["PLAYER_NAME"].iat[-1]
+        last_cur[pid] = str(g["SEASON"].iat[-1]) == cur
+
+    def on_team(pid, team, date):
+        s = seg.get(pid) or ()
+        for i, (t, a, b) in enumerate(s):
+            if t == team and a <= date and (date <= b or i == len(s) - 1):
+                return True
+        return False
+
+    core = {}
+    for pid, t in last_team.items():
+        st = status.get(norm(name[pid]))
+        if rmin[pid] >= WO_CORE_MIN and (last_cur[pid] or st in WO_FLAG):
+            core.setdefault(t, []).append(pid)
+    tonight = {k: set(v) for k, v in fut.groupby(["GAME_ID", "TEAM"], sort=False)["PLAYER_ID"]}
+    hp = {pid: g for pid, g in h.groupby("PLAYER_ID", sort=False)}
+    out = {}
+    for r in fut.itertuples():
+        here = tonight.get((r.GAME_ID, r.TEAM), set())
+        cand = []
+        for x in core.get(r.TEAM, ()):
+            if x == r.PLAYER_ID:
+                continue
+            st = status.get(norm(name[x]))
+            gone = x not in here
+            if gone:
+                st = st if st in ("Out", "Doubtful") else "Out"
+            cand.append(dict(pid=x, n=name[x], s=st if st in WO_FLAG else None, out=int(gone), mn=rmin[x]))
+        flag = sorted([c for c in cand if c["s"]], key=lambda c: (-c["out"], -c["mn"]))
+        rest = sorted([c for c in cand if not c["s"]], key=lambda c: -c["mn"])[:WO_TOP]
+        mates = (flag + rest)[:WO_MAX]
+        g = hp.get(r.PLAYER_ID)
+        if g is None or not mates:
+            continue
+        vals = g[WO_STATS].to_numpy(float)
+        k = [0] * len(mates)
+        wsum = np.zeros((len(mates), len(WO_STATS)))
+        nw = [0] * len(mates)
+        rows = []
+        for i, gr in enumerate(g[["GAME_ID", "TEAM", "GAME_DATE", "HOME", "OPP"]].itertuples(index=False)):
+            who = played.get((gr.GAME_ID, gr.TEAM), ())
+            m = 0
+            for j, c in enumerate(mates):
+                if c["pid"] in who:
+                    nw[j] += 1
+                    wsum[j] += np.nan_to_num(vals[i])
+                elif on_team(c["pid"], gr.TEAM, gr.GAME_DATE.to_datetime64()):
+                    m |= 1 << j
+                    k[j] += 1
+            if m:
+                d = gr.GAME_DATE
+                rows.append([f"{d.month}/{d.day}/{d.year % 100:02d}", ("vs " if gr.HOME else "@") + gr.OPP, m]
+                            + [_n(v, 0 if s == "MIN" else 1) for s, v in zip(WO_STATS, vals[i])])
+        ms = []
+        for j, c in enumerate(mates):
+            if not k[j] and not c["s"]:
+                continue  # never missed a game and nothing tonight: nothing to show
+            ms.append(dict(n=c["n"], s=c["s"], out=c["out"], k=k[j], nw=nw[j], b=j,
+                           w={s: _r(wsum[j][i] / nw[j], 2) for i, s in enumerate(WO_STATS)} if nw[j] else {}))
+        if ms:
+            out[int(r.PLAYER_ID)] = dict(m=ms, g=rows[-100:])
+    return out
+
+
 def build_payload(df, model, proj_pred, props=None, roster=()):
     hist = df[df["FUTURE"] == 0]
     fut = df[df["FUTURE"] == 1].copy()
@@ -36,6 +143,16 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
     except Exception:  # noqa: BLE001
         outs, flags = [], {}
     flags = {norm(k): v for k, v in flags.items()}
+    try:
+        idf = injuries.load()
+        istat = {} if idf is None else {norm(a): b for a, b in idf[["player", "status"]].values}
+    except Exception:  # noqa: BLE001
+        istat = {}
+    try:
+        wo = without_data(hist, fut, istat)
+    except Exception as e:  # noqa: BLE001  the 'without' filter is an extra: never break the board
+        print("without-teammate data skipped:", e)
+        wo = {}
     live = {norm(n) for n in hist["PLAYER_NAME"].unique()}
     n_out = len({norm(n) for n in outs} & live)
     players = []
@@ -73,7 +190,7 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
                      total=_r(r.EST_TOTAL, 0), spread=_r(r.EST_SPREAD), pace=_r(r.EST_PACE),
                      miss=_r(r.MISS_MIN, 0), missf=_r(getattr(r, "MISS_MIN_FRESH", np.nan), 0), oppmiss=_r(r.OPP_MISS_MIN, 0), miles=_r(r.TRAVEL_MILES, 0),
                      dvp={t: _r(100 * (getattr(r, c) - 1), 0) for t, c in DVP_FOR.items() if pd.notna(getattr(r, c, np.nan))}),
-            notes=notes(r)))
+            notes=notes(r), wo=wo.get(int(r.PLAYER_ID))))
     slate = fut["GAME_DATE"].min().strftime("%a %b %d") if len(fut) else ""
     slate_date = pd.Timestamp(fut["GAME_DATE"].min()).strftime("%Y-%m-%d") if len(fut) else ""  # videos / Discord: lock check
     meta = dict(games=int(hist["GAME_ID"].nunique()), rows=int(len(hist)), factors=len(model.features),

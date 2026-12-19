@@ -313,6 +313,16 @@ nav.tabs button.on svg{filter:none}
 .meter{display:none}
 @media (prefers-reduced-motion:no-preference){.ring circle+circle{transition:stroke-dasharray .6s ease}}
 .play,.tile,.box,.bars .b,.meter i{animation:none!important}
+/* "without" teammate filter in the player sheet */
+.wo{margin-top:12px;border-top:1px solid var(--ln);padding-top:6px}
+.wo .lbl{margin:6px 0 0}
+.wo .chips{padding-bottom:0}
+.wo .chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.1;padding:7px 10px}
+.wo .chip small{font:500 12px Barlow,sans-serif;color:var(--mu)}
+.wo .chip.out{color:var(--tx)}.wo .chip.out small{color:var(--r)}.wo .chip.q small{color:var(--y)}
+.wonote{margin:0 0 10px;padding-left:10px;border-left:3px solid var(--r);font-size:14px;line-height:1.45;color:var(--tx)}
+.wosum{margin-top:12px;font-size:14px;line-height:1.5;color:var(--tx)}.wosum span{color:var(--mu)}.wosum .wowarn{color:var(--y)}
+.bars .b,.xl div{max-width:44px}
 </style>
 </head><body>
 <header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div><div class="ticker"><span id="tick"></span></div></header>
@@ -649,17 +659,32 @@ function researchHTML(p,stat){const RS=D.rs;if(!RS)return '';const me=RS.pl[p.id
 const ordn=n=>n==null?'':n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
 const curL=(p,s)=>sheetLine??defL(p,s);
 /* ---------- player sheet ---------- */
-let sheetLine=null,sheetGrp=null,shotMode='l10';
+let sheetLine=null,sheetGrp=null,shotMode='l10',sheetWo=null;
+/* "without": games this season + last where a core teammate sat. Rows: [M/D/YY, opp, mask, MIN PTS REB AST FG3M STL BLK TOV FPTS] */
+const WOK=['MIN','PTS','REB','AST','FG3M','STL','BLK','TOV','FPTS'],COMB={PRA:['PTS','REB','AST'],PR:['PTS','REB'],PA:['PTS','AST'],RA:['REB','AST'],STOCKS:['STL','BLK']};
+const wv=(o,s)=>o[s]!=null?o[s]:COMB[s]&&COMB[s].every(k=>o[k]!=null)?COMB[s].reduce((a,k)=>a+o[k],0):null;
+const woRow=r=>{const o={full:r[0],d:r[0].split('/').slice(0,2).join('/'),o:r[1]};WOK.forEach((k,i)=>o[k]=r[3+i]);for(const c in COMB)o[c]=wv(o,c);return o};
+const woGames=(p,m)=>p.wo.g.filter(r=>r[2]>>m.b&1).map(woRow);
+const lname=n=>{const w=n.split(' ').filter(x=>!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(x));return w.length>1?w.slice(1).join(' '):n};
+const avgOf=(a,s)=>a.length?a.reduce((t,x)=>t+x[s],0)/a.length:null;
 function openSheet(id,stat,fromSlip){const p=D.players.find(x=>x.id===id);if(!p)return;
  if(!S.pro&&!(S.tab==='board'&&boardFree().includes(id))&&!(fromSlip&&SLIP.some(l=>l.id===id))){showPro();return}
- sheetLine=null;sheetGrp=null;shotMode='l10';sheetKind='player';
+ sheetLine=null;sheetGrp=null;sheetWo=null;shotMode='l10';sheetKind='player';
  const leg=fromSlip&&inSlip(id,stat);if(leg&&leg.L!==defL(p,stat))sheetLine=leg.L;
  drawSheet(p,stat);$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
 function boardFree(){return [...app.querySelectorAll('.play:not(.locked .play):not(.xp)')].map(b=>+b.dataset.id)}
 function closeSheet(){sheetKind=null;sheetP=null;$('#scrim').classList.remove('on');$('#sheet').classList.remove('on')}
 function drawSheet(p,stat){sheetP=p;sheetStat=stat;const L=sheetLine??defL(p,stat),mu=p.proj[stat],k=pick(p,stat,L),b0=src(p,stat),b=b0&&b0.line===L?b0:null;
- const all=p.games.filter(x=>x[stat]!=null),GN={L5:5,L10:10,L15:15,L20:20},g=sheetGrp==='vs'?all.filter(x=>x.o.endsWith(p.opp)):all.slice(-(GN[sheetGrp]||12)),mx=Math.max(L*1.35,...g.map(x=>x[stat]),1),H=140;
- const gT=sheetGrp==='vs'?`vs ${p.opp} · last ${g.length}`:`Last ${g.length} games`,gHit=g.length?g.filter(x=>x[stat]>L).length:0;
+ const WM=p.wo?p.wo.m:[],wm=sheetWo!=null?WM.find(m=>m.b===sheetWo)||null:null,wg=wm?woGames(p,wm).filter(x=>x[stat]!=null):null;
+ const all=p.games.filter(x=>x[stat]!=null),GN={L5:5,L10:10,L15:15,L20:20},g=wm?wg.slice(-20):sheetGrp==='vs'?all.filter(x=>x.o.endsWith(p.opp)):all.slice(-(GN[sheetGrp]||12)),mx=Math.max(L*1.35,...g.map(x=>x[stat]),1),H=140;
+ const gs=wm?wg:g,gT=wm?`Without ${lname(wm.n)}`:sheetGrp==='vs'?`vs ${p.opp} · last ${g.length}`:`Last ${g.length} games`,gHit=gs.length?gs.filter(x=>x[stat]>L).length:0;
+ const gms=n=>`${n} game${n===1?'':'s'}`,woLine=(m,a)=>`<b>${avgOf(a,stat).toFixed(1)} ${short(stat)}</b> in ${gms(a.length)}`,withV=m=>m.nw?wv(m.w,stat):null;
+ const woOut=WM.filter(m=>m.out&&m!==wm),woNote=woOut.slice(0,2).map(m=>{const a=woGames(p,m).filter(x=>x[stat]!=null),st=m.s==='Doubtful'?'doubtful':'out';
+  return `<p class="wonote">${esc(m.n)} is ${st} tonight. ${a.length?`Without ${esc(lname(m.n))} this season and last: ${woLine(m,a)}${withV(m)!=null?` (${withV(m).toFixed(1)} with)`:''}.${a.length<3?' Small sample.':''}`:`No games without ${esc(lname(m.n))} in the last two seasons.`}</p>`}).join('')+(woOut.length>2?`<p class="wonote">Also out tonight: ${woOut.slice(2).map(m=>esc(lname(m.n))).join(', ')}. Tap a name below to see those games.</p>`:'');
+ const woSum=wm?(()=>{const n=wg.length;if(!n)return `<div class="wosum">No games without ${esc(wm.n)} in the last two seasons.</div>`;
+  const mi=avgOf(wg,'MIN'),mw=wm.nw?wm.w.MIN:null,v=avgOf(wg,stat),w=withV(wm),p36=(a,b)=>b>0?(a/b*36).toFixed(1):'–',nm=esc(lname(wm.n));
+  return `<div class="wosum">Without ${nm}: ${woLine(wm,wg)}<br>With ${nm}: ${w!=null?`${w.toFixed(1)} ${short(stat)} in ${gms(wm.nw)}`:'no games together'}
+   <br><span>Minutes ${mi.toFixed(1)}${mw!=null?` vs ${mw.toFixed(1)}`:''}${stat!=='MIN'?` · per 36 min: ${p36(v,mi)}${w!=null?` vs ${p36(w,mw)}`:''}`:''}</span>${n<3?`<br><span class="wowarn">Only ${gms(n)}. Small sample.</span>`:''}${n>20?`<br><span>Bars show the latest 20.</span>`:''}</div>`})():'';
  const hrt=n=>{const a=p.games.slice(-n).filter(x=>x[stat]!=null);return a.length?a.filter(x=>x[stat]>L).length/a.length:null};
  const vs=p.games.filter(x=>x.o.endsWith(p.opp)),vsr=vs.length?vs.filter(x=>x[stat]>L).length/vs.length:null;
  const keys=['PTS','REB','AST','FG3M'].includes(stat)?['PTS','REB','AST','FG3M']:[stat,'PTS','REB','AST'];
@@ -675,12 +700,14 @@ function drawSheet(p,stat){sheetP=p;sheetStat=stat;const L=sheetLine??defL(p,sta
  <div><div class="big">${mu.toFixed(1)}</div><p>Projected ${LAB[stat].toLowerCase()} vs line <b style="color:var(--tx)">${L}</b><br>${k.market!=null?`Model ${pct(k.model)} · Market ${pct(k.market)} · <b style="color:var(--tx)">Blend ${pct(k.prob)}</b><br>`:''}${b?(b.dfs?`${esc(b.book)} · needs 54.2%${b.rl!=null?` · ${esc(bkn(b.rb||'Books'))} ${b.rl} (O ${odd(b.ro)} / U ${odd(b.ru)})`:''}`:`${esc(b.book)} · O ${odd(b.over)} / U ${odd(b.under)}`)+` · edge <b style="color:${k.edge>=PLAY?col:'var(--mu)'}">${(k.edge*100).toFixed(1)}%</b>`:'No book line: adjust it below'}</p></div></div></div>
  ${(()=>{const w=why(p,stat,L,k.side),f=w.filter(x=>x[1]).map(x=>x[0]),a=w.filter(x=>!x[1]).map(x=>x[0]);
  return `<div class="ai"><div>Model leans <b style="color:${col}">${S.mode==='dfs'?(k.side==='OVER'?'More':'Less'):(k.side==='OVER'?'Over':'Under')} ${L}</b> at ${pct(k.prob)}${f.length?`, driven by: ${f.join(' · ')}`:''}${a.length?`. Working against it: ${a.join(' · ')}`:''}. Projection ${mu.toFixed(1)} vs line ${L}.</div></div>`})()}
- <div class="card box"><h4>${esc(gT)}<small>${gHit}/${g.length} over ${L} · avg ${g.length?(g.reduce((a,x)=>a+x[stat],0)/g.length).toFixed(1):'–'}</small></h4>
- <div class="bars">${g.map(x=>`<div class="b ${x[stat]>L?'h':'m'}" style="height:${Math.max(3,x[stat]/mx*H)}px"><i>${x[stat]}</i></div>`).join('')||'<div class="empty" style="width:100%">No games yet</div>'}
+ <div class="card box"><h4>${esc(gT)}<small>${gs.length?`${gHit}/${gs.length} over ${L} · avg ${avgOf(gs,stat).toFixed(1)}`:''}</small></h4>
+ ${woNote}<div class="bars">${g.map(x=>`<div class="b ${x[stat]>L?'h':'m'}"${x.full?` title="${esc(x.full+' '+x.o+': '+x[stat])}"`:''} style="height:${Math.max(3,x[stat]/mx*H)}px"><i>${x[stat]}</i></div>`).join('')||`<div class="empty" style="width:100%">${wm?'No games without '+esc(lname(wm.n)):'No games yet'}</div>`}
  <div class="lineY" style="top:${20+H-L/mx*H}px"><span>${L}</span></div></div>
  <div class="xl">${g.map(x=>`<div>${esc(x.d)}<br>${esc(x.o.replace('vs ',''))}</div>`).join('')}</div>
  <div class="hr">${[['L5','L5',hrt(5)],['L10','L10',hrt(10)],['L15','L15',hrt(15)],['L20','L20',hrt(20)],['vs','vs '+p.opp,vsr]].map(([k,n,v])=>`<button data-grp="${k}" class="${sheetGrp===k?'on':''}"><b style="color:${v==null?'var(--mu)':v>=.5?'var(--g)':'var(--r)'}">${v==null?'–':pct(v)}</b><span>${esc(n)}</span></button>`).join('')}</div>
- <p class="tip">Tap a box to see just those games.</p>
+ ${WM.length?`<div class="wo"><div class="lbl">Without</div><div class="chips">${WM.map(m=>`<button class="chip ${m.b===sheetWo?'on':''} ${m.out?'out':m.s?'q':''}" data-wo="${m.b}" aria-pressed="${m.b===sheetWo}">${esc(lname(m.n))}<small>${m.out?(m.s==='Doubtful'?'Doubtful · ':'Out tonight · '):m.s?esc(m.s)+' · ':''}${m.k} game${m.k===1?'':'s'}</small></button>`).join('')}</div></div>`:''}
+ ${woSum}
+ <p class="tip">Tap a box to see just those games.${WM.length?' Tap a teammate to see the games that teammate missed, this season and last.':''}</p>
  <div class="stepper">Line <button id="ld">−</button><b>${L}</b><button id="lu">+</button>${sheetLine!=null&&src(p,stat)?`<button class="btn" id="lr" style="min-height:40px;font-size:12px">Reset to book</button>`:''}</div>
  ${(()=>{const lg=inSlip(p.id,stat),pov=k.side==='OVER'?k.prob:1-k.prob;
   return `<div class="addrow">${['OVER','UNDER'].map(sd=>{const on=lg&&lg.side===sd&&lg.L===L,pr=sd==='OVER'?pov:1-pov;
@@ -699,7 +726,8 @@ function drawSheet(p,stat){sheetP=p;sheetStat=stat;const L=sheetLine??defL(p,sta
   if(lg&&lg.side===sd&&lg.L===L)rmLeg(p.id,stat);else addLeg(p,stat,L,sd,S.mode)});
  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-dash]').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.dash))));
  $('#sheetin').querySelectorAll('[data-ss]').forEach(x=>x.onclick=()=>{sheetLine=null;drawSheet(p,x.dataset.ss)});
- $('#sheetin').querySelectorAll('[data-grp]').forEach(x=>x.onclick=()=>{sheetGrp=sheetGrp===x.dataset.grp?null:x.dataset.grp;const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y});
+ $('#sheetin').querySelectorAll('[data-grp]').forEach(x=>x.onclick=()=>{sheetGrp=sheetGrp===x.dataset.grp?null:x.dataset.grp;sheetWo=null;const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y});
+ $('#sheetin').querySelectorAll('[data-wo]').forEach(x=>x.onclick=()=>{const b=+x.dataset.wo;sheetWo=sheetWo===b?null:b;sheetGrp=null;const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y});
  $('#sheetin').querySelectorAll('[data-shot]').forEach(x=>x.onclick=()=>{shotMode=x.dataset.shot;const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y});
  const set=v=>{if(v>=0){sheetLine=v;drawSheet(p,stat)}};$('#lu').onclick=()=>set(L+1);$('#ld').onclick=()=>set(L-1);if($('#lr'))$('#lr').onclick=()=>{sheetLine=null;drawSheet(p,stat)};}
 /* ---------- shell ---------- */
