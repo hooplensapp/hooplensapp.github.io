@@ -19,6 +19,17 @@ on:
     #   that matter (line movement), plus a Discord note if a posted Top-3 player was ruled out.
     - cron: "37 12 * * *"   # 8:37 am EDT (7:37 am EST)
     - cron: "37 13 * * *"   # 8:37 am EST (9:37 am EDT)
+    # Backups: GitHub sometimes skips or delays scheduled runs. Every run is safe to repeat
+    # (lines are pulled once per day, the 6 pm re-check runs once, posts are de-duplicated).
+    - cron: "17 14 * * *"   # morning backup (9:17 am EST / 10:17 am EDT)
+    - cron: "57 14 * * *"   # morning backup (9:57 am EST / 10:57 am EDT)
+    - cron: "17 16 * * *"   # noon backup (11:17 am EST: too early, projections / 12:17 pm EDT)
+    - cron: "17 17 * * *"   # noon backup (12:17 pm EST / 1:17 pm EDT)
+    - cron: "47 17 * * *"   # noon backup (12:47 pm EST / 1:47 pm EDT)
+    - cron: "27 22 * * *"   # scratch backup (6:27 pm EDT / 5:27 pm EST)
+    - cron: "37 22 * * *"   # scratch backup (6:37 pm EDT / 5:37 pm EST)
+    - cron: "27 23 * * *"   # scratch backup (6:27 pm EST / 7:27 pm EDT)
+    - cron: "37 23 * * *"   # scratch backup (6:37 pm EST / 7:37 pm EDT)
     #   ~8:37 am Eastern: grade last night's picks, recap video + Discord recap, build today's board.
     #   Grading twice is harmless (it re-reads the box scores); the recap posts once.
   workflow_dispatch:
