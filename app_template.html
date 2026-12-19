@@ -398,7 +398,9 @@ function explain(p,s,L,side,b){const over=side!=='UNDER',c=p.ctx||{},mu=p.proj[s
  let t=out.slice(0,3).join(' ');if(risk.length)t+=` Watch out: ${risk[0]}.`;return t}
 /* ---------- math ---------- */
 function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
-function pOver(s,mu,L,mins,raw){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind==='nb'){let k=d.k;if(d.kt&&mins!=null){let i=0;while(i<d.tiers.length-2&&mins>=d.tiers[i+1])i++;k=d.kt[i]}const p=k/(k+mu),n=Math.floor(L);let pmf=Math.exp(k*Math.log(p)),c=0;for(let x=0;x<=n;x++){c+=pmf;pmf*=(x+k)/(x+1)*(1-p)}let r=Math.min(1,Math.max(0,1-c));
+/* whole-number line: landing on it is a push (voided), so use P(over | no push) */
+function pOver(s,mu,L,mins,raw){const po=pOver0(s,mu,L,mins,raw);if(D.disp[s].kind!=='nb'||Math.abs(L-Math.round(L))>1e-9)return po;const ge=pOver0(s,mu,L-.5,mins,raw);return po/Math.max(1e-9,po+(1-ge))}
+function pOver0(s,mu,L,mins,raw){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind==='nb'){let k=d.k;if(d.kt&&mins!=null){let i=0;while(i<d.tiers.length-2&&mins>=d.tiers[i+1])i++;k=d.kt[i]}const p=k/(k+mu),n=Math.floor(L);let pmf=Math.exp(k*Math.log(p)),c=0;for(let x=0;x<=n;x++){c+=pmf;pmf*=(x+k)/(x+1)*(1-p)}let r=Math.min(1,Math.max(0,1-c));
  if(d.pa!=null&&!raw){const q=Math.min(1-1e-4,Math.max(1e-4,r));r=1/(1+Math.exp(-(d.pa*Math.log(q/(1-q))+d.pb)))}return r}
  const sd=d.a+d.b*mu;return .5*(1-erf((L-mu)/(sd*Math.SQRT2)))}
 const sdF=mu=>{const d=D.disp.FPTS;return d.a+d.b*mu};

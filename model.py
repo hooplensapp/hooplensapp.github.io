@@ -90,6 +90,20 @@ def _k(disp, mu, minutes):
 
 
 def prob_over(disp, mu, line, minutes=None, calibrated=True):
+    """P(over the line). On a whole-number line (e.g. 4) landing exactly on it is a push: PrizePicks voids
+    the pick and books refund it. So there it returns P(over | not a push) = P(X>L) / (P(X>L) + P(X<L)),
+    which is the probability that matters for winning the pick (otherwise pushes count as Less/Under wins)."""
+    line = np.asarray(line, float)
+    po = _prob_over(disp, mu, line, minutes, calibrated)
+    whole = np.isclose(line, np.round(line))
+    if disp["kind"] == "nb" and np.any(whole):
+        p_ge = _prob_over(disp, mu, line - 0.5, minutes, calibrated)  # P(X >= L)
+        cond = po / np.clip(po + (1 - p_ge), 1e-9, None)
+        po = np.where(whole, cond, po)
+    return po
+
+
+def _prob_over(disp, mu, line, minutes=None, calibrated=True):
     mu = np.clip(np.asarray(mu, float), 0.05, None)
     line = np.asarray(line, float)
     if disp["kind"] == "nb":
