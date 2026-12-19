@@ -74,6 +74,7 @@ def parse(js):
             prow.append(dict(SEASON_ID="2" + season_of(date)[:4], ESPN_ID=str(ath.get("id")), PLAYER_NAME=ath.get("displayName"),
                              TEAM_ID=None, TEAM_ABBREVIATION=tri, TEAM_NAME=tri, GAME_ID=gid, GAME_DATE=date, MATCHUP=matchup,
                              WL=wl, MIN=mins, POSITION=pos[-1:] if pos else "", JERSEY=ath.get("jersey", ""),
+                             STARTER=(1 if a.get("starter") else 0) if "starter" in a else None,
                              PLUS_MINUS=num("plusMinus"), SOURCE="espn", **r))
         tm = tot.pop("MIN")
         trow.append(dict(SEASON_ID="2" + season_of(date)[:4], TEAM_ID=None, TEAM_ABBREVIATION=tri, TEAM_NAME=tri, GAME_ID=gid,

@@ -1,6 +1,8 @@
 """Per-stat gradient-boosted models + calibrated outcome distributions.
 
 Mean: HistGradientBoosting (Poisson loss for counting stats, squared error for MIN / fantasy pts).
+Minutes: after the MIN model, each team's projected rotation is scaled UP (never down, at most +15%) when it
+         sums to less than the minutes such a rotation really plays (~241 incl. overtime, fit on unseen games).
 Spread: negative binomial for counting stats (dispersion fit on a held-out slice),
         normal with mean-dependent sigma for MIN and FPTS.
 That gives P(over line), floor (10th pct) and ceiling (90th pct) for every projection.
@@ -134,10 +136,54 @@ def baseline(df, target):
     return sum(df[f"{p}_L10"] for p in parts)
 
 
+ROT_MIN = 5.0   # projected minutes from which a player counts toward his team's rotation pool
+# Only ever scale UP. A pool that projects short (teammates out) really does hand its minutes to whoever
+# is left. Scaling DOWN would trust that everyone in tonight's pool plays, and the pool can hold players who
+# sit without being on the injury report (DNP-coach's decision, late scratches). On a production-like
+# roster that cost more than it gained.
+RENORM_CLIP = (1.0, 1.15)
+
+
+def _team_key(df):
+    return df["GAME_ID"].astype(str) + "|" + df["TEAM"].astype(str)
+
+
+def _rot_sums(df, mu, actual=None):
+    rot = np.asarray(mu, float) >= ROT_MIN
+    key = _team_key(df)
+    s = pd.Series(np.where(rot, mu, 0.0), index=df.index).groupby(key).transform("sum").values
+    if actual is None:
+        return rot, s
+    a = pd.Series(np.where(rot, actual, 0.0), index=df.index).groupby(key).transform("sum").values
+    return rot, s, a
+
+
+def _fit_renorm(df, mu, actual):
+    """A team only has 240 minutes. On unseen games, regress the rotation's actual minutes on the
+    model's projected rotation total (one point per team game): slope < 1 = pull totals toward
+    what a rotation really gets."""
+    rot, s, a = _rot_sums(df, mu, actual)
+    g = pd.DataFrame({"k": _team_key(df).values, "s": s, "a": a}).drop_duplicates("k")
+    g = g[g["s"] > 0]
+    b, c = np.polyfit(g["s"], g["a"], 1)
+    return float(c), float(b)
+
+
+def renorm_minutes(df, mu, coef):
+    if coef is None:
+        return np.asarray(mu, float)
+    mu = np.asarray(mu, float)
+    rot, s = _rot_sums(df, mu)
+    f = np.clip((coef[0] + coef[1] * s) / np.maximum(s, 1.0), *RENORM_CLIP)
+    return np.where(rot, mu * f, mu)
+
+
 class Predictor:
-    def __init__(self, features, targets=TARGETS):
+    def __init__(self, features, targets=TARGETS, min_renorm=True):
         self.features, self.targets = list(features), list(targets)
         self.models, self.disp = {}, {}
+        self.min_renorm = min_renorm
+        self.renorm = None
 
     def fit(self, df, calib_frac=0.12, verbose=True):
         df = df[df["MIN"] > 0].sort_values("GAME_DATE")
@@ -153,9 +199,13 @@ class Predictor:
         # model goes without it, the final model (refit on everything) still uses it.
         tr_feats = live(tr)
         ca_min = None
+        self.renorm = None
         for t in self.targets:  # MIN comes first, so its projection can set each player's tier
             m = _hgb(t).fit(tr[tr_feats], tr[t])
             mu = np.clip(m.predict(ca[tr_feats]), 0, None)
+            if t == "MIN" and self.min_renorm and {"GAME_ID", "TEAM"} <= set(ca.columns):
+                self.renorm = _fit_renorm(ca, mu, ca["MIN"].values)
+                mu = renorm_minutes(ca, mu, self.renorm)
             self.disp[t] = _fit_dispersion(t, ca[t], mu)
             if t == "MIN":
                 ca_min = mu
@@ -168,9 +218,12 @@ class Predictor:
 
     def predict(self, df):
         out = pd.DataFrame(index=df.index)
+        coef = getattr(self, "renorm", None)     # older saved models have none: no team scaling
         for t in self.targets:
-            out[t] = np.clip(self.models[t].predict(df[self.features]), 0, None) \
-                if t != "FPTS" else self.models[t].predict(df[self.features])
+            p = self.models[t].predict(df[self.features])
+            if t == "MIN" and coef is not None and {"GAME_ID", "TEAM"} <= set(df.columns):
+                p = renorm_minutes(df, np.clip(p, 0, None), coef)   # whole slate in: teams are grouped here
+            out[t] = np.clip(p, 0, None) if t != "FPTS" else p
         return out
 
     def save(self, path=MODEL_DIR):

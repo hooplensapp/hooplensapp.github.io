@@ -11,6 +11,8 @@ Factor groups
   game script estimated team total, spread, blowout risk (overridable with real Vegas lines)
   lineup      minutes / usage missing from player's team and from opponent (injuries, rest)
   on/off      how the player's minutes / per-36 output moved when tonight's missing teammates sat before
+  minutes     starter history, minutes as starter vs bench, games since returning from an absence,
+              the coach's rotation depth and starters' minutes
   tracking    rebound chances, contested reb %, potential assists (as-of monthly snapshots)
   shot zones  player's zone profile x opponent FG% allowed by zone
 """
@@ -432,6 +434,72 @@ def player_features(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+START_POS = {"PG", "SG", "SF", "PF", "C", "G", "F"}
+RETURN_MISSED = 3     # a player back from missing >= this many team games in a row is 'returning'
+
+
+def started_flag(df: pd.DataFrame) -> pd.Series:
+    """1 = started, 0 = came off the bench, NaN = unknown (tonight / an ESPN row without the flag).
+    NBA.com box scores only fill POSITION for the five starters; ESPN rows carry STARTER instead."""
+    pos = df.get("POSITION", pd.Series(np.nan, index=df.index)).astype("string").str.strip()
+    nba = pos.isin(START_POS).astype(float)
+    espn = df.get("SOURCE", pd.Series(np.nan, index=df.index)).astype("string").eq("espn").fillna(False)
+    flag = nba.where(~espn, np.nan)
+    if "STARTER" in df:
+        flag = pd.to_numeric(df["STARTER"], errors="coerce").combine_first(flag)
+    played = pd.to_numeric(df["MIN"], errors="coerce") > 0
+    return flag.where(played, np.nan)
+
+
+def minutes_features(df: pd.DataFrame, g: pd.DataFrame) -> pd.DataFrame:
+    """Rotation / role features aimed at the minutes projection. All use prior games only, so tonight's
+    rows (MIN unknown) get exactly what a finished game's row had at tip-off.
+
+      START_*          starter history (last known, rate over 5 / 10 games) and minutes as starter vs bench
+      MISSED_BEFORE / RETURN_GAME / RETURN_ABSENCE   team games missed right before tonight, games since
+                       coming back from a >= 3-game absence (1 = first game back), length of that absence
+      T_ROT_DEPTH / T_STARTER_MIN   coach's rotation: team's 15+ minute players per game, starters' minutes (L10)
+    """
+    df = df.sort_values(["PLAYER_ID", "GAME_DATE"]).reset_index(drop=True)
+    key = df["PLAYER_ID"]
+    mins = df["MIN"].where(df["MIN"] > 0)
+    started = started_flag(df)
+    new = {}
+    prev = _shift(started, key)
+    new["START_L1"] = prev.groupby(key, sort=False).ffill()           # last known starter flag
+    new["START_RATE_L5"] = _roll(started, key, 5)
+    new["START_RATE_L10"] = _roll(started, key, 10)
+    new["MIN_START_EWM"] = _ewm(mins.where(started == 1), key, 8)
+    new["MIN_BENCH_EWM"] = _ewm(mins.where(started == 0), key, 8)
+    new["MIN_ROLE_EXP"] = np.where(new["START_L1"] == 1, new["MIN_START_EWM"], new["MIN_BENCH_EWM"])
+    new["MIN_ROLE_EXP"] = pd.Series(new["MIN_ROLE_EXP"], index=df.index).fillna(df.get("MIN_EWM8"))
+
+    # games missed right before tonight (same team and season), ramp-up after returning
+    gn = df["GAME_NUM"] if "GAME_NUM" in df else pd.Series(np.nan, index=df.index)
+    same = (df["TEAM"] == _shift(df["TEAM"], key)) & (df["SEASON"] == _shift(df["SEASON"], key))
+    missed = (gn - _shift(gn, key) - 1).where(same).clip(lower=0)
+    new["MISSED_BEFORE"] = missed.fillna(0).clip(upper=30)
+    back = (missed >= RETURN_MISSED).astype(int)
+    stint = back.groupby(key, sort=False).cumsum()
+    k = df.groupby([key, stint], sort=False).cumcount() + 1
+    seen = stint > 0
+    new["RETURN_GAME"] = k.where(seen, 99).clip(upper=15).astype(float)
+    new["RETURN_ABSENCE"] = missed.where(back == 1).groupby([key, stint], sort=False).ffill().where(seen, 0).fillna(0).clip(upper=82)
+    out = pd.concat([df, pd.DataFrame(new, index=df.index)], axis=1)
+
+    # coach's rotation shape, per team game, rolled over the team's previous 10 games
+    played = out[out["MIN"] > 0].assign(_ST=started[out["MIN"] > 0].values)
+    tg = played.groupby(["TEAM", "GAME_ID"]).agg(_DEPTH=("MIN", lambda m: (m >= 15).sum()))
+    st_min = played[played["_ST"] == 1].groupby(["TEAM", "GAME_ID"])["MIN"].mean().rename("_STMIN")
+    tg = tg.join(st_min)
+    seq = g[["TEAM", "GAME_ID", "GAME_DATE"]].drop_duplicates(["TEAM", "GAME_ID"]).merge(
+        tg.reset_index(), on=["TEAM", "GAME_ID"], how="left").sort_values(["TEAM", "GAME_DATE"]).reset_index(drop=True)
+    seq["T_ROT_DEPTH"] = _roll(seq["_DEPTH"], seq["TEAM"], 10)
+    seq["T_STARTER_MIN"] = _roll(seq["_STMIN"], seq["TEAM"], 10)
+    out = out.merge(seq[["TEAM", "GAME_ID", "T_ROT_DEPTH", "T_STARTER_MIN"]], on=["TEAM", "GAME_ID"], how="left")
+    return out
+
+
 # ------------------------------------------------------------------ assemble
 def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
           vegas: pd.DataFrame | None = None) -> pd.DataFrame:
@@ -482,6 +550,7 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
     df["EST_SPREAD"] = df["EST_OPP_PTS"] - df["EST_TEAM_PTS"]
     df["BLOWOUT_RISK"] = df["EST_SPREAD"].abs()
     df["REST_ADV"] = df["REST_DAYS"] - df["OPP_REST_DAYS"]
+    df = minutes_features(df, g)
     # Interactions the trees benefit from seeing directly
     df["USG_BOOST"] = df["MISS_USG"] * df["USG_PER36"] / 36
     df["USG_BOOST_FRESH"] = df["MISS_USG_FRESH"] * df["USG_PER36"] / 36
@@ -506,7 +575,7 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
 NON_FEATURES = {"JERSEY", "SEASON_ID", "PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "TEAM_NAME",
                 "GAME_ID", "GAME_DATE", "MATCHUP", "WL", "VIDEO_AVAILABLE", "SEASON", "TEAM", "OPP",
                 "POS", "SEASON_TYPE", "FANTASY_PTS", "PLUS_MINUS", "FG_PCT", "FG3_PCT", "FT_PCT",
-                "PF", "FUTURE", "NICKNAME"}
+                "PF", "FUTURE", "NICKNAME", "STARTER", "SOURCE"}
 
 
 def feature_columns(df: pd.DataFrame) -> list[str]:
