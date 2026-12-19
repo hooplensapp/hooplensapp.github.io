@@ -42,7 +42,7 @@ jobs:
           [[ "$START" =~ ^[0-9]{4}$ && "$END" =~ ^[0-9]{4}$ ]] || { echo "::error::start/end must be 4-digit years"; exit 1; }
 
       - name: Download and merge match data (Sackmann + tennis-data.co.uk)
-        run: python -m tennis.fetch_data --start "$START" --end "$END" --out data/tennis/matches.csv.gz --cache /tmp/tennis_raw
+        run: python -m tennis.fetch_data --start "$START" --end "$END" --out data/tennis/matches.csv.gz --cache /tmp/tennis_raw --no-tdata --skip-itf
 
       - name: Walk-forward backtest
         continue-on-error: true   # keep the data even if the backtest breaks

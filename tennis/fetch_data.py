@@ -25,6 +25,7 @@ import io
 import math
 import re
 import sys
+import os
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -51,8 +52,11 @@ SACK_STAT_MAP = {"ace": "ace", "df": "df", "svpt": "svpt", "1stIn": "first_in",
                  "bpSaved": "bp_saved", "bpFaced": "bp_faced"}
 
 # --------------------------------------------------------------------------- sources
-SACK_ATP = "https://raw.githubusercontent.com/JeffSackmann/tennis_atp/master/"
-SACK_WTA = "https://raw.githubusercontent.com/JeffSackmann/tennis_wta/master/"
+# The original GitHub repos now 404; a public mirror of the same files lives on Hugging Face.
+# Override with HL_SACK_BASE if it moves again. License: CC BY-NC-SA 4.0 (research/backtest use).
+SACK_BASE = os.environ.get("HL_SACK_BASE", "https://huggingface.co/datasets/Aneeshers/tennis-sackmann-archive/resolve/main/")
+SACK_ATP = SACK_BASE + "atp/"
+SACK_WTA = SACK_BASE + "wta/"
 TDATA = "http://www.tennis-data.co.uk/"
 
 SACKMANN_SOURCES = [
