@@ -174,6 +174,9 @@ body{background:radial-gradient(1100px 420px at 50% -230px,rgba(180,77,255,.22),
 .ai{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#ece6ff;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:12px}
 .ai i{font:800 10px var(--d);letter-spacing:.8px;color:#1a0b1a;background:var(--grad);border-radius:5px;padding:2px 5px;flex:none;margin-top:1px;font-style:normal}
 .ring circle+circle{transition:stroke-dasharray .7s ease}
+/* team pill */
+.tm{display:inline-block;font:800 10.5px/1 var(--d);letter-spacing:.6px;color:#fff;padding:3px 6px 3px;border-radius:5px;vertical-align:1px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.sub .vs{color:var(--tx);font-weight:600}
 /* research */
 .hr button{background:var(--s2);border-radius:10px;padding:7px 4px;text-align:center;border:1px solid transparent}.hr button.on{border-color:var(--ac);background:rgba(180,77,255,.1)}
 .hr button b{display:block;font:700 13px var(--d)}.hr button span{font-size:10px;color:var(--mu);font-weight:600}
@@ -242,6 +245,7 @@ function pick(p,s,L,m){const mu=p.proj[s],po=pOver(s,mu,L,p.proj.MIN),b0=src(p,s
 const pct=v=>Math.round(v*100)+'%',odd=o=>o==null?'':(o>0?'+':'')+o;
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 const TC={ATL:['#E03A3E','#26282A'],BOS:['#007A33','#BA9653'],BKN:['#2b2b2b','#000'],CHA:['#1D1160','#00788C'],CHI:['#CE1141','#000'],CLE:['#860038','#FDBB30'],DAL:['#00538C','#002B5E'],DEN:['#0E2240','#FEC524'],DET:['#C8102E','#1D42BA'],GSW:['#1D428A','#FFC72C'],HOU:['#CE1141','#000'],IND:['#002D62','#FDBB30'],LAC:['#C8102E','#1D428A'],LAL:['#552583','#FDB927'],MEM:['#5D76A9','#12173F'],MIA:['#98002E','#F9A01B'],MIL:['#00471B','#EEE1C6'],MIN:['#0C2340','#78BE20'],NOP:['#0C2340','#C8102E'],NYK:['#006BB6','#F58426'],OKC:['#007AC1','#EF3B24'],ORL:['#0077C0','#000'],PHI:['#006BB6','#ED174C'],PHX:['#1D1160','#E56020'],POR:['#E03A3E','#000'],SAC:['#5A2D81','#63727A'],SAS:['#3a3f44','#000'],TOR:['#CE1141','#000'],UTA:['#3E2680','#79A3DC'],WAS:['#002B5C','#E31837']};
+const tpill=t=>{const c=TC[t]||[`hsl(${hue(t)} 45% 35%)`,'#111'];return `<span class="tm" style="background:linear-gradient(120deg,${c[0]},${c[1]})">${esc(t)}</span>`};
 const av=(p,side)=>{const c=TC[p.team]||[`hsl(${hue(p.team)} 45% 32%)`,'#111'];return `<div class="av2 ${side||''}"><div class="face" style="background:linear-gradient(150deg,${c[0]},${c[1]})">${esc(p.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div><span class="pos">${esc(p.pos)}</span>${p.jersey?`<span class="num">#${esc(p.jersey)}</span>`:''}${p.status?`<span class="inj" title="${esc(p.status)}">${esc(p.status[0])}</span>`:''}</div>`};
 function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!=='UNDER';
  const hr=(()=>{const a=p.games.slice(-10).filter(x=>x[s]!=null);return a.length?a.filter(x=>x[s]>L).length/a.length:null})();
@@ -271,7 +275,7 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
   const ws=S.mode==='proj'?[]:why(p,S.stat,L,k.side);if(S.mode!=='proj'&&k.edge>CAP)ws.unshift(['Line looks off · check news',false]);
   if(b&&b.dfs&&b.rl!=null&&b.rl!==b.line)ws.unshift([`Books at ${b.rl}`,'mk']);
   return `<button class="card play glow" data-id="${p.id}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${p.mine?'<span class="star">★</span> ':''}${esc(p.name)}</div>
-  <div class="sub">${p.home?'vs':'@'} ${esc(p.opp)} · ${b?esc(bkn(b.book))+(b.dfs?'':' '+odd(k.side==='OVER'?b.over:b.under)):'proj '+p.proj[S.stat].toFixed(1)}</div></div>
+  <div class="sub">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${b?(b.dfs?` · proj ${p.proj[S.stat].toFixed(1)}`:' · '+esc(bkn(b.book))+' '+odd(k.side==='OVER'?b.over:b.under)):' · proj '+p.proj[S.stat].toFixed(1)}</div></div>
   <div class="side">${S.mode==='proj'?`<div class="call">${p.proj[S.stat].toFixed(1)}</div><div class="conf">${LAB[S.stat]}</div>`:
   `<div class="call ${cls}">${sideW(k.side)} ${L}${k.edge>=PLAY?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
   <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}</div>`}</div>${ws.length?`<div class="why" style="grid-column:2/-1">${ws.map(w=>`<span class="${w[1]==='mk'?'mk':w[1]?'':'neg'}">${esc(w[0])}</span>`).join('')}</div>`:''}</button>`};
@@ -386,7 +390,7 @@ function drawSheet(p,stat){const L=sheetLine??defL(p,stat),mu=p.proj[stat],k=pic
  const c=p.ctx,dv=c.dvp[stat]??c.dvp.FPTS,col=k.side==='OVER'?'#29f3dd':'#ff3d7f',R=38,C=2*Math.PI*R;
  const sh=Math.max(1,...p.share.map(s=>s.v));
  $('#sheetin').innerHTML=`<div class="grab"></div>
- <div class="ph">${av(p,k.side==='OVER'?'o':'u')}<div><h2>${esc(p.name)}</h2><div class="sub">${({G:'Guard',F:'Forward',C:'Center'})[p.pos]||esc(p.pos)} · ${esc(p.team)} ${p.home?'vs':'@'} ${esc(p.opp)} · ${esc(p.date)}</div></div><button class="x" id="sx" style="margin-left:auto" aria-label="Close">×</button></div>
+ <div class="ph">${av(p,k.side==='OVER'?'o':'u')}<div><h2>${esc(p.name)}</h2><div class="sub" style="margin-top:5px">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span> · ${({G:'Guard',F:'Forward',C:'Center'})[p.pos]||esc(p.pos)} · ${esc(p.date)}</div></div><button class="x" id="sx" style="margin-left:auto" aria-label="Close">×</button></div>
  <div class="chips">${ORDER.map(s=>`<button class="chip ${s===stat?'on':''}" data-ss="${s}">${short(s)}</button>`).join('')}</div>
  <div class="card box"><div class="proj"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="${R}" stroke="#18122a" stroke-width="9" fill="none"/>
  <circle cx="46" cy="46" r="${R}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="0 ${C}" data-dash="${C*k.prob} ${C}" transform="rotate(-90 46 46)"/>
