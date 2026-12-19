@@ -1,6 +1,7 @@
 """Results tracker.
 
-  * Prop picks: every `props` run is logged (line, odds, model probability, pick, edge).
+  * Prop picks: the day's first `props` run is the official card, locked at its price (merge_day);
+    later runs only drop scratched players, add lines posted later, and record closing prices.
     `grade` checks them against real box scores: record, win %, units won (ROI),
     and calibration (does a 60% pick actually win ~60%?).
   * Projections: every `project` / `startsit` / `props` run logs all projections.
@@ -156,8 +157,8 @@ def fit_blend(graded, min_picks=300):
 
 
 def clear_day(date):
-    """Drop picks already logged for this date, so the latest run (e.g. the 6 pm scratch check)
-    is the night's official card: scratched or downgraded players fall off the record."""
+    """Drop every pick logged for this date. No longer used by `props` (see merge_day: the first run of
+    the day is the official card); kept for manual clean-ups."""
     if not PICKS.exists():
         return 0
     old = pd.read_csv(PICKS)
@@ -167,9 +168,11 @@ def clear_day(date):
     return len(old) - len(keep)
 
 
-def log_picks(rows: pd.DataFrame):
-    """Latest pull wins: if a line moved since the earlier pull, the newer pick replaces the
-    older one, so each player+stat counts once per night in the record."""
+PICK_KEY = ["game_date", "player", "stat", "dfs", "pp_type"]   # one pick per key: sportsbook, PP, goblin, demon
+
+
+def _prep_rows(rows: pd.DataFrame) -> pd.DataFrame:
+    """Normalize a run's pick rows: logged_at stamp, dfs/pp_type columns, one goblin and one demon per player+stat."""
     rows = rows.copy()
     rows["logged_at"] = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
     if "dfs" not in rows:
@@ -182,15 +185,110 @@ def log_picks(rows: pd.DataFrame):
     if alt.any() and "edge" in rows:  # one goblin and one demon per player+stat: the rung with the best edge
         best = rows[alt].sort_values("edge", ascending=False).drop_duplicates(["game_date", "player", "stat", "pp_type"])
         rows = pd.concat([rows[~alt], best], ignore_index=True)
+    if "game_date" in rows:
+        rows["game_date"] = pd.to_datetime(rows["game_date"]).dt.strftime("%Y-%m-%d")
+    return rows
+
+
+def _read_picks() -> pd.DataFrame:
+    if not PICKS.exists():
+        return pd.DataFrame(columns=PICK_KEY)
+    old = pd.read_csv(PICKS)   # older logs have no pp_type column: their PrizePicks rows are standard lines
+    old["dfs"] = old["dfs"].fillna(False).astype(bool) if "dfs" in old else False
+    old["pp_type"] = _pp_types(old)
+    old["game_date"] = pd.to_datetime(old["game_date"]).dt.strftime("%Y-%m-%d")
+    return old
+
+
+def log_picks(rows: pd.DataFrame):
+    """Upsert picks (latest wins per key). The nightly `props` run uses merge_day instead, which never
+    re-prices a pick that's already logged; this stays for tools/tests that want a plain upsert."""
+    rows = _prep_rows(rows)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    if PICKS.exists():  # older logs have no pp_type column: their PrizePicks rows are standard lines
-        old = pd.read_csv(PICKS)
-        old["dfs"] = old["dfs"].fillna(False).astype(bool) if "dfs" in old else False
-        old["pp_type"] = _pp_types(old)
-        rows = pd.concat([old, rows], ignore_index=True)
-    rows = rows.drop_duplicates(["game_date", "player", "stat", "dfs", "pp_type"], keep="last")  # sportsbook, PP, goblin, demon can coexist
+    if PICKS.exists():
+        rows = pd.concat([_read_picks(), rows], ignore_index=True)
+    rows = rows.drop_duplicates(PICK_KEY, keep="last")  # sportsbook, PP, goblin, demon can coexist
     rows.to_csv(PICKS, index=False)
     return rows
+
+
+def name_key(name) -> str:
+    """Loose player-name key for matching injury reports to logged picks (accents, punctuation, Jr./III)."""
+    import re
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z0-9 ]", "", s)
+    return " ".join(w for w in s.split() if w not in ("jr", "sr", "ii", "iii", "iv"))
+
+
+def day_picks(date) -> pd.DataFrame:
+    """Picks already logged for this game date."""
+    old = _read_picks()
+    return old[old["game_date"] == str(pd.to_datetime(date).date())].reset_index(drop=True)
+
+
+def key_of(r) -> tuple:
+    """The dedupe key of a pick row (dict / Series / namedtuple)."""
+    g = (lambda c: r[c]) if isinstance(r, (dict, pd.Series)) else (lambda c: getattr(r, c))
+    t = g("pp_type")
+    t = "" if t is None or (isinstance(t, float) and np.isnan(t)) else str(t)
+    return (str(pd.to_datetime(g("game_date")).date()), str(g("player")), str(g("stat")), bool(g("dfs")), t)
+
+
+def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close: dict | None = None) -> dict:
+    """The day's FIRST run is the official card: its picks are locked at the price we logged them at, so the
+    edge is on the record before the books move the line. Every later run that day may only
+      * remove picks for players now ruled out / projected under the minutes floor
+        (remove = {player name: reason}; matched loosely with name_key),
+      * add picks for keys (game_date, player, stat, dfs, pp_type) not logged yet - lines posted later -
+        at their current price,
+      * record the latest market price for a locked pick (close = {key: (p_market_close, close_line)}),
+        which is what CLV is measured against. Nothing else about a logged pick ever changes.
+    A newly logged pick's p_market_open / pick_open are its own logged price and side, so CLV is measured
+    from the price we locked in (see add_clv).
+    Returns dict(added, removed, kept, closed) - added/removed are DataFrames."""
+    d = str(pd.to_datetime(date).date())
+    old = _read_picks()
+    for c in ("p_market_close", "close_line", "close_at"):
+        if c not in old:
+            old[c] = np.nan
+    old["close_at"] = old["close_at"].astype(object)
+    today = old["game_date"] == d
+    # (a) removals: today's picks for players who are out now
+    rm_keys = {name_key(p): why for p, why in (remove or {}).items()}
+    gone = today & old["player"].map(name_key).isin(rm_keys)
+    removed = old[gone].copy()
+    removed["reason"] = removed["player"].map(lambda p: rm_keys[name_key(p)])
+    old = old[~gone].reset_index(drop=True)
+    have = {key_of(r) for r in old.to_dict("records")}
+    # (b) additions: only keys we haven't logged
+    added = pd.DataFrame()
+    if rows is not None and len(rows):
+        new = _prep_rows(rows)
+        new = new[~new["player"].map(name_key).isin(rm_keys)]
+        new = new[[key_of(r) not in have for r in new.to_dict("records")]]
+        new = new.drop_duplicates(PICK_KEY, keep="last")
+        if len(new):
+            new = new.copy()
+            if "p_market" in new:
+                new["p_market_open"] = new["p_market"]      # CLV starts from the price we logged at
+            if "pick" in new:
+                new["pick_open"] = new["pick"]
+            added = new
+    # (c) closing prices for locked picks (never their line / odds / probabilities / side)
+    closed = 0
+    if close:
+        stamp = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
+        for i, r in enumerate(old.to_dict("records")):
+            k = key_of(r)
+            if k in close and close[k] is not None and close[k][0] is not None:
+                p, ln = close[k]
+                old.at[i, "p_market_close"], old.at[i, "close_line"], old.at[i, "close_at"] = round(float(p), 3), ln, stamp
+                closed += 1
+    out = pd.concat([old, added], ignore_index=True) if len(added) else old
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out.to_csv(PICKS, index=False)
+    return dict(added=added, removed=removed, kept=int((out["game_date"] == d).sum() - len(added)), closed=closed)
 
 
 def _pp_types(df):
@@ -242,18 +340,28 @@ CLV_EPS = 0.005  # a market move under half a percentage point counts as "no mov
 
 
 def add_clv(g):
-    """Closing-line value: did the sportsbooks' price move toward our pick between the 3 pm pull (open)
-    and the 6 pm re-pull (latest)? Both prices are the market's fair P(over) at the pick's own line.
+    """Closing-line value: did the sportsbooks' price move toward our pick after we logged it?
+    Both prices are the market's fair P(over) at the pick's own (locked) line.
+      open  = p_market_open: the market price when the pick was logged (the locked noon card);
+              picks logged before that column existed use their logged p_market once they have a close
+      close = p_market_close: the latest price a later run saw for that line (6 pm scratch check, reruns);
+              older logs have no close column - their p_market was the 6 pm price
       clv      = move toward the pick's side, in implied probability (+0.03 = books moved 3 points our way)
-      clv_beat = 1 moved our way, 0 moved against, empty = no move / no 6 pm price
-    The side is the one we'd have published at 3 pm (pick_open) when known, so a pick that flipped
-    because of the move doesn't get credit for it."""
+      clv_beat = 1 moved our way, 0 moved against, empty = no move / no later price
+    The side is the one we logged (pick_open) when known, so a pick that would flip after the move
+    doesn't get credit for it."""
     g = g.copy()
     if not {"p_market_open", "p_market"} <= set(g.columns):
         g["clv"], g["clv_beat"] = np.nan, np.nan
         return g
     side = g["pick_open"].fillna(g["pick"]) if "pick_open" in g else g["pick"]
-    mv = pd.to_numeric(g["p_market"], errors="coerce") - pd.to_numeric(g["p_market_open"], errors="coerce")
+    pm = pd.to_numeric(g["p_market"], errors="coerce")
+    opn, close = pd.to_numeric(g["p_market_open"], errors="coerce"), pm
+    if "p_market_close" in g:
+        pc = pd.to_numeric(g["p_market_close"], errors="coerce")
+        close = pc.fillna(pm)
+        opn = opn.where(opn.notna() | pc.isna(), pm)   # locked before p_market_open was stored: its logged price
+    mv = close - opn
     g["clv"] = np.where(side == "OVER", mv, -mv).round(4)
     g["clv_beat"] = np.where(g["clv"].isna() | (g["clv"].abs() < CLV_EPS), np.nan, (g["clv"] > 0).astype(float))
     return g

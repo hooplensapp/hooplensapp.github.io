@@ -31,6 +31,52 @@ from features import build, feature_columns, prep_player_logs, team_games
 from model import Predictor, backtest, implied_over, prob_over, quantile
 
 MIN_PLAY_MINUTES = 18   # bench players' stats are mostly noise: no picks below this
+LOCK_AT = (18, 50)      # 6:50 pm ET: games tipping off - the record for the slate is frozen after this
+
+
+def picks_locked(date, now=None):
+    """True once the slate's record is frozen (dates before today, or today after 6:50 pm ET).
+    HL_LOCK_OVERRIDE=1 bypasses the clock - for tests / offline end-to-end runs only, never the nightly job."""
+    if os.environ.get("HL_LOCK_OVERRIDE", "").strip() == "1":
+        return False
+    now = now or pd.Timestamp.now(tz="America/New_York")
+    today = now.strftime("%Y-%m-%d")
+    return str(date) < today or (str(date) == today and (now.hour, now.minute) >= LOCK_AT)
+
+
+def lock_updates(date, logged, pred, outs, mkt_now, disp):
+    """What a later run may change about the day's locked card (see tracker.merge_day):
+      remove = {player: reason} for logged players now Out/Doubtful (injury report or --out) or projected
+               under MIN_PLAY_MINUTES,
+      close  = {pick key: (market P(over) at the LOCKED line now, current line)} for closing-line value.
+    mkt_now = {key: (stat, minutes, line now, book line, book over, book under)} from this run."""
+    out_keys = {}
+    for n, why in outs:
+        out_keys.setdefault(tracker.name_key(n), why)
+    mins = {}
+    if pred is not None and len(pred):
+        mins = {tracker.name_key(n): float(m) for n, m in zip(pred["PLAYER_NAME"], pred["MIN"])}
+    remove, close = {}, {}
+    for pl in logged["player"].unique() if len(logged) else []:
+        k = tracker.name_key(pl)
+        if k in out_keys:
+            remove[pl] = out_keys[k]
+        elif k in mins and mins[k] < MIN_PLAY_MINUTES:
+            remove[pl] = f"projected {mins[k]:.0f} min"
+    for r in logged.to_dict("records") if len(logged) else []:
+        if r["player"] in remove:
+            continue
+        key = tracker.key_of(r)
+        if key not in mkt_now:
+            continue
+        stat, pmin, now_line, rl, ro, ru = mkt_now[key]
+        try:
+            p = book_p_over(disp[stat], float(r["line"]), rl, ro, ru, pmin)
+        except Exception:  # noqa: BLE001
+            p = None
+        if p is not None:
+            close[key] = (p, now_line)
+    return remove, close
 
 
 def norm(name: str) -> str:
@@ -164,7 +210,7 @@ def make_dashboard(df, model, props=None, roster=(), path=None, scoring=DEFAULT_
 
 
 def line_move(disp, r, dfs, minutes):
-    """Sportsbook movement since the 3 pm pull, read at this row's own line:
+    """Sportsbook movement since the first pull, read at this row's own line:
     dl = change in the book line, dp = change in the books' fair P(over this line). None if no 6 pm price."""
     ol = _num(getattr(r, "open_line", None))
     if ol is None or disp is None:
@@ -319,7 +365,7 @@ def main():
             pred["PLAYER_NAME"] = fut["PLAYER_NAME"].values
             pred["GAME_DATE"] = pd.to_datetime(fut["GAME_DATE"]).dt.strftime("%Y-%m-%d").values
             mp = match_names(pr["player"], pred["PLAYER_NAME"].unique())
-            rows = []
+            rows, mkt_now = [], {}
             for r in pr.itertuples():
                 stat = str(r.stat).upper()
                 p = mp[r.player]
@@ -341,7 +387,7 @@ def main():
                     rows.append(dict(player=p, stat=stat, line=r.line, pp_type=kind,
                                      note="skipped: no sportsbook line to price this goblin/demon")); continue
                 side, pprob, edge, odds, pmkt, pblend = tracker.make_pick(po, oo, uo, dfs, pm=pm, pp_type=kind)
-                # the 3 pm (opening) sportsbook price for the same line: closing-line value at grading
+                # the opening (first-pull) sportsbook price for the same line - merge_day replaces it with the logged price for new picks
                 pmo = pick_open = None
                 if _num(getattr(r, "open_line", None)) is not None:
                     pmo = book_p_over(model.disp[stat], r.line, r.open_line, getattr(r, "open_over", None),
@@ -351,6 +397,11 @@ def main():
                                                       getattr(r, "open_under", None) if not dfs else None,
                                                       dfs, pm=pmo, pp_type=kind)[0]
                 gd = pred.loc[pred.PLAYER_NAME == p, "GAME_DATE"].iloc[0]
+                # this run's market for the key: a later run prices the locked pick's line with it (CLV)
+                mk = (r.line, oo, uo) if not dfs else (getattr(r, "ref_line", None), getattr(r, "ref_over", None),
+                                                       getattr(r, "ref_under", None))
+                mkt_now.setdefault(tracker.key_of(dict(game_date=gd, player=p, stat=stat, dfs=dfs, pp_type=kind)),
+                                   (stat, pmin, float(r.line), *mk))
                 rows.append(dict(game_date=gd, player=p, stat=stat, line=float(r.line),
                                  over_odds=oo, under_odds=uo, projection=round(mu, 1),
                                  p_over=round(po, 3), p_market=round(pmkt, 3), p_blend=round(pblend, 3),
@@ -364,19 +415,10 @@ def main():
             print(res.drop(columns=["over_odds", "under_odds"], errors="ignore").to_string(index=False))
             res.to_csv(OUT_DIR / f"props_{a.date}.csv", index=False)
             ok = res[res["pick"].notna()] if "pick" in res else res.iloc[0:0]
-            now = pd.Timestamp.now(tz="America/New_York")
-            locked = str(a.date) <= now.strftime("%Y-%m-%d") and (now.hour, now.minute) >= (18, 50)
-            if locked:
+            if picks_locked(a.date):
                 print("Picks are locked after 6:50 pm ET (games tipping off) - record not changed.")
-                ok = ok.iloc[0:0]
-            elif len(ok):
-                dropped = tracker.clear_day(a.date)  # this run is tonight's official card
-                gone = dropped - len(ok)
-                if dropped:
-                    print(f"Replaced {dropped} earlier picks for {a.date}" + (f" ({gone} fewer now: scratches / minute changes)" if gone > 0 else ""))
-            if len(ok):
-                tracker.log_picks(ok)
-                print(f"Logged {len(ok)} picks to the tracker. Run `python main.py grade` after the games.")
+            else:
+                log_day(a.date, ok, pred, outs, mkt_now, model.disp)
     elif a.cmd == "grade":
         from features import add_composites
         players = add_composites(prep_player_logs(fetch.load("player_logs"), fetch.load("player_index")), a.scoring)
@@ -404,28 +446,59 @@ def main():
         run_demo(a.scoring)
 
 
+def log_day(date, ok, pred, manual_outs, mkt_now, disp):
+    """The day's first run is the official card (locked at its price); later runs merge into it."""
+    try:
+        import injuries
+        auto_out, _ = injuries.out_and_flags()
+    except Exception:  # noqa: BLE001
+        auto_out = []
+    outs = [(n, "marked out (--out)") for n in manual_outs] + [(n, "ruled Out/Doubtful (injury report)") for n in auto_out]
+    logged = tracker.day_picks(date)
+    remove, close = lock_updates(date, logged, pred, outs, mkt_now, disp)
+    m = tracker.merge_day(date, ok, remove, close)
+    if len(m["removed"]):
+        by = m["removed"].groupby(["player", "reason"])["stat"].apply(lambda x: ", ".join(map(str, x)))
+        print(f"Removed {len(m['removed'])} logged picks for {date}: " +
+              "; ".join(f"{pl} ({st}) - {why}" for (pl, why), st in by.items()))
+    if len(logged):
+        moved = 0
+        for r in logged.to_dict("records"):
+            k = tracker.key_of(r)
+            if r["player"] not in remove and k in mkt_now and float(mkt_now[k][2]) != float(r["line"]):
+                moved += 1
+        print(f"Card for {date} was logged earlier: {m['kept']} picks stay locked at their logged price"
+              + (f" ({moved} lines have moved since - the record keeps the logged line)" if moved else "")
+              + f", closing prices updated for {m['closed']}.")
+    if len(m["added"]):
+        print(f"Logged {len(m['added'])} {'new ' if len(logged) else ''}picks to the tracker"
+              + (" (lines posted since the first run)" if len(logged) else "")
+              + ". Run `python main.py grade` after the games.")
+    return m
+
+
 def move_pull(date, lines_file, books=None):
     """6 pm scratch-check run: re-pull only the games + markets that matter (plays with a 3%+ edge, and
     PrizePicks lines that differ from the books), within a budget slice so the month's credits last.
-    Opening (3 pm) prices are kept in open_* for line movement and closing-line value.
+    Opening (first-pull, ~noon) prices are kept in open_* for line movement and closing-line value.
     HL_MOVE_PULL=0 turns it off."""
     import odds
     from pathlib import Path
     if os.environ.get("HL_MOVE_PULL", "1").strip() == "0":
-        print("Line-movement pull off (HL_MOVE_PULL=0) - using the 3 pm lines.")
+        print("Line-movement pull off (HL_MOVE_PULL=0) - using the first-pull lines.")
         return
     f = Path(lines_file)
     if not f.exists():
         raise SystemExit(f"no lines file {f}")
     now = pd.Timestamp.now(tz="America/New_York")
-    if str(date) < now.strftime("%Y-%m-%d") or (str(date) == now.strftime("%Y-%m-%d") and (now.hour, now.minute) >= (18, 50)):
+    if picks_locked(date, now):
         raise SystemExit("picks are locked for this slate (after 6:50 pm ET) - a re-pull would change nothing")
     lines = pd.read_csv(f)
     if "event_id" not in lines or lines["event_id"].isna().all():
         raise SystemExit("this lines file predates game ids (pulled before this update) - nothing to re-pull")
     prev = OUT_DIR / f"props_{date}.csv"
     if not prev.exists():
-        raise SystemExit(f"no 3 pm picks file ({prev.name}) to see which lines matter")
+        raise SystemExit(f"no first-pull picks file ({prev.name}) to see which lines matter")
     res = pd.read_csv(prev)
     flagged = {}
     if "edge" in res:
@@ -460,7 +533,7 @@ def move_pull(date, lines_file, books=None):
     need = len(want)
     if budget < 1 or not want:
         print(f"Line-movement pull skipped: {remaining} credits left with {odds._days_left(date)} days to go "
-              f"(budget {budget} tonight, {need} game-markets wanted) - saving credits for the 3 pm pulls.")
+              f"(budget {budget} tonight, {need} game-markets wanted) - saving credits for the first pulls.")
         return
     plan = odds.move_plan(want, budget)
     cost = sum(len(v) for v in plan.values())
@@ -470,7 +543,7 @@ def move_pull(date, lines_file, books=None):
     merged, info = odds.merge_moves(lines, new, plan)
     merged.to_csv(f, index=False)
     merged.to_csv(OUT_DIR.parent / "props_today.csv", index=False)
-    print(f"  {info['rows']} fresh lines, {info['moved']} sportsbook prices moved since 3 pm, "
+    print(f"  {info['rows']} fresh lines, {info['moved']} sportsbook prices moved since the first pull, "
           f"{info['gone']} no longer posted (kept). Credits left: {left}")
 
 

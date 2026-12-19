@@ -94,8 +94,27 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
         ppbe = {t: round(pp_breakeven(t), 4) for t in ("standard", "goblin", "demon")}
     except Exception:  # noqa: BLE001
         ppbe = {"standard": 0.542}
+    try:
+        logged = logged_picks(slate_date)
+    except Exception as e:  # noqa: BLE001  a board extra: never break the board
+        print("logged-picks map skipped:", e)
+        logged = {}
     return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, slate_date=slate_date, meta=meta, rs=rs, corr=corr, ppbe=ppbe,
-                generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record())
+                generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record(), logged=logged)
+
+
+def logged_picks(date):
+    """{"Player|STAT|book" or "Player|STAT|pp": {"line", "side"}} for the slate's locked picks (standard lines
+    only: goblin/demon rungs are separate lines). The board says "Logged at X earlier" when the line moved."""
+    if not date:
+        return {}
+    import tracker
+    d = tracker.day_picks(date)
+    if not len(d):
+        return {}
+    d = d[~d["pp_type"].isin(tracker.ALT_TYPES)]
+    return {f"{r['player']}|{r['stat']}|{'pp' if r['dfs'] else 'book'}": dict(line=float(r["line"]), side=str(r["pick"]))
+            for r in d.to_dict("records") if pd.notna(r.get("line")) and pd.notna(r.get("pick"))}
 
 
 def slip_corr(hist, min_minutes=20):
@@ -291,7 +310,7 @@ def _proof(allg, plays):
             ll = lambda p: float(-(y * np.log(np.clip(p, 1e-4, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-4, 1))).mean())  # noqa: E731
             out["vs"] = dict(n=int(len(m)), model=round(ll(m["p_over"]), 4), market=round(ll(m["p_market"]), 4),
                              blend=round(ll(m["p_blend"]), 4) if "p_blend" in m and m["p_blend"].notna().all() else None)
-    # closing-line value: did the books' price move toward our side between 3 pm and 6 pm?
+    # closing-line value: did the books' price move toward our side between the noon pull and 6 pm?
     if "clv_beat" in plays:
         c = plays.assign(cb=pd.to_numeric(plays["clv_beat"], errors="coerce"),
                          cv=pd.to_numeric(plays["clv"], errors="coerce") if "clv" in plays else np.nan)

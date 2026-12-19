@@ -50,6 +50,7 @@ This pulls tonight's PRA and points lines, picks the smarter side for each, logs
 ## Results tracker (is it actually beating the books?)
 1. **Before games:** put tonight's real sportsbook lines in `props_today.csv`, one per row: `player,stat,line,over_odds,under_odds`. Odds are optional. Stats: PTS REB AST FG3M PRA PR PA RA STL BLK STOCKS TOV.
 2. Run `python main.py props --file props_today.csv`. It shows each pick and logs it.
+   **The day's first run is the official card:** its picks are locked at that line and price, even if the books move the line later. Later runs that day (the 6 pm scratch check, manual reruns) only remove picks for players now Out/Doubtful (injury report or `--out`) or projected under 18 minutes, add lines that weren't posted at the first run, and record the latest price for closing-line value (CLV: + means the books moved toward our pick after we logged it). Nothing changes after 6:50 pm ET. `HL_LOCK_OVERRIDE=1` skips that clock check; it's for tests and offline runs only, never the nightly job.
 3. **Next day:** run `python main.py update`, then `python main.py grade`.
 4. Open `output/tracker.html` to see your record, win %, units won and ROI. The page also breaks results down by stat and by how confident the model was, and shows how far off the projections were.
 
