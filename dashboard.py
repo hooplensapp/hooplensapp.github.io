@@ -217,7 +217,22 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
         print("logged-picks map skipped:", e)
         logged = {}
     return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, slate_date=slate_date, meta=meta, rs=rs, corr=corr, ppbe=ppbe,
-                generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record(), logged=logged)
+                generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record(), logged=logged,
+                tuning=load_tuning())
+
+
+def load_tuning():
+    """Self-tuning status written at grade time (tracker.write_tuning -> output/tuning.json): per-stat muted /
+    winning, minimum play edge, books-gap rank boost. Rebuilt from the graded file if the json is missing."""
+    try:
+        import tracker
+        t = tracker.load_tuning()
+        if not t and tracker.OUT_DIR.joinpath("tracker_graded.csv").exists():
+            t = tracker.tune(pd.read_csv(tracker.OUT_DIR / "tracker_graded.csv").pipe(tracker.add_gap))
+        return t or {}
+    except Exception as e:  # noqa: BLE001  a board extra: never break the board
+        print("self-tuning status skipped:", e)
+        return {}
 
 
 def logged_picks(date):
@@ -398,22 +413,59 @@ def research(hist, fut):
     return out
 
 
-def _proof(allg, plays):
+def _be(o):  # break-even win rate at the pick's odds
+    o = float(o)
+    return 100 / (o + 100) if o > 0 else -o / (-o + 100)
+
+
+def _hit(d):
+    """Win rate vs break-even with a 95% range, for decided plays (no pushes). None when empty."""
+    n = len(d)
+    if not n:
+        return None
+    wp = float((d["result"] == "win").mean())
+    bev = float(d["pick_odds"].map(_be).mean()) if "pick_odds" in d else 0.5238
+    half = 1.96 * np.sqrt(max(wp * (1 - wp), 0.2) / n)
+    gap = abs(wp - bev)
+    need = int(np.ceil(1.96 ** 2 * max(wp * (1 - wp), 0.2) / gap ** 2)) if gap > 0.005 else None
+    return dict(n=n, wp=round(wp, 4), be=round(bev, 4), lo=round(wp - half, 4), hi=round(wp + half, 4),
+                need=max(0, need - n) if need else None)
+
+
+def _gap_split(d):
+    """Books disagree vs agree: PrizePicks plays split by where the sportsbooks' line sat (tracker.add_gap)."""
+    import tracker
+    if "book_gap" not in d:
+        d = tracker.add_gap(d)
+    bg = pd.to_numeric(d["book_gap"], errors="coerce")
+    d = d[bg.notna()]
+    bg = bg[bg.notna()]
+    if not len(d):
+        return None
+    bk = bg.map(tracker.gap_bucket)
+    rows = [("agree", "Books agree (same line)", d[bg.abs() < 1e-9]),
+            ("disagree", "Books disagree, line on our side", d[bg > 1e-9])]
+    rows += [(lab, f"{lab}{'' if lab == '1 pt' else ' pts'} our way", d[bk == lab]) for lab in ("1 pt", "1.5–2", "2.5+")]
+    rows.append(("against", "Books lean the other way", d[bg < -1e-9]))
+    out = [dict(k=k, b=lab, **h) for k, lab, x in rows if (h := _hit(x))]
+    return out or None
+
+
+def _proof(allg, plays, gaps=True):
     """How do we know it isn't a coin flip? Scored every morning from graded results."""
-    def be(o):  # break-even win rate at the pick's odds
-        o = float(o)
-        return 100 / (o + 100) if o > 0 else -o / (-o + 100)
     out = {}
     d = plays[plays["result"] != "push"]
     n = len(d)
     if n:
-        wp = float((d["result"] == "win").mean())
-        bev = float(d["pick_odds"].map(be).mean()) if "pick_odds" in d else 0.5238
-        half = 1.96 * np.sqrt(max(wp * (1 - wp), 0.2) / n)
-        gap = abs(wp - bev)
-        need = int(np.ceil(1.96 ** 2 * max(wp * (1 - wp), 0.2) / gap ** 2)) if gap > 0.005 else None
-        out["hit"] = dict(n=n, wp=round(wp, 4), be=round(bev, 4), lo=round(wp - half, 4), hi=round(wp + half, 4),
-                          need=max(0, need - n) if need else None)
+        out["hit"] = _hit(d)
+        if gaps:
+            try:
+                gs = _gap_split(d)
+            except Exception as e:  # noqa: BLE001  a record extra: never break the record
+                print("books-gap split skipped:", e)
+                gs = None
+            if gs:
+                out["gap"] = gs
     # model vs market: whose probabilities were closer to what happened (every graded line, not just plays)
     m = allg.copy()
     for c in ("p_over", "p_market", "p_blend", "actual", "line"):
@@ -466,10 +518,16 @@ def load_record():
         e = pd.to_numeric(g["edge"], errors="coerce")
         g = g[(e >= PLAY_EDGE) & (e <= 0.15)]
     dfs = g["dfs"].fillna(False).astype(bool) if "dfs" in g else pd.Series(False, index=g.index)
+    try:
+        import tracker
+        g = tracker.add_gap(g)   # graded files from before the gap fields: derive them here
+    except Exception:  # noqa: BLE001
+        pass
+    gp = pd.to_numeric(g["book_gap"], errors="coerce") if "book_gap" in g else pd.Series(np.nan, index=g.index)
     picks = [dict(date=str(r.game_date), player=r.player, stat=r.stat, line=float(r.line), pick=r.pick,
                   prob=float(r.pick_prob), actual=_r(r.actual), result=r.result, units=round(float(r.units), 3),
-                  pp=bool(x))
-             for r, x in zip(g.itertuples(), dfs)]
+                  pp=bool(x), **({"gap": _n(gv, 1)} if pd.notna(gv) else {}))
+             for r, x, gv in zip(g.itertuples(), dfs, gp)]
     proof = {"all": _proof(allg, g)}
     if dfs.any():
         proof["pp"] = _proof(allg[allg["dfs"].fillna(False).astype(bool)], g[dfs])
@@ -477,7 +535,7 @@ def load_record():
         e = pd.to_numeric(alt_all["edge"], errors="coerce")
         ap = alt_all[(e >= PLAY_EDGE) & (e <= 0.15)]
         if len(ap):
-            proof["alt"] = _proof(alt_all, ap)
+            proof["alt"] = _proof(alt_all, ap, gaps=False)   # goblin/demon lines sit off the book line by design
     return {"picks": picks, "proof": proof}
 
 

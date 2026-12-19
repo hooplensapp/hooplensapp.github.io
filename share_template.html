@@ -67,10 +67,15 @@ function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!==
  if(c.spread!=null&&Math.abs(c.spread)>=10&&!over)o.push('Blowout risk');if(c.b2b&&!over)o.push('Back-to-back');
  return o.slice(0,2)}
 let picks=[];
+// self-tuning (output/tuning.json): stats that haven't beaten the break-even after enough plays, and plays under a
+// raised minimum edge, never make the Top 3 (so not the video or Discord either - both read top3.json from here)
+const TU=D.tuning||{},TS=TU.stats||{},ME=TU.min_edge||.03,GB=TU.gap_boost||0;
+const okT=(s,k)=>(TS[s]||{}).status!=='muted'&&(ME<=.03||k.edge>=ME);
+const gapOf=(b,k)=>b.dfs&&b.rl!=null?(k.side==='OVER'?b.rl-b.line:b.line-b.rl):0;
 // PrizePicks first (that's the audience); sportsbook lines only if there aren't 3 PrizePicks plays
-for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.pp||{})){const b=p.pp[s];const k=pick(p,s,b);if(k.edge<=.15)picks.push({p,s,b,k})}}
-if(picks.filter(x=>x.k.edge>=.03).length<3)for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];const k=pick(p,s,b);if(k.edge<=.15)picks.push({p,s,b,k})}}
-const rk=k=>k.edge+k.prob*.02;picks.sort((a,b)=>rk(b.k)-rk(a.k));const seen=new Set(),top=[];for(const x of picks){if(seen.has(x.p.id))continue;seen.add(x.p.id);top.push(x);if(top.length===3)break}
+for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.pp||{})){const b=p.pp[s];const k=pick(p,s,b);if(k.edge<=.15&&okT(s,k))picks.push({p,s,b,k})}}
+if(picks.filter(x=>x.k.edge>=.03).length<3)for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];const k=pick(p,s,b);if(k.edge<=.15&&okT(s,k))picks.push({p,s,b,k})}}
+const rk=x=>x.k.edge+x.k.prob*.02+(GB&&gapOf(x.b,x.k)>0?GB*Math.min(3,gapOf(x.b,x.k)):0);picks.sort((a,b)=>rk(b)-rk(a));const seen=new Set(),top=[];for(const x of picks){if(seen.has(x.p.id))continue;seen.add(x.p.id);top.push(x);if(top.length===3)break}
 const R=(D.record&&D.record.picks)||[],g=R.filter(x=>x.result==='win'||x.result==='loss'),w=g.filter(x=>x.result==='win').length,u=R.reduce((a,x)=>a+(+x.units||0),0);
 const ring=(pr,col)=>{const r=60,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 150 150" ><circle cx="75" cy="75" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${r}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="76" text-anchor="middle" fill="#eef3ff" font-family="Archivo" font-weight="700" font-size="38">${Math.round(pr*100)}%</text><text x="75" y="104" text-anchor="middle" fill="#8590b0" font-family="Archivo" font-size="18" letter-spacing="2">MODEL</text></svg>`};
 document.getElementById('w').innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="sub">${esc((D.slate||'').toUpperCase())} · MODEL PICKS</div></div></div>

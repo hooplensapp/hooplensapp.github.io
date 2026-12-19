@@ -332,8 +332,177 @@ def grade_picks(players: pd.DataFrame, scoring_fpts=None):
     g["units"] = np.select([g["result"] == "win", g["result"] == "loss"],
                            [g["pick_odds"].map(payout), -1.0], 0.0)
     g = add_clv(g)
+    g = add_gap(g)
     g.to_csv(OUT_DIR / "tracker_graded.csv", index=False)
+    try:
+        write_tuning(g)
+    except Exception as e:  # noqa: BLE001 - self-tuning is an extra: never let it stop grading
+        print("Self-tuning skipped:", e)
     return g, summarize(g[g["result"].isin(["win", "loss", "push"])])
+
+
+# ------------------------------------------------------------------ books vs PrizePicks gap
+def book_gap(line, ref_line, pick):
+    """How far the sportsbooks' line sits from the PrizePicks line, signed toward OUR side.
+    Positive = the books' line is on our side: we take More at 22.5 and the books are at 24.5 -> +2.0;
+    we take Less at 22.5 and the books are at 20.5 -> +2.0. Negative = the books lean the other way.
+    0 = books agree (same line). None when there's no book line (sportsbook rows, PP lines without a match)."""
+    try:
+        ln, rl = float(line), float(ref_line)
+    except (TypeError, ValueError):
+        return None
+    if not (np.isfinite(ln) and np.isfinite(rl)):
+        return None
+    side = str(pick or "").upper()
+    if side in ("OVER", "MORE"):
+        return round(rl - ln, 2)
+    if side in ("UNDER", "LESS"):
+        return round(ln - rl, 2)
+    return None
+
+
+GAP_BUCKETS = [(0, 1.0, "1 pt"), (1.0, 2.0, "1.5–2"), (2.0, np.inf, "2.5+")]   # (lo, hi] on the signed gap, our side
+
+
+def gap_bucket(gap):
+    """'agree' (0), '1 pt' (0.5-1), '1.5–2', '2.5+' (books' line on our side), 'against' (books lean the other
+    way), or None (no book line)."""
+    if gap is None or (isinstance(gap, float) and not np.isfinite(gap)):
+        return None
+    if abs(gap) < 1e-9:
+        return "agree"
+    if gap < 0:
+        return "against"
+    for lo, hi, lab in GAP_BUCKETS:
+        if lo < gap <= hi:
+            return lab
+    return None
+
+
+def add_gap(g):
+    """Graded-file fields for the books-vs-PrizePicks split (derived from the logged line, ref_line and side):
+      book_gap       signed gap, see book_gap()
+      books_disagree 1 if the books' line differs from PrizePicks', 0 if the same, empty without a book line
+      gap_bucket     agree / 1 pt / 1.5–2 / 2.5+ / against"""
+    g = g.copy()
+    if "ref_line" not in g or "pick" not in g:
+        g["book_gap"], g["books_disagree"], g["gap_bucket"] = np.nan, np.nan, None
+        return g
+    dfs = g["dfs"].fillna(False).astype(bool) if "dfs" in g else pd.Series(False, index=g.index)
+    gaps = [book_gap(ln, rl, pk) if d else None for ln, rl, pk, d in zip(g["line"], g["ref_line"], g["pick"], dfs)]
+    g["book_gap"] = pd.to_numeric(pd.Series(gaps, index=g.index, dtype=object), errors="coerce")
+    g["books_disagree"] = np.where(g["book_gap"].isna(), np.nan, (g["book_gap"].abs() > 1e-9).astype(float))
+    g["gap_bucket"] = [gap_bucket(x) for x in g["book_gap"]]
+    return g
+
+
+# ------------------------------------------------------------------ self-tuning (by stat, by edge, by books gap)
+# Every grade run scores the graded PLAYS (edge PLAY_EDGE..15%, standard lines; goblins/demons excluded) and
+# writes output/tuning.json, which the board reads as D.tuning. Nothing here changes a logged pick or the record.
+# A group's win rate is shrunk toward the overall play win rate with a Beta prior, so a hot or cold streak on a
+# few plays can't move anything:
+TUNE_PRIOR_N = 40     # the prior is worth ~40 plays at the overall win rate
+TUNE_MIN_N = 80       # a group needs this many graded plays (wins + losses) before it can be muted or called winning
+TUNE_CRED = 0.90      # central credible interval of the shrunk win rate: mute when its TOP (95th pct) < break-even,
+#                       call it winning when its BOTTOM (5th pct) > break-even. Anything in between: keep tracking.
+TUNE_EDGE_BANDS = [(PLAY_EDGE, 0.06, "3–6%"), (0.06, 0.1501, "6%+")]
+TUNE_GAP_BOOST = 0.01  # rank bump per point of books gap (max 3 pts) - only switched on once books-disagree plays win
+TUNE_FILE = OUT_DIR / "tuning.json"
+
+
+def _be_of(o):
+    try:
+        return american_to_prob(o)
+    except (TypeError, ValueError):
+        return 0.5238
+
+
+def tune_plays(graded):
+    """The graded plays self-tuning is scored on: decided (win/loss), standard lines, edge in [PLAY_EDGE, 15%]."""
+    if graded is None or not len(graded) or "result" not in graded:
+        return pd.DataFrame()
+    g = graded[graded["result"].isin(["win", "loss"])].copy()
+    if "pp_type" in g:
+        g = g[~g["pp_type"].fillna("").astype(str).isin(ALT_TYPES)]
+    if "edge" in g:
+        e = pd.to_numeric(g["edge"], errors="coerce")
+        g = g[(e >= PLAY_EDGE) & (e <= 0.15)]
+    g["be"] = g["pick_odds"].map(_be_of) if "pick_odds" in g else 0.5238
+    g["won"] = (g["result"] == "win").astype(float)
+    return g
+
+
+def shrink(wins, n, p0, prior_n=TUNE_PRIOR_N, cred=TUNE_CRED):
+    """Beta-binomial: prior Beta(prior_n*p0, prior_n*(1-p0)) updated with wins of n. Returns (mean, lo, hi) of the
+    posterior win rate, lo/hi = central `cred` credible interval."""
+    from scipy.stats import beta
+    p0 = float(min(0.95, max(0.05, p0)))
+    a, b = prior_n * p0 + wins, prior_n * (1 - p0) + (n - wins)
+    lo, hi = beta.ppf([(1 - cred) / 2, (1 + cred) / 2], a, b)
+    return float(a / (a + b)), float(lo), float(hi)
+
+
+def judge(wins, n, be, p0, min_n=TUNE_MIN_N):
+    """Status of one group: 'new' (under min_n plays), 'muted' (credible top < break-even),
+    'winning' (credible bottom > break-even), else 'ok'."""
+    wins, n = float(wins), int(n)
+    mean, lo, hi = shrink(wins, n, p0)
+    st = "new" if n < min_n else "muted" if hi < be else "winning" if lo > be else "ok"
+    return dict(n=int(n), wins=int(wins), wp=round(wins / n, 4) if n else None, shrunk=round(mean, 4),
+                lo=round(lo, 4), hi=round(hi, 4), be=round(float(be), 4), status=st)
+
+
+def tune(graded):
+    """Per-stat, per-edge-band and books-gap status from graded plays (see the TUNE_* constants)."""
+    g = tune_plays(graded)
+    out = dict(updated=pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), n=int(len(g)), stats={}, edge={},
+               gap=None, gap_boost=0.0, min_edge=PLAY_EDGE,
+               rules=dict(prior_n=TUNE_PRIOR_N, min_n=TUNE_MIN_N, cred=TUNE_CRED, play_edge=PLAY_EDGE))
+    if not len(g):
+        return out
+    n_all, be_all = len(g), float(g["be"].mean())
+    # center of the prior: the overall play win rate once it means something, else the break-even (neutral)
+    p0 = float(g["won"].mean()) if n_all >= TUNE_MIN_N else be_all
+    out["overall"] = judge(g["won"].sum(), n_all, be_all, p0)
+    for s, x in g.groupby("stat"):
+        out["stats"][str(s)] = judge(x["won"].sum(), len(x), x["be"].mean(), p0)
+    e = pd.to_numeric(g["edge"], errors="coerce")
+    for lo, hi, lab in TUNE_EDGE_BANDS:
+        x = g[(e >= lo) & (e < hi)]
+        if len(x):
+            out["edge"][lab] = judge(x["won"].sum(), len(x), x["be"].mean(), p0)
+    # minimum play edge: stays PLAY_EDGE unless the 3-6% band is losing beyond doubt while 6%+ isn't
+    low, high = out["edge"].get("3–6%"), out["edge"].get("6%+")
+    if low and low["status"] == "muted" and (not high or high["status"] != "muted"):
+        out["min_edge"] = 0.06
+    # books disagree (PrizePicks plays whose sportsbook line sits on our side): rank them up only once they win
+    if "book_gap" in g:
+        bg = pd.to_numeric(g["book_gap"], errors="coerce")
+        x = g[bg > 1e-9]
+        if len(x):
+            out["gap"] = judge(x["won"].sum(), len(x), x["be"].mean(), p0)
+            out["gap_boost"] = TUNE_GAP_BOOST if out["gap"]["status"] == "winning" else 0.0
+    return out
+
+
+def write_tuning(graded):
+    import json
+    t = tune(graded)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    TUNE_FILE.write_text(json.dumps(t, indent=1))
+    muted = [s for s, v in t["stats"].items() if v["status"] == "muted"]
+    win = [s for s, v in t["stats"].items() if v["status"] == "winning"]
+    print(f"Self-tuning: {t['n']} graded plays · muted: {', '.join(muted) or 'none'} · winning: {', '.join(win) or 'none'}"
+          f" · min play edge {t['min_edge']:.0%} · books-gap boost {'on' if t['gap_boost'] else 'off'}")
+    return t
+
+
+def load_tuning():
+    import json
+    try:
+        return json.loads(TUNE_FILE.read_text())
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 CLV_EPS = 0.005  # a market move under half a percentage point counts as "no move"

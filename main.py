@@ -409,6 +409,7 @@ def main():
                                  pick_odds=odds, edge=round(edge, 3),
                                  book=getattr(r, "book", ""), dfs=dfs, pp_type=kind,
                                  ref_line=getattr(r, "ref_line", None) if dfs else None,
+                                 book_gap=tracker.book_gap(r.line, getattr(r, "ref_line", None), side) if dfs else None,
                                  open_line=_num(getattr(r, "open_line", None)),
                                  p_market_open=None if pmo is None else round(pmo, 3), pick_open=pick_open))
             res = pd.DataFrame(rows)

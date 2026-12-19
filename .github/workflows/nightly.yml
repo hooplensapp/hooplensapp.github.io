@@ -176,7 +176,7 @@ jobs:
         run: |
           mkdir -p /tmp/state/output
           cp output/tracker_*.csv /tmp/state/output/ 2>/dev/null || true
-          cp output/blend.json /tmp/state/output/ 2>/dev/null || true
+          cp output/blend.json output/tuning.json /tmp/state/output/ 2>/dev/null || true
           cp output/discord_posted.json /tmp/state/output/ 2>/dev/null || true
           find output -name 'movepull_*.done' -mtime -3 -exec cp {} /tmp/state/output/ \; 2>/dev/null || true
           find output -name 'props_*_lines.csv' -mtime -3 -exec cp {} /tmp/state/output/ \; 2>/dev/null || true

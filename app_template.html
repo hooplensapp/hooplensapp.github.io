@@ -323,6 +323,15 @@ nav.tabs button.on svg{filter:none}
 .wonote{margin:0 0 10px;padding-left:10px;border-left:3px solid var(--r);font-size:14px;line-height:1.45;color:var(--tx)}
 .wosum{margin-top:12px;font-size:14px;line-height:1.5;color:var(--tx)}.wosum span{color:var(--mu)}.wosum .wowarn{color:var(--y)}
 .bars .b,.xl div{max-width:44px}
+/* books gap + self-tuning */
+.gsp{display:grid;grid-template-columns:minmax(0,1fr) 96px 40px 38px;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--ln);font-size:13.5px;font-variant-numeric:tabular-nums}
+.gsp:last-of-type{border-bottom:0}.gsp b{font-weight:600;white-space:normal;overflow-wrap:anywhere;min-width:0}.gsp small{color:var(--mu);font-size:11.5px}.gsp>span:nth-child(n+3){text-align:right;color:var(--mu)}
+.gsp.h{font:600 12px var(--d);color:var(--mu);padding-top:2px}.gsp.sub b{font-weight:400;color:var(--mu);padding-left:12px}
+.gsp span.pos{color:var(--g)}.gsp span.neg{color:var(--r)}
+.gsp small{display:block;margin-top:1px}
+.tune .gsp{grid-template-columns:40px minmax(0,1fr) 38px 38px 88px}.tune .gsp .tst{text-align:right;color:var(--mu);white-space:nowrap}.tune .gsp .tst.pos{color:var(--g)}.tune .gsp .tst.neg{color:var(--r)}
+.chip.mu{opacity:.5}
+.tnote{margin:-2px 2px 12px;font-size:13.5px;line-height:1.45;color:var(--mu)}.tnote b{color:var(--tx);font-weight:600}
 </style>
 </head><body>
 <header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div><div class="ticker"><span id="tick"></span></div></header>
@@ -352,6 +361,12 @@ let S={tab:'board',stat:'PTS',mode:null,q:'',sort:store.get('sort','edge'),dir:s
 const FREE=3,LAB=D.labels,ORDER=D.order,MINP=18,CAP=.15;
 const rankKey=k=>(k.edge>CAP?CAP-2*(k.edge-CAP):k.edge)+k.prob*.02;  // a huge edge usually means news the model doesn't know (minutes limit, injury): rank it lower, not higher
 const short=s=>s==='FG3M'?'3PM':s;
+/* self-tuning (output/tuning.json, written at grade time): muted stats sit last and stay out of the Top 3 */
+const T=D.tuning||{},TS=T.stats||{};
+const stState=s=>(TS[s]||{}).status,isMuted=s=>stState(s)==='muted';
+const bgap=(b,side)=>b&&b.dfs&&!b.type&&b.rl!=null&&b.line!=null?Math.round((side==='OVER'?b.rl-b.line:b.line-b.rl)*10)/10:null;  // books' line vs PrizePicks', + = on our side
+const rankRow=r=>{const g=bgap(r.b,r.k.side);return rankKey(r.k)+(T.gap_boost&&g>0?T.gap_boost*Math.min(3,g):0)-(isMuted(r.s||S.stat)?10:0)-(T.min_edge>PLAY&&r.k.edge<T.min_edge?5:0)};
+const tuneNote=s=>{const t=TS[s];return !t?null:t.status==='muted'?[`Hasn't beaten the break-even yet (${t.n} plays)`,false]:t.status==='winning'?['Winning stat','mk']:null};
 const bkn=n=>({DraftKings:'DK',FanDuel:'FD','Hard Rock Bet':'Hard Rock',BetMGM:'MGM',PrizePicks:'PrizePicks'})[n]||n;
 $('#date').textContent=D.slate||D.generated;
 /* ---------- math ---------- */
@@ -404,15 +419,20 @@ const VID={};
 function vidBtn(k){if(VID[k]===undefined){VID[k]=false;fetch(`../share/${k}.mp4`,{method:'HEAD',cache:'no-store'}).then(r=>{VID[k]=r.ok;if(r.ok)document.querySelectorAll(`[data-vid="${k}"]`).forEach(e=>e.style.display='inline-flex')}).catch(()=>{})}
  return `<a class="btn" data-vid="${k}" href="../share/${k}.mp4" target="_blank" rel="noopener" style="display:${VID[k]?'inline-flex':'none'};align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Video</a>`}
 /* ---------- board ---------- */
+function statNote(s){const t=TS[s];if(!t)return '';
+ if(t.status==='muted')return `<p class="tnote"><b>${short(s)} hasn't beaten the break-even yet (${t.n} plays).</b> Still shown, ranked last and left out of the Top 3 until it does.</p>`;
+ if(t.status==='winning')return `<p class="tnote"><b>Winning stat.</b> ${short(s)} plays have won ${pct(t.wp)} over ${t.n} graded plays (${pct(t.be)} needed).</p>`;
+ return ''}
 function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':'proj';
  const modes=[['dfs','PrizePicks',bk.dfs],['book','Sportsbooks',bk.book],['proj','Projections',1]].filter(m=>m[2]);
  let rows;
  if(S.mode==='proj'){rows=D.players.filter(p=>p.proj.MIN>=14).map(p=>({p,L:p.lines[S.stat],k:pick(p,S.stat,p.lines[S.stat])})).sort((a,b)=>b.p.proj[S.stat]-a.p.proj[S.stat])}
- else if(S.mode==='dfs'&&S.alt)rows=altRows().filter(r=>r.k.edge>=PLAY).sort((a,b)=>rankKey(b.k)-rankKey(a.k));
- else rows=D.players.filter(p=>src(p,S.stat)&&p.proj.MIN>=MINP).map(p=>{const b=src(p,S.stat);return {p,b,L:b.line,k:pick(p,S.stat,b.line)}}).sort((a,b)=>rankKey(b.k)-rankKey(a.k));
+ else if(S.mode==='dfs'&&S.alt)rows=altRows().filter(r=>r.k.edge>=PLAY).sort((a,b)=>rankRow(b)-rankRow(a));
+ else rows=D.players.filter(p=>src(p,S.stat)&&p.proj.MIN>=MINP).map(p=>{const b=src(p,S.stat);return {p,b,L:b.line,k:pick(p,S.stat,b.line)}}).sort((a,b)=>rankRow(b)-rankRow(a));
  const nAlt=S.mode==='dfs'?altRows().length:0;if(!nAlt)S.alt=false;
  const good=rows.filter(r=>S.mode!=='proj'&&r.k.edge>=PLAY).length;
- const statsWith=ORDER.filter(s=>S.mode==='proj'||D.players.some(p=>src(p,s)));
+ const statsWith=ORDER.filter(s=>S.mode==='proj'||D.players.some(p=>src(p,s))).sort((a,b)=>S.mode==='proj'?0:isMuted(a)-isMuted(b));
+ const SORTS=[['edge','Edge'],['prob','Hit %'],['gap','Proj gap'],...(S.mode==='dfs'&&!S.alt?[['bgap','Books gap']]:[]),['name','A–Z']],sk=SORTS.some(x=>x[0]===S.sort)?S.sort:'edge';
  if(!statsWith.includes(S.stat)&&statsWith.length)S.stat=statsWith[0];
  const card=r=>{const {p,k,L,b}=r,st=r.s||S.stat,alt=b&&b.type,cls=S.mode==='proj'?'n':k.edge>=PLAY||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#29f3dd':cls==='u'?'#ff3d7f':'#8590b0';
   const ws=S.mode==='proj'?[]:why(p,st,L,k.side);if(S.mode!=='proj'&&k.edge>CAP)ws.unshift(['Line looks off · check news',false]);
@@ -420,6 +440,7 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
   const lg=b&&!alt&&D.logged?D.logged[`${p.name}|${st}|${b.dfs?'pp':'book'}`]:null;if(lg&&lg.line!==L)ws.unshift([`Logged at ${lg.line} earlier`,'mk']);
   const mc=S.mode==='proj'?null:mvChip(b,k.side);if(mc)ws.unshift(mc);
   if(alt)ws.unshift([`Break-even ${pct(k.be)}`,'mk']);
+  if(S.alt&&S.mode!=='proj'){const tn=tuneNote(st);if(tn)ws.push(tn)}
   const on=!!inSlip(p.id,st);
   return `<div class="card play" role="button" tabindex="0" data-id="${p.id}" data-st="${st}" style="--tc:${(TC[p.team]||['#555'])[0]}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${favBtn(p)}${p.mine&&!isFav(p.id)?'<span class="star">★</span> ':''}${esc(p.name)}</div>
   <div class="sub">${alt?`<span class="tag ${alt==='goblin'?'gob':'dem'}">${alt==='goblin'?'GOBLIN':'DEMON'}</span>`:''}${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${b?(b.dfs?` · proj ${p.proj[st].toFixed(1)}`:' · '+esc(bkn(b.book))+' '+odd(k.side==='OVER'?b.over:b.under)):' · proj '+p.proj[st].toFixed(1)}</div></div>
@@ -436,10 +457,11 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
  <p style="margin-top:10px">${S.mode==='dfs'&&S.alt?`Goblins &amp; demons with an edge, every stat. More only. A goblin needs ${pct(PPBE.goblin??.68)} to break even, a demon ${pct(PPBE.demon??.43)} (assumed payouts: check the multiplier on your entry screen).`:S.mode==='dfs'?'PrizePicks lines checked against the model and the sportsbooks. Needs 54.2% to beat a 5–6 pick Flex. <b style="color:#d8c4ff">Books at</b> = the sportsbooks disagree with PrizePicks.':S.mode==='book'?'Real sportsbook lines, ranked by the model\'s edge over the odds.':'No lines loaded. Showing what the model expects.'}${S.mode!=='proj'?' Bench players (under '+MINP+' min) hidden.':''}</p></div>
  ${modes.length>1?`<div class="seg">${modes.map(m=>`<button data-m="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:''}
  <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search player or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search player or team" value="${esc(S.q)}"><button id="qx" type="button" aria-label="Clear search" ${S.q?'':'hidden'}>×</button></label>
- ${S.mode!=='proj'?`<div class="sortbar"><div class="sorts">${[['edge','Edge'],['prob','Hit %'],['gap','Proj gap'],['name','A–Z']].map(([v,t])=>`<button data-sort="${v}" class="${S.sort===v?'on':''}">${t}${S.sort===v?`<i>${v==='name'?(S.dir<0?'↓':'↑'):(S.dir<0?'↓':'↑')}</i>`:''}</button>`).join('')}</div>
+ ${S.mode!=='proj'?`<div class="sortbar"><div class="sorts">${SORTS.map(([v,t])=>`<button data-sort="${v}" class="${sk===v?'on':''}">${t}${sk===v?`<i>${v==='name'?(S.dir<0?'↓':'↑'):(S.dir<0?'↓':'↑')}</i>`:''}</button>`).join('')}</div>
  <div class="seg mini">${[[0,'All'],[.03,'3%+'],[.05,'5%+'],[.08,'8%+']].map(([v,t])=>`<button data-me="${v}" class="${S.minE===v?'on':''}">${t}</button>`).join('')}</div></div>
- ${S.mode!=='proj'?`<div class="sorthint">${({edge:'Edge',prob:'Hit %',gap:'Projection vs line',name:'Name'})[S.sort]}: ${S.sort==='name'?(S.dir<0?'A → Z':'Z → A'):(S.dir<0?'highest → lowest':'lowest → highest')} · tap again to flip</div>`:''}`:''}
- <div class="chips">${nAlt?`<button class="chip altc ${S.alt?'on':''}" data-alt>Goblins &amp; demons</button>`:''}${statsWith.map(s=>`<button class="chip ${s===S.stat&&!S.alt?'on':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
+ ${S.mode!=='proj'?`<div class="sorthint">${({edge:'Edge',prob:'Hit %',gap:'Projection vs line',bgap:'Books\' line vs PrizePicks, toward our side',name:'Name'})[sk]}: ${sk==='name'?(S.dir<0?'A → Z':'Z → A'):(S.dir<0?'highest → lowest':'lowest → highest')} · tap again to flip</div>`:''}`:''}
+ <div class="chips">${nAlt?`<button class="chip altc ${S.alt?'on':''}" data-alt>Goblins &amp; demons</button>`:''}${statsWith.map(s=>`<button class="chip ${s===S.stat&&!S.alt?'on':''}${S.mode!=='proj'&&isMuted(s)?' mu':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
+ ${S.mode!=='proj'&&!S.alt?statNote(S.stat):''}
  <div id="list"></div>
  <p class="disc">Projections are estimates, not guarantees. Not affiliated with PrizePicks or any sportsbook. Pick'em and sports betting aren't legal in every state, and age limits vary. Gambling problem? Call 1-800-GAMBLER.</p>`;
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.alt=false;render()});
@@ -451,8 +473,10 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
   // free users keep exactly the same 3 visible plays: search and favorites only filter / reorder inside each group
   let free=S.pro?rows:rows.slice(0,FREE),rest=S.pro?[]:rows.slice(FREE);
   // sort + minimum-edge filter: applied inside each group so free users keep the same 3 visible plays
-  const SK={edge:r=>r.k.edge,prob:r=>r.k.prob,gap:r=>Math.abs((r.p.proj[r.s||S.stat]??0)-(r.L??0))/Math.max(1,r.L||1),name:null};
-  const srt=a=>{if(S.mode==='proj')return a;const f=SK[S.sort],d=S.dir;return S.sort==='name'?[...a].sort((x,y)=>-d*x.p.name.localeCompare(y.p.name)):f?[...a].sort((x,y)=>d*(f(x)-f(y))):a};
+  const SK={edge:r=>r.k.edge+(T.gap_boost?T.gap_boost*Math.min(3,Math.max(0,bgap(r.b,r.k.side)||0)):0),prob:r=>r.k.prob,gap:r=>Math.abs((r.p.proj[r.s||S.stat]??0)-(r.L??0))/Math.max(1,r.L||1),bgap:r=>bgap(r.b,r.k.side)??-99,name:null};
+  // self-tuning: muted stats (and plays under a raised minimum edge) always sit below the rest, whatever the sort
+  const tier=r=>(isMuted(r.s||S.stat)?2:0)+(T.min_edge>PLAY&&r.k.edge<T.min_edge?1:0);
+  const srt=a=>{if(S.mode==='proj')return a;const f=SK[sk],d=S.dir;return sk==='name'?[...a].sort((x,y)=>-d*x.p.name.localeCompare(y.p.name)):f?[...a].sort((x,y)=>tier(x)-tier(y)||d*(f(x)-f(y))):a};
   const keep=r=>S.mode==='proj'||!S.minE||r.k.edge>=S.minE;
   free=favFirst(srt(free.filter(r=>hit(r.p)&&keep(r))));rest=favFirst(srt(rest.filter(r=>hit(r.p)&&keep(r))));
   const others=qt.length?D.players.filter(p=>hit(p)&&!rows.some(r=>r.p.id===p.id)).sort((a,b)=>(b.proj.MIN||0)-(a.proj.MIN||0)).slice(0,8):[];
@@ -577,7 +601,11 @@ function drawSlip(){const v=slipCalc(),n=v.n;if(!n){closeSheet();return}
  sh.querySelectorAll('[data-flip]').forEach(b=>b.onclick=()=>{const l=SLIP[+b.dataset.flip];l.side=l.side==='OVER'?'UNDER':'OVER';slipChanged()});
  sh.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.open,b.dataset.os,true))}
 /* ---------- proof: is it skill or a coin flip? ---------- */
-function proofBlock(P,title){if(!P||!P.hit)return '';const h=P.hit,lo=Math.max(.3,Math.min(h.lo,h.be)-.03),hi=Math.min(.75,Math.max(h.hi,h.be)+.03),x=v=>((Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*100).toFixed(1)+'%';
+function gapCard(G){if(!G||!G.length)return '';const c=r=>r.lo>r.be?'pos':r.hi<r.be?'neg':'';
+ return `<div class="card box"><h4>Books disagree vs agree<small>PrizePicks plays</small></h4><p style="color:var(--mu);font-size:13px">When the sportsbooks' line sits off PrizePicks' line, does it pay to take the side the books lean? Gap is measured toward our pick: More 22.5 with books at 24.5 is 2 pts our way.</p>
+ <div class="gsp h"><span></span><span>Hit</span><span>Need</span><span>Plays</span></div>${G.map(r=>`<div class="gsp${['1 pt','1.5–2','2.5+'].includes(r.k)?' sub':''}"><b>${esc(r.b)}</b><span class="${c(r)}">${pct(r.wp)}<small>${pct(Math.max(0,r.lo))}–${pct(Math.min(1,r.hi))} likely</small></span><span>${pct(r.be)}</span><span>${r.n}</span></div>`).join('')}
+ <p style="color:var(--mu);font-size:12px;margin-top:8px">${T.gap&&T.gap.status==='winning'?'Books-disagree plays are winning beyond luck, so they get a small bump in the default ranking.':`Default ranking ignores the gap until books-disagree plays beat the break-even beyond luck (needs ${(T.rules&&T.rules.min_n)||80}+ plays). Sort by Books gap on the board to see them first.`}</p></div>`}
+function proofBlock(P,title,gaps){if(!P||!P.hit)return '';const h=P.hit,lo=Math.max(.3,Math.min(h.lo,h.be)-.03),hi=Math.min(.75,Math.max(h.hi,h.be)+.03),x=v=>((Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*100).toFixed(1)+'%';
  const v=h.lo>h.be?['Beating break-even beyond luck','The whole likely range is above the break-even line.','pos']:h.hi<h.be?['Losing beyond luck','Even the top of the range is under break-even. Time to rethink.','neg']:['Too early to tell',`Win rate ${pct(h.wp)} vs ${pct(h.be)} needed, but ${h.n} picks can't separate skill from a coin flip yet.${h.need?` About ${h.need} more graded plays to know.`:''}`,''];
  const vs=P.vs?(()=>{const better=P.vs.model<P.vs.market;return `<div class="card box"><h4>Model vs the books<small>${P.vs.n} graded lines</small></h4><p style="color:var(--mu);font-size:13px">Whose probabilities were closer to what actually happened (lower score = better).</p>
  <div class="grid4" style="grid-template-columns:repeat(${P.vs.blend!=null?3:2},minmax(0,1fr));margin-top:10px"><div class="cell"><span>Model</span><b class="${better?'pos':''}">${P.vs.model.toFixed(3)}</b></div><div class="cell"><span>Books</span><b class="${better?'':'pos'}">${P.vs.market.toFixed(3)}</b></div>${P.vs.blend!=null?`<div class="cell"><span>Blend</span><b class="${P.vs.blend<Math.min(P.vs.model,P.vs.market)?'pos':''}">${P.vs.blend.toFixed(3)}</b></div>`:''}</div>
@@ -586,8 +614,14 @@ function proofBlock(P,title){if(!P||!P.hit)return '';const h=P.hit,lo=Math.max(.
  const clv=P.clv&&P.clv.n?`<div class="card box"><h4>Beat the closing line ${pct(P.clv.beat)} of the time<small>${P.clv.n} plays the books moved on</small></h4><p style="color:var(--mu);font-size:13px">After we locked the pick at noon, the sportsbooks moved toward our side on <b class="${P.clv.beat>=.5?'pos':'neg'}">${Math.round(P.clv.beat*P.clv.n)} of ${P.clv.n}</b> plays (average ${P.clv.avg>=0?'+':''}${(P.clv.avg*100).toFixed(1)} pts of win chance${P.clv.tracked>P.clv.n?`, ${P.clv.tracked-P.clv.n} didn't move`:''}). ${P.clv.beat>.55?'Sharp money keeps moving our way: a sign the edge is real, not luck.':'Beating the close more than half the time, over many plays, is one of the best signs an edge is real.'}</p></div>`:'';
  return `<div class="sec">${esc(title)}</div><div class="card verdict"><b class="${v[2]}">${v[0]}</b><p>${v[1]}</p>
  <div class="rng"><div class="t"></div><div class="ci" style="left:${x(h.lo)};right:calc(100% - ${x(h.hi)})"></div><div class="be" style="left:${x(h.be)}"><span>${pct(h.be)} break-even</span></div><div class="pt" style="left:${x(h.wp)}"></div></div>
- <div class="rngl"><span>${pct(lo)}</span><span>Likely true win rate: ${pct(h.lo)}–${pct(h.hi)}</span><span>${pct(hi)}</span></div></div>${clv}${vs}${cal}`}
-function proofHTML(P){if(!P)return '';return proofBlock(P.pp,'Proof · PrizePicks plays')+proofBlock(P.all,P.pp?'Proof · all plays':'Proof: skill or coin flip?')+proofBlock(P.alt,'Proof · goblins & demons (graded separately)')}
+ <div class="rngl"><span>${pct(lo)}</span><span>Likely true win rate: ${pct(h.lo)}–${pct(h.hi)}</span><span>${pct(hi)}</span></div></div>${clv}${gaps?gapCard(P.gap):''}${vs}${cal}`}
+function proofHTML(P){if(!P)return '';const gp=P.pp&&P.pp.gap?'pp':'all';return proofBlock(P.pp,'Proof · PrizePicks plays',gp==='pp')+proofBlock(P.all,P.pp?'Proof · all plays':'Proof: skill or coin flip?',gp==='all')+proofBlock(P.alt,'Proof · goblins & demons (graded separately)')}
+/* ---------- self-tuning card (record tab) ---------- */
+function tuneHTML(){const ks=Object.keys(TS);if(!ks.length)return '';const R=T.rules||{},mn=R.min_n||80;
+ const lab=t=>t.status==='muted'?['Muted','neg']:t.status==='winning'?['Winning stat','pos']:t.status==='new'?[`${mn-t.n} to go`,'']:['Tracking',''];
+ const rows=ks.sort((a,b)=>TS[b].n-TS[a].n).map(s=>{const t=TS[s],l=lab(t);return `<div class="gsp"><b>${short(s)}</b><span>${pct(t.shrunk)}<small>${pct(t.lo)}–${pct(t.hi)} likely</small></span><span>${pct(t.be)}</span><span>${t.n}</span><span class="tst ${l[1]}">${l[0]}</span></div>`}).join('');
+ return `<div class="sec">Self-tuning <span>updated each morning</span></div><div class="card box tune"><div class="gsp h"><span>Stat</span><span>Adjusted hit</span><span>Need</span><span>Plays</span><span></span></div>${rows}
+ <p style="color:var(--mu);font-size:12.5px;margin-top:8px">Each stat's hit rate is pulled toward the overall rate (worth ${R.prior_n||40} plays), so a hot or cold week can't flip it. After ${mn} plays, a stat whose whole likely range sits under the break-even is muted: still on the board, ranked last, left out of the Top 3. Minimum play edge ${pct(T.min_edge??PLAY)}${T.min_edge>PLAY?' (raised: 3–6% plays have been losing)':''}. Books-gap boost ${T.gap_boost?'on':'off'}.</p></div>`}
 /* ---------- record ---------- */
 function record(){const R=D.record;
  if(!R||!R.picks||!R.picks.length){app.innerHTML=`<div class="hero"><h1>The <em>record</em></h1><p>Every pick is logged and graded against the real box score.</p></div><div class="card empty"><b>No graded picks yet</b>Picks get graded the morning after each slate. Check back tomorrow.</div>`;return}
@@ -599,9 +633,10 @@ function record(){const R=D.record;
  <div class="tiles"><div class="card tile"><span>Record</span><b>${w}-${l}${pu?'-'+pu:''}</b></div><div class="card tile"><span>Win rate</span><b class="${wp>=.524?'pos':'neg'}">${(wp*100).toFixed(1)}%</b></div>
  <div class="card tile"><span>Units</span><b class="${units>=0?'pos':'neg'}">${units>=0?'+':''}${units.toFixed(2)}</b></div><div class="card tile"><span>ROI</span><b class="${roi>=0?'pos':'neg'}">${(roi*100).toFixed(1)}%</b></div></div>
  ${proofHTML(R.proof)}
+ ${tuneHTML()}
  <div class="sec">Units over time</div><div class="card chart"><svg id="ch"></svg></div>
  <div class="sec">Win rate by stat <span>line = 52.4% break-even</span></div><div class="card box">${stats.map(s=>`<div class="brow"><b>${short(s.s)}</b><div class="bbar"><i style="width:${s.wp*100}%;background:${s.wp>=.524?'var(--g)':'var(--r)'}"></i><s style="left:52.4%"></s></div><span style="text-align:right">${(s.wp*100).toFixed(0)}% <span style="color:var(--mu)">(${s.n})</span></span></div>`).join('')}</div>
- <div class="sec">Recent picks</div><div class="card">${g.slice().sort((a,b)=>b.date<a.date?-1:1).slice(0,25).map(p=>`<div class="pk"><div><b>${esc(p.player)}</b> <span style="color:var(--mu)">${p.pp?(p.pick==='OVER'?'More':'Less'):(p.pick==='OVER'?'O':'U')} ${p.line} ${short(p.stat)}${p.pp?' · PP':''}</span><div class="sub">${esc(p.date)} · model ${pct(p.prob)} · final ${p.actual}</div></div><b class="${p.result[0]}">${p.result==='win'?'W':p.result==='loss'?'L':'P'}</b></div>`).join('')}</div>
+ <div class="sec">Recent picks</div><div class="card">${g.slice().sort((a,b)=>b.date<a.date?-1:1).slice(0,25).map(p=>`<div class="pk"><div><b>${esc(p.player)}</b> <span style="color:var(--mu)">${p.pp?(p.pick==='OVER'?'More':'Less'):(p.pick==='OVER'?'O':'U')} ${p.line} ${short(p.stat)}${p.pp?' · PP':''}</span><div class="sub">${esc(p.date)} · model ${pct(p.prob)} · final ${p.actual}${p.gap?` · books ${Math.abs(p.gap)} ${p.gap>0?'our way':'the other way'}`:''}</div></div><b class="${p.result[0]}">${p.result==='win'?'W':p.result==='loss'?'L':'P'}</b></div>`).join('')}</div>
  <p class="disc">Units assume 1 unit per pick at the logged odds. Past results don't guarantee future results.</p>`;
  const svg=$('#ch'),draw=()=>{const W=svg.clientWidth||600,H=170,pad=26,mn=Math.min(0,...pts),mx=Math.max(0,...pts),sx=i=>pad+i*(W-pad-8)/Math.max(1,pts.length-1),sy=v=>8+(mx-v)/((mx-mn)||1)*(H-34);
   const path=pts.map((v,i)=>(i?'L':'M')+sx(i).toFixed(1)+' '+sy(v).toFixed(1)).join(' '),last=pts[pts.length-1]??0,col=last>=0?'#29f3dd':'#ff3d7f';
