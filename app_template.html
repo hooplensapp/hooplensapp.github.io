@@ -180,6 +180,11 @@ body{background:radial-gradient(1100px 420px at 50% -230px,rgba(180,77,255,.22),
 /* team pill */
 .tm{display:inline-block;font:800 10.5px/1 var(--d);letter-spacing:.6px;color:#fff;padding:3px 6px 3px;border-radius:5px;vertical-align:1px;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .sub .vs{color:var(--tx);font-weight:600}
+/* sort bar */
+.sortbar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.sortbar label{display:flex;align-items:center;gap:6px;font:600 12px var(--d);color:var(--mu);flex:1;min-width:0}
+.sortbar select{flex:1;min-width:0;background:var(--s1);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font:600 13px var(--d);min-height:38px}
+.seg.mini{margin:0;flex:none}.seg.mini button{padding:7px 9px;font-size:12px}
 /* research */
 .hr button{background:var(--s2);border-radius:10px;padding:7px 4px;text-align:center;border:1px solid transparent}.hr button.on{border-color:var(--ac);background:rgba(180,77,255,.1)}
 .hr button b{display:block;font:700 13px var(--d)}.hr button span{font-size:10px;color:var(--mu);font-weight:600}
@@ -262,7 +267,7 @@ body.hasslip{padding-bottom:calc(150px + var(--safe))}
 const D=/*DATA*/null;
 const $=s=>document.querySelector(s),app=$('#app'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('hl_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hl_'+k,JSON.stringify(v))}catch(e){}}};
-let S={tab:'board',stat:'PTS',mode:null,q:'',pro:!!D.pro||new URLSearchParams(location.search).has('pro')||store.get('pro',false)};
+let S={tab:'board',stat:'PTS',mode:null,q:'',sort:store.get('sort','edge'),minE:store.get('minE',0),pro:!!D.pro||new URLSearchParams(location.search).has('pro')||store.get('pro',false)};
 const FREE=3,LAB=D.labels,ORDER=D.order,MINP=18,CAP=.15;
 const rankKey=k=>(k.edge>CAP?CAP-2*(k.edge-CAP):k.edge)+k.prob*.02;  // a huge edge usually means news the model doesn't know (minutes limit, injury): rank it lower, not higher
 const short=s=>s==='FG3M'?'3PM':s;
@@ -349,16 +354,24 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
  <p style="margin-top:10px">${S.mode==='dfs'&&S.alt?`Goblins &amp; demons with an edge, every stat. More only. A goblin needs ${pct(PPBE.goblin??.68)} to break even, a demon ${pct(PPBE.demon??.43)} (assumed payouts: check the multiplier on your entry screen).`:S.mode==='dfs'?'PrizePicks lines checked against the model and the sportsbooks. Needs 54.2% to beat a 5–6 pick Flex. <b style="color:#d8c4ff">Books at</b> = the sportsbooks disagree with PrizePicks.':S.mode==='book'?'Real sportsbook lines, ranked by the model\'s edge over the odds.':'No lines loaded. Showing what the model expects.'}${S.mode!=='proj'?' Bench players (under '+MINP+' min) hidden.':''}</p></div>
  ${modes.length>1?`<div class="seg">${modes.map(m=>`<button data-m="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:''}
  <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search player or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search player or team" value="${esc(S.q)}"><button id="qx" type="button" aria-label="Clear search" ${S.q?'':'hidden'}>×</button></label>
+ ${S.mode!=='proj'?`<div class="sortbar"><label>Sort<select id="srt" aria-label="Sort plays">${[['edge','Biggest edge'],['prob','Highest hit %'],['gap','Projection vs line'],['name','Player A–Z']].map(([v,t])=>`<option value="${v}" ${S.sort===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <div class="seg mini">${[[0,'All'],[.03,'3%+'],[.05,'5%+'],[.08,'8%+']].map(([v,t])=>`<button data-me="${v}" class="${S.minE===v?'on':''}">${t}</button>`).join('')}</div></div>`:''}
  <div class="chips">${nAlt?`<button class="chip altc ${S.alt?'on':''}" data-alt>Goblins &amp; demons</button>`:''}${statsWith.map(s=>`<button class="chip ${s===S.stat&&!S.alt?'on':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
  <div id="list"></div>
  <p class="disc">Projections are estimates, not guarantees. Not affiliated with PrizePicks or any sportsbook. Pick'em and sports betting aren't legal in every state, and age limits vary. Gambling problem? Call 1-800-GAMBLER.</p>`;
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.alt=false;render()});
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.stat=b.dataset.s;S.alt=false;render()});
  app.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{S.alt=!S.alt;render()});
+ if($('#srt'))$('#srt').onchange=e=>{S.sort=e.target.value;store.set('sort',S.sort);drawList()};
+ app.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{S.minE=+b.dataset.me;store.set('minE',S.minE);app.querySelectorAll('[data-me]').forEach(x=>x.classList.toggle('on',+x.dataset.me===S.minE));drawList()});
  const drawList=()=>{const qt=qTokens(S.q),hit=p=>qMatch(p,qt);
   // free users keep exactly the same 3 visible plays: search and favorites only filter / reorder inside each group
   let free=S.pro?rows:rows.slice(0,FREE),rest=S.pro?[]:rows.slice(FREE);
-  free=favFirst(free.filter(r=>hit(r.p)));rest=favFirst(rest.filter(r=>hit(r.p)));
+  // sort + minimum-edge filter: applied inside each group so free users keep the same 3 visible plays
+  const SK={edge:r=>r.k.edge,prob:r=>r.k.prob,gap:r=>Math.abs((r.p.proj[r.s||S.stat]??0)-(r.L??0))/Math.max(1,r.L||1),name:null};
+  const srt=a=>{if(S.mode==='proj')return a;const f=SK[S.sort];return S.sort==='name'?[...a].sort((x,y)=>x.p.name.localeCompare(y.p.name)):f?[...a].sort((x,y)=>f(y)-f(x)):a};
+  const keep=r=>S.mode==='proj'||!S.minE||r.k.edge>=S.minE;
+  free=favFirst(srt(free.filter(r=>hit(r.p)&&keep(r))));rest=favFirst(srt(rest.filter(r=>hit(r.p)&&keep(r))));
   const others=qt.length?D.players.filter(p=>hit(p)&&!rows.some(r=>r.p.id===p.id)).sort((a,b)=>(b.proj.MIN||0)-(a.proj.MIN||0)).slice(0,8):[];
   const nq=free.length+rest.length;
   $('#list').innerHTML=`${qt.length?`<div class="qn">${nq} ${S.mode==='proj'?'projection':'play'}${nq===1?'':'s'}${others.length?` · ${others.length} more player${others.length>1?'s':''}`:''} for “${esc(S.q.trim())}”</div>`:''}
