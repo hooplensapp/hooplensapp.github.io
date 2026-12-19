@@ -48,7 +48,7 @@ jobs:
         continue-on-error: true   # keep the data even if the backtest breaks
         run: |
           if [ -f tennis/backtest.py ]; then
-            python -m tennis.backtest
+            python -m tennis.backtest --workers 2 --time-budget-min 40
           else
             echo "tennis/backtest.py is not in this commit yet - skipping the backtest"
           fi
