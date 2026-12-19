@@ -10,6 +10,7 @@ Factor groups
   matchup     opponent defensive rating, pace, stats allowed per 100, defense vs position (DvP)
   game script estimated team total, spread, blowout risk (overridable with real Vegas lines)
   lineup      minutes / usage missing from player's team and from opponent (injuries, rest)
+  on/off      how the player's minutes / per-36 output moved when tonight's missing teammates sat before
   tracking    rebound chances, contested reb %, potential assists (as-of monthly snapshots)
   shot zones  player's zone profile x opponent FG% allowed by zone
 """
@@ -191,13 +192,16 @@ def rating_features(g: pd.DataFrame) -> pd.DataFrame:
     return g
 
 
-def lineup_absence(players: pd.DataFrame) -> pd.DataFrame:
+def lineup_absence(players: pd.DataFrame, walk: dict | None = None) -> pd.DataFrame:
     """Minutes / usage missing from each team in each game vs. its recent rotation.
     Works for training (who actually played) and for projections (OUT list removed).
 
     Each missing core player is also tagged by how many team games in a row he has now missed
     (tonight included). FRESH = missed <= FRESH_GAMES: his minutes/usage are newly open and not yet
-    in teammates' recent averages. STALE = longer: the rolling/EWM form features already reflect it."""
+    in teammates' recent averages. STALE = longer: the rolling/EWM form features already reflect it.
+
+    If `walk` is a dict it is filled with (GAME_ID, TEAM) -> (missing [(pid, fresh)], core players present),
+    so the on/off features use exactly the same definition of "missing"."""
     p = players.sort_values(["GAME_DATE", "GAME_ID"])
     state: dict[str, dict] = {}
     gnum: dict[str, int] = {}
@@ -210,14 +214,22 @@ def lineup_absence(players: pd.DataFrame) -> pd.DataFrame:
         mm = mu = n = 0.0
         star = 0.0
         fm = fu = fn = sm = su = 0.0
+        miss, here = [], []
         for pid, (ld, m, u, lk) in st.items():
-            if pid not in present and (date - ld).days <= ABSENCE_WINDOW_DAYS and m >= CORE_MIN:
-                mm += m; mu += u; n += 1; star = max(star, u)
-                if k - lk <= FRESH_GAMES:                # games missed in a row, tonight included
-                    fm += m; fu += u; fn += 1
-                else:
-                    sm += m; su += u
+            if (date - ld).days > ABSENCE_WINDOW_DAYS or m < CORE_MIN:
+                continue
+            if pid in present:
+                here.append(pid)
+                continue
+            mm += m; mu += u; n += 1; star = max(star, u)
+            if k - lk <= FRESH_GAMES:                    # games missed in a row, tonight included
+                fm += m; fu += u; fn += 1
+            else:
+                sm += m; su += u
+            miss.append((pid, k - lk <= FRESH_GAMES))
         rows.append((gid, team, mm, mu, n, star, fm, fu, fn, sm, su))
+        if walk is not None:
+            walk[(gid, team)] = (miss, here)
         for r in gdf.itertuples(index=False):
             if pd.notna(r.MIN) and r.MIN > 0:
                 old = owner.get(r.PLAYER_ID)
@@ -246,6 +258,69 @@ def dvp_features(players: pd.DataFrame, g: pd.DataFrame) -> pd.DataFrame:
         league = d.groupby("GAME_DATE")[c].transform("mean")
         league = league.groupby(d["GAME_DATE"]).first().sort_index().shift(1).ewm(span=200, ignore_na=True).mean()
         out[c.replace("ALLOW_", "DVP_")] = sm / d["GAME_DATE"].map(league)
+    return out
+
+
+ONOFF_STATS = ["MIN", "PTS", "AST", "USG_POSS"]
+ONOFF_K = 5.0     # shrinkage: a teammate-out split counts half after this many games (x30 min) without him
+
+
+def onoff_features(players: pd.DataFrame, walk: dict) -> pd.DataFrame:
+    """With/without: how a player's per-minute production changed in prior games (this season + last)
+    when a core teammate sat vs played, summed over the core teammates missing tonight and shrunk
+    toward 0 when the without-sample is small. Uses `walk` from lineup_absence (same 'missing')."""
+    p = players[["PLAYER_ID", "GAME_ID", "TEAM", "SEASON", "MIN"] + ONOFF_STATS[1:]].copy()
+    p["_Y"] = p["SEASON"].astype(str).str[:4].astype(int)
+    groups = p.groupby(["GAME_ID", "TEAM"], sort=False).indices
+    acc: dict = {}                     # (player, teammate, season year) -> [on n + sums..., off n + sums...]
+    ns = len(ONOFF_STATS) + 1
+    vals = p[ONOFF_STATS].to_numpy(float)
+    pid_arr, yr_arr = p["PLAYER_ID"].to_numpy(), p["_Y"].to_numpy()
+    names = ["ONOFF_MIN_D", "ONOFF_PTS36_D", "ONOFF_AST36_D", "ONOFF_USG36_D", "ONOFF_N_OFF"]
+    res = np.full((len(p), len(names)), np.nan)
+    for key, (miss, here) in walk.items():
+        idx = groups.get(key)
+        if idx is None:
+            continue
+        core = [(t, False) for t, _ in miss] + [(t, True) for t in here]
+        for i in idx:
+            pid, yr = pid_arr[i], yr_arr[i]
+            if miss:
+                f = np.zeros(len(names)); any_ = False
+                for t, _ in miss:
+                    if t == pid:
+                        continue
+                    a = acc.get((pid, t, yr)); b = acc.get((pid, t, yr - 1))
+                    tot = a if b is None else (b if a is None else a + b)
+                    if tot is None:
+                        continue
+                    on, off = tot[:ns], tot[ns:]
+                    if on[0] < 3 or off[0] < 1 or on[1] <= 0 or off[1] <= 0:
+                        continue
+                    w = off[0] / (off[0] + ONOFF_K)
+                    dmin = w * (off[1] / off[0] - on[1] / on[0])
+                    wm = off[1] / (off[1] + ONOFF_K * 30)         # per-minute rates: shrink by minutes
+                    d36 = wm * 36 * (off[2:] / off[1] - on[2:] / on[1])   # PTS AST USG
+                    f[0] += dmin; f[1:4] += d36; f[4] += off[0]; any_ = True
+                res[i] = f if any_ else np.zeros(len(names))
+            else:
+                res[i] = 0.0
+            if not np.isfinite(vals[i, 0]) or vals[i, 0] <= 0:
+                continue                   # tonight's (future) row or DNP: nothing to learn from
+            row = np.r_[1.0, vals[i]]
+            for t, present in core:
+                if t == pid:
+                    continue
+                k = (pid, t, yr)
+                arr = acc.get(k)
+                if arr is None:
+                    arr = acc[k] = np.zeros(2 * ns)
+                if present:
+                    arr[:ns] += row
+                else:
+                    arr[ns:] += row
+    out = pd.DataFrame(res, columns=names)
+    out["PLAYER_ID"], out["GAME_ID"] = p["PLAYER_ID"].values, p["GAME_ID"].values
     return out
 
 
@@ -363,8 +438,10 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
     players = add_composites(players, scoring)
     g = schedule_features(g)
     g = rating_features(g)
-    absn = lineup_absence(players)
+    walk: dict = {}
+    absn = lineup_absence(players, walk)
     dvp = dvp_features(players, g)
+    onoff = onoff_features(players, walk)
     df = player_features(players)
 
     team_cols = ["REST_DAYS", "B2B", "THREE_IN_FOUR", "FOUR_IN_SIX", "GAMES_LAST6", "TRAVEL_MILES",
@@ -384,6 +461,7 @@ def build(players: pd.DataFrame, g: pd.DataFrame, snaps: dict, scoring: str,
         df[f"DVP_{s}"] = np.select([df["POS"] == p for p in "GFC"],
                                    [df.get(f"DVP_{p}_{s}", np.nan) for p in "GFC"], np.nan)
     df = df.drop(columns=[c for c in df.columns if c.startswith("DVP_") and c.count("_") == 2]).copy()
+    df = df.merge(onoff, on=["PLAYER_ID", "GAME_ID"], how="left")
 
     # Game script: estimated team points and spread from ratings (Vegas overrides if given)
     pace = (df["T_PACE"] + df["OPP_T_PACE"]) / 2
