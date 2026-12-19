@@ -58,6 +58,7 @@ jobs:
       - name: Fill in finished games from ESPN (works without the Chromebook)
         run: |
           python espn.py || echo "ESPN fill skipped"
+          python pbp.py || echo "Shot/assist play-by-play skipped"
           mkdir -p /tmp/data && cp -r data /tmp/data/ && cd /tmp/data && git init -q -b data && git add -A && \
           git -c user.name=hoop-lens-bot -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "games $(date +%F) (espn fill)" && \
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" data || true

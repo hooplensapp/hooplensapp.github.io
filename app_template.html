@@ -160,6 +160,14 @@ nav.tabs button{position:relative}
 .ai{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#e5e0ff;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:12px}
 .ai i{font:800 10px var(--d);letter-spacing:.8px;color:#1a0b1a;background:var(--grad);border-radius:5px;padding:2px 5px;flex:none;margin-top:1px;font-style:normal}
 .ring circle+circle{transition:stroke-dasharray .7s ease}
+/* research */
+.hr button{background:var(--s2);border-radius:10px;padding:7px 4px;text-align:center;border:1px solid transparent}.hr button.on{border-color:var(--ac);background:rgba(255,94,156,.1)}
+.hr button b{display:block;font:700 13px var(--d)}.hr button span{font-size:10px;color:var(--mu);font-weight:600}
+.tip{color:var(--mu);font-size:12px;margin-top:8px;line-height:1.45}
+.court{width:100%;display:block;border-radius:12px;margin:2px 0 4px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cmp span{display:block;font-size:11px;color:var(--mu);font-weight:600}.cmp b{font:800 22px var(--d)}
+.dual{position:relative;height:8px;border-radius:8px;margin-top:10px;background:var(--s2)}.dual i{position:absolute;inset:0;border-radius:8px;background:rgba(255,179,92,.25)}.dual em{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--grad)}
+.net{display:grid;grid-template-columns:1fr 90px 44px;gap:8px;align-items:center;font-size:13px;padding:4px 0}.net i{display:block;height:7px;border-radius:7px;background:var(--grad)}.net em{font-style:normal;text-align:right;font-weight:600;color:var(--mu);font-size:12px}
 /* proof */
 .verdict{padding:14px;margin-bottom:10px}.verdict b{font:800 17px var(--d);display:block;margin-bottom:4px}.verdict p{color:var(--mu);font-size:13px}
 .rng{position:relative;height:30px;margin:14px 4px 4px}.rng .t{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:6px;background:var(--s2)}
@@ -299,15 +307,64 @@ function record(){const R=D.record;
   <path d="${path} L ${sx(pts.length-1)} ${sy(mn)} L ${sx(0)} ${sy(mn)} Z" fill="${col}" opacity=".08"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
   <text x="${pad}" y="${H-4}" fill="#9a93bf" font-size="10">${esc(days[0])}</text><text x="${W-8}" y="${H-4}" fill="#9a93bf" font-size="10" text-anchor="end">${esc(days[days.length-1])}</text>`};
  draw();const ro=new ResizeObserver(draw);ro.observe(svg);}
+/* ---------- research cards ---------- */
+const ZN=['At the rim','Paint','Mid-range','Left corner 3','Right corner 3','Above-break 3'];
+function zoneOf(x,y){const dx=x-25,dy=y-5.25,d=Math.hypot(dx,dy);if(d<=4)return 0;
+ if((x<3||x>47)&&y<14)return x<25?3:4;if(d>=23.75&&y>=14)return 5;if(x>=17&&x<=33&&y<=19)return 1;return 2}
+function court(dots,shade){const W=50,H=35;let z='';
+ if(shade){for(let y=0;y<H;y+=1)for(let x=0;x<W;x+=1){const c=shade[zoneOf(x+.5,y+.5)];if(c)z+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>`}}
+ const arc=`M3 0 V14 A23.75 23.75 0 0 0 47 14 V0`;
+ return `<svg viewBox="-1 -1 52 37" class="court"><rect x="0" y="0" width="50" height="35" fill="#151030" rx="1"/>${z}
+ <g fill="none" stroke="rgba(244,241,255,.35)" stroke-width=".25"><path d="${arc}"/><rect x="17" y="0" width="16" height="19"/><circle cx="25" cy="19" r="6"/><path d="M21 5.25 A4 4 0 0 0 29 5.25"/><line x1="22" y1="4" x2="28" y2="4" stroke-width=".4"/><circle cx="25" cy="5.25" r=".75"/></g>
+ ${(dots||[]).map(([x,y,m])=>m?`<circle cx="${x}" cy="${Math.min(34.5,y)}" r=".62" fill="#2ee6c6"/>`:`<path d="M${x-.5} ${Math.min(34.5,y)-.5}l1 1m0-1l-1 1" stroke="#ff5c7a" stroke-width=".28"/>`).join('')}</svg>`}
+function researchHTML(p,stat){const RS=D.rs;if(!RS)return '';const me=RS.pl[p.id]||{},tz=RS.tz[p.opp],lz=RS.lz,out=[];
+ // shot chart + opponent zone defense
+ if(me.z||me.sh){const z=me.z,fga=z?z.reduce((a,v)=>a+(v[0]||0),0):0;
+  let shade=null,legend='';
+  if(shotMode==='def'&&tz&&lz){shade=tz.map((v,i)=>{if(v[0]==null||lz[i]==null)return null;const d=v[0]-lz[i];if(Math.abs(d)<.01)return 'rgba(154,147,191,.10)';const a=Math.min(.42,Math.abs(d)*4.5+.06);return d>0?`rgba(46,230,198,${a})`:`rgba(255,92,122,${a})`});
+   legend=`<p class="tip"><b style="color:var(--g)">Teal</b> = ${esc(p.opp)} gives up more than league average there (good for shooters). <b style="color:var(--r)">Pink</b> = they defend it well.</p>`}
+  const dots=shotMode==='vs'?(me.sh&&me.sh.vs):shotMode==='l10'?(me.sh&&me.sh.l10):null;
+  const modes=[['l10','Last 10'],['vs','vs '+p.opp],['def',p.opp+' D']].filter(m=>m[0]!=='vs'||(me.sh&&me.sh.vs&&me.sh.vs.length)).filter(m=>m[0]!=='def'||tz);
+  let rows='';if(z&&fga){const top=z.map((v,i)=>({i,f:v[0]||0,pc:v[1],o:tz?tz[i]:null})).filter(r=>r.f>0).sort((a,b)=>b.f-a.f).slice(0,4);
+   rows=`<div class="cal h" style="grid-template-columns:1.3fr .7fr .7fr 1fr"><span>Zone</span><span>Shots</span><span>His FG</span><span>${esc(p.opp)} allows</span></div>`+top.map(r=>`<div class="cal" style="grid-template-columns:1.3fr .7fr .7fr 1fr"><b>${ZN[r.i]}</b><span>${Math.round(r.f/fga*100)}%</span><span>${r.pc!=null?pct(r.pc):'–'}</span><span>${r.o&&r.o[0]!=null?`<b class="${lz&&r.o[0]-lz[r.i]>.01?'pos':lz&&r.o[0]-lz[r.i]<-.01?'neg':''}">${pct(r.o[0])}</b> <small style="color:var(--mu)">${r.o[2]?ordn(r.o[2]):''}</small>`:'–'}</span></div>`).join('')}
+  const best=z&&tz&&lz?(()=>{const t=z.map((v,i)=>({i,f:v[0]||0})).sort((a,b)=>b.f-a.f)[0];const o=tz[t.i];if(!o||o[0]==null)return '';const df=o[0]-lz[t.i];
+   return `<div class="ai"><i>AI</i><div>${Math.round(t.f/fga*100)}% of his shots come from <b>${ZN[t.i].toLowerCase()}</b>. ${esc(p.opp)} allows ${pct(o[0])} there (${ordn(o[2])} of 30, league ${pct(lz[t.i])}): ${df>.01?'<b style="color:var(--g)">a soft spot for him</b>':df<-.01?'<b style="color:var(--r)">one of their strengths</b>':'about league average'}.</div></div>`})():'';
+  out.push(`<div class="card box"><h4>Shot chart<small>${shotMode==='def'?esc(p.opp)+' defense by zone':shotMode==='vs'?`vs ${esc(p.opp)} · ${me.sh.nvs} games`:`last ${me.sh?me.sh.n10:0} games`}</small></h4>
+  <div class="chips" style="padding-bottom:8px">${modes.map(m=>`<button class="chip ${shotMode===m[0]?'on':''}" data-shot="${m[0]}">${esc(m[1])}</button>`).join('')}</div>
+  ${court(dots,shade)}${shotMode==='def'?legend:`<p class="tip"><b style="color:var(--g)">●</b> make &nbsp;<b style="color:var(--r)">✕</b> miss</p>`}${rows}${best}</div>`)}
+ // rebounding
+ if(me.reb){const r=me.reb;out.push(`<div class="card box"><h4>Rebounding chances<small>season, per game</small></h4>
+  <div class="cmp"><div><span>Potential rebounds</span><b>${r.ch}</b></div><div><span>Actual rebounds</span><b>${r.reb}</b></div><div><span>Grabs</span><b>${pct(r.conv)}</b></div></div>
+  <div class="dual"><i style="width:100%"></i><em style="width:${Math.min(100,r.reb/Math.max(r.ch,.1)*100)}%"></em></div>
+  <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px"><div class="cell"><span>Off. chances</span><b>${r.oc}</b></div><div class="cell"><span>Def. chances</span><b>${r.dc}</b></div><div class="cell"><span>Contested</span><b>${pct(r.con)}</b></div></div>
+  <p class="tip">A potential rebound = he was the closest player when the ball came off the rim. ${r.pctl!=null?`More chances than ${Math.round(r.pctl*100)}% of players.`:''}${stat==='REB'?` At ${r.ch} chances a game, going over ${curL(p,stat)} means grabbing about ${Math.round(Math.ceil(curL(p,stat))/Math.max(r.ch,.1)*100)}% of them (he usually gets ${pct(r.conv)}).`:''}</p></div>`)}
+ // playmaking
+ if(me.ast||(me.sh&&(me.sh.to.length||me.sh.frm.length))){const a=me.ast,sh=me.sh;let h='';
+  if(a)h+=`<div class="cmp"><div><span>Potential assists</span><b>${a.pot}</b></div><div><span>Actual assists</span><b>${a.ast}</b></div><div><span>Converted</span><b>${a.pot?pct(a.ast/a.pot):'–'}</b></div></div>
+  <div class="dual"><i style="width:100%"></i><em style="width:${Math.min(100,a.ast/Math.max(a.pot,.1)*100)}%"></em></div>
+  <div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px"><div class="cell"><span>Passes</span><b>${a.passes}</b></div><div class="cell"><span>Pts created</span><b>${a.pts}</b></div><div class="cell"><span>Hockey ast</span><b>${a.sec}</b></div></div>
+  <p class="tip">A potential assist = a pass that led to a shot. If teammates hit more shots, more of these turn into assists.</p>`;
+  const lst=(t,arr)=>arr&&arr.length?`<div class="lbl">${t}</div>${arr.map(([n,c,pg])=>`<div class="net"><span>${esc(n)}</span><i style="width:${Math.max(6,c/arr[0][1]*100)}%"></i><em>${pg}/g</em></div>`).join('')}`:'';
+  if(sh)h+=lst(`He assists most`,sh.to)+lst('Who sets him up',sh.frm)+(sh.astd!=null?`<p class="tip">${pct(sh.astd)} of his made shots are assisted${sh.astd>=.6?': he depends on teammates creating for him.':sh.astd<=.35?': he creates his own shot.':'.'}</p>`:'');
+  out.push(`<div class="card box"><h4>Playmaking<small>season, per game</small></h4>${h}</div>`)}
+ // same position vs opponent
+ const v=RS.vso[p.opp+'|'+p.pos];
+ if(v&&v.length){out.push(`<div class="card box"><h4>${({G:'Guards',F:'Forwards',C:'Centers'})[p.pos]||esc(p.pos)} vs ${esc(p.opp)}<small>last 60 days · ${short(stat)}</small></h4>
+  ${v.map(x=>{const s=x.s[stat];if(!s)return '';const d=s[1]!=null?s[0]-s[1]:null;return `<div class="pk"><div><b>${esc(x.n)}</b> <span style="color:var(--mu)">${esc(x.t)} · ${esc(x.d)} · ${x.m} min</span></div><div style="text-align:right"><b>${s[0]} ${short(stat)}</b>${d!=null?`<div class="sub ${d>=0?'pos':'neg'}">${d>=0?'+':''}${d.toFixed(1)} vs avg</div>`:''}</div></div>`}).join('')}
+  ${(()=>{const ds=v.map(x=>x.s[stat]).filter(s=>s&&s[1]!=null).map(s=>s[0]-s[1]);if(ds.length<3)return '';const m=ds.reduce((a,b)=>a+b,0)/ds.length;return `<p class="tip">${({G:'Guards',F:'Forwards',C:'Centers'})[p.pos]||'Players'} have gone <b class="${m>=0?'pos':'neg'}">${m>=0?'+':''}${m.toFixed(1)} ${short(stat)}</b> vs their own average against ${esc(p.opp)} lately.</p>`})()}</div>`)}
+ return out.join('')}
+const ordn=n=>n==null?'':n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+const curL=(p,s)=>sheetLine??defL(p,s);
 /* ---------- player sheet ---------- */
-let sheetLine=null;
+let sheetLine=null,sheetGrp=null,shotMode='l10';
 function openSheet(id,stat){const p=D.players.find(x=>x.id===id);if(!p)return;
  if(!S.pro&&!(S.tab==='board'&&boardFree().includes(id))){showPro();return}
- sheetLine=null;drawSheet(p,stat);$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
+ sheetLine=null;sheetGrp=null;shotMode='l10';drawSheet(p,stat);$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
 function boardFree(){return [...app.querySelectorAll('.play:not(.locked .play)')].map(b=>+b.dataset.id)}
 function closeSheet(){$('#scrim').classList.remove('on');$('#sheet').classList.remove('on')}
 function drawSheet(p,stat){const L=sheetLine??defL(p,stat),mu=p.proj[stat],k=pick(p,stat,L),b0=src(p,stat),b=b0&&b0.line===L?b0:null;
- const g=p.games.filter(x=>x[stat]!=null).slice(-12),mx=Math.max(L*1.35,...g.map(x=>x[stat]),1),H=140;
+ const all=p.games.filter(x=>x[stat]!=null),GN={L5:5,L10:10,L15:15,L20:20},g=sheetGrp==='vs'?all.filter(x=>x.o.endsWith(p.opp)):all.slice(-(GN[sheetGrp]||12)),mx=Math.max(L*1.35,...g.map(x=>x[stat]),1),H=140;
+ const gT=sheetGrp==='vs'?`vs ${p.opp} · last ${g.length}`:`Last ${g.length} games`,gHit=g.length?g.filter(x=>x[stat]>L).length:0;
  const hrt=n=>{const a=p.games.slice(-n).filter(x=>x[stat]!=null);return a.length?a.filter(x=>x[stat]>L).length/a.length:null};
  const vs=p.games.filter(x=>x.o.endsWith(p.opp)),vsr=vs.length?vs.filter(x=>x[stat]>L).length/vs.length:null;
  const keys=['PTS','REB','AST','FG3M'].includes(stat)?['PTS','REB','AST','FG3M']:[stat,'PTS','REB','AST'];
@@ -323,21 +380,25 @@ function drawSheet(p,stat){const L=sheetLine??defL(p,stat),mu=p.proj[stat],k=pic
  <div><div class="big">${mu.toFixed(1)}</div><p>Projected ${LAB[stat].toLowerCase()} vs line <b style="color:var(--tx)">${L}</b><br>${k.market!=null?`Model ${pct(k.model)} · Market ${pct(k.market)} · <b style="color:var(--tx)">Blend ${pct(k.prob)}</b><br>`:''}${b?(b.dfs?`${esc(b.book)} · needs 54.2%${b.rl!=null?` · ${esc(bkn(b.rb||'Books'))} ${b.rl} (O ${odd(b.ro)} / U ${odd(b.ru)})`:''}`:`${esc(b.book)} · O ${odd(b.over)} / U ${odd(b.under)}`)+` · edge <b style="color:${k.edge>=PLAY?col:'var(--mu)'}">${(k.edge*100).toFixed(1)}%</b>`:'No book line: adjust it below'}</p></div></div></div>
  ${(()=>{const w=why(p,stat,L,k.side),f=w.filter(x=>x[1]).map(x=>x[0]),a=w.filter(x=>!x[1]).map(x=>x[0]);
  return `<div class="ai"><i>AI</i><div>Model leans <b style="color:${col}">${S.mode==='dfs'?(k.side==='OVER'?'MORE':'LESS'):k.side} ${L}</b> at ${pct(k.prob)}${f.length?`, driven by: ${f.join(' · ')}`:''}${a.length?`. Working against it: ${a.join(' · ')}`:''}. Projection ${mu.toFixed(1)} vs line ${L}.</div></div>`})()}
- <div class="card box"><h4>Last ${g.length} games<small>green = over ${L}</small></h4>
+ <div class="card box"><h4>${esc(gT)}<small>${gHit}/${g.length} over ${L} · avg ${g.length?(g.reduce((a,x)=>a+x[stat],0)/g.length).toFixed(1):'–'}</small></h4>
  <div class="bars">${g.map(x=>`<div class="b ${x[stat]>L?'h':'m'}" style="height:${Math.max(3,x[stat]/mx*H)}px"><i>${x[stat]}</i></div>`).join('')||'<div class="empty" style="width:100%">No games yet</div>'}
  <div class="lineY" style="top:${20+H-L/mx*H}px"><span>${L}</span></div></div>
  <div class="xl">${g.map(x=>`<div>${esc(x.d)}<br>${esc(x.o.replace('vs ',''))}</div>`).join('')}</div>
- <div class="hr">${[['L5',hrt(5)],['L10',hrt(10)],['L15',hrt(15)],['L20',hrt(20)],['vs '+p.opp,vsr]].map(([n,v])=>`<div><b style="color:${v==null?'var(--mu)':v>=.5?'var(--g)':'var(--r)'}">${v==null?'–':pct(v)}</b><span>${esc(n)}</span></div>`).join('')}</div>
+ <div class="hr">${[['L5','L5',hrt(5)],['L10','L10',hrt(10)],['L15','L15',hrt(15)],['L20','L20',hrt(20)],['vs','vs '+p.opp,vsr]].map(([k,n,v])=>`<button data-grp="${k}" class="${sheetGrp===k?'on':''}"><b style="color:${v==null?'var(--mu)':v>=.5?'var(--g)':'var(--r)'}">${v==null?'–':pct(v)}</b><span>${esc(n)}</span></button>`).join('')}</div>
+ <p class="tip">Tap a box to see just those games.</p>
  <div class="stepper">Line <button id="ld">−</button><b>${L}</b><button id="lu">+</button>${sheetLine!=null&&src(p,stat)?`<button class="btn" id="lr" style="min-height:40px;font-size:12px">Reset to book</button>`:''}</div></div>
  <div class="card box"><h4>Averages <small>${esc(p.season)}</small></h4><div class="lbl">Season</div>${cells(p.avg.season)}<div class="lbl">Home</div>${cells(p.avg.home)}<div class="lbl">Away</div>${cells(p.avg.away)}<div class="lbl">vs ${esc(p.opp)} (last ${p.vs_n})</div>${cells(p.avg.vs)}</div>
  <div class="card box"><h4>Matchup</h4><div class="grid4" style="grid-template-columns:repeat(3,minmax(0,1fr))">
  ${[['Rest',c.b2b?'B2B':c.rest??'–'],['Game total',c.total??'–'],['Spread',c.spread==null?'–':(c.spread>0?'+':'')+c.spread],['Pace',c.pace??'–'],[`Opp vs ${p.pos}`,dv==null?'–':(dv>0?'+':'')+dv+'%'],['Travel mi',c.miles??'–'],['Team min out',c.miss??0],['Opp min out',c.oppmiss??0],['Venue',p.home?'Home':'Away']]
   .map(([a,v])=>`<div class="cell"><span>${esc(a)}</span><b>${esc(v)}</b></div>`).join('')}</div>${p.notes?`<div class="note">${esc(p.notes)}</div>`:''}</div>
+ ${researchHTML(p,stat)}
  ${p.share.length?`<div class="card box"><h4>${esc(p.team)} shot share<small>recent games</small></h4><div class="share">${p.share.map(s=>`<div><span>${esc(s.n)}</span><i style="width:${s.v/sh*100}%"></i><em>${s.v}%</em></div>`).join('')}</div></div>`:''}
  <p class="disc">Projections are estimates, not guarantees. 21+.</p>`;
  $('#sx').onclick=closeSheet;
  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-dash]').forEach(c=>c.setAttribute('stroke-dasharray',c.dataset.dash))));
  $('#sheetin').querySelectorAll('[data-ss]').forEach(x=>x.onclick=()=>{sheetLine=null;drawSheet(p,x.dataset.ss)});
+ $('#sheetin').querySelectorAll('[data-grp]').forEach(x=>x.onclick=()=>{sheetGrp=sheetGrp===x.dataset.grp?null:x.dataset.grp;const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y});
+ $('#sheetin').querySelectorAll('[data-shot]').forEach(x=>x.onclick=()=>{shotMode=x.dataset.shot;const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y});
  const set=v=>{if(v>=0){sheetLine=v;drawSheet(p,stat)}};$('#lu').onclick=()=>set(L+1);$('#ld').onclick=()=>set(L-1);if($('#lr'))$('#lr').onclick=()=>{sheetLine=null;drawSheet(p,stat)};}
 /* ---------- shell ---------- */
 function showPro(){$('#modal').classList.add('on')}

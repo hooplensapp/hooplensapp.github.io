@@ -42,7 +42,7 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
     for r in fut.itertuples():
         h = hist[hist["PLAYER_ID"] == r.PLAYER_ID].sort_values("GAME_DATE")
         cur = h[h["SEASON"] == r.SEASON]
-        last = h.tail(20)
+        last = pd.concat([h.tail(20), h[(h["OPP"] == r.OPP)].tail(8)]).drop_duplicates("GAME_ID").sort_values("GAME_DATE")
         games = [dict(d=f"{g.GAME_DATE.month}/{g.GAME_DATE.day}", o=("vs " if g.HOME else "@") + g.OPP,
                       **{t: _r(getattr(g, t), 1) for t in ORDER}) for g in last.itertuples()]
         def avgs(x):
@@ -76,8 +76,122 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
     meta = dict(games=int(hist["GAME_ID"].nunique()), rows=int(len(hist)), factors=len(model.features),
                 matchups=int(fut["GAME_ID"].nunique()), lines=int(sum(len(p["book"]) + len(p["pp"]) for p in players)),
                 out=n_out)
-    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, meta=meta,
+    try:
+        rs = research(hist, fut)
+    except Exception as e:  # noqa: BLE001  research cards are extras: never break the board
+        print("research data skipped:", e)
+        rs = None
+    return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, meta=meta, rs=rs,
                 generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record())
+
+
+ZONES = ["Restricted Area", "In The Paint (Non-RA)", "Mid-Range", "Left Corner 3", "Right Corner 3", "Above the Break 3"]
+
+
+def _latest(name):
+    """Most recent as-of snapshot (season averages per game) uploaded from the Chromebook."""
+    try:
+        import fetch
+        d = fetch.load(name)
+    except Exception:  # noqa: BLE001
+        return None
+    if d is None or not len(d) or "SNAP_DATE" not in d:
+        return None
+    return d[d["SNAP_DATE"] == d["SNAP_DATE"].max()]
+
+
+def research(hist, fut):
+    """Data behind the player sheet's research cards: shot zones vs the opponent's zone defense,
+    rebound/assist chances, and how players at the same position have done against tonight's opponents."""
+    out = {"pl": {}, "tz": {}, "lz": None, "asof": None, "vso": {}}
+    tri = {}
+    if "TEAM_ID" in hist:
+        tri = hist.dropna(subset=["TEAM_ID"]).drop_duplicates("TEAM_ID", keep="last").set_index("TEAM_ID")["TEAM"].to_dict()
+    want = set(fut["PLAYER_ID"].astype(int))
+    tz = _latest("snap_tzone")
+    if tz is not None:
+        out["asof"] = str(pd.to_datetime(tz["SNAP_DATE"].iloc[0]).date())
+        fgm = [tz[f"{z}|OPP_FGM"].sum() for z in ZONES]
+        fga = [tz[f"{z}|OPP_FGA"].sum() for z in ZONES]
+        out["lz"] = [_r(m / a, 3) if a else None for m, a in zip(fgm, fga)]
+        for r in tz.itertuples(index=False):
+            t = tri.get(r[0]) or tri.get(int(r[0]))
+            if not t:
+                continue
+            row = tz[tz["TEAM_ID"] == r[0]].iloc[0]
+            out["tz"][t] = [[_r(row[f"{z}|OPP_FG_PCT"], 3), _r(row[f"{z}|OPP_FGA"], 1)] for z in ZONES]
+        for i, z in enumerate(ZONES):  # rank 1 = stingiest defense in that zone
+            ranks = pd.Series({t: v[i][0] for t, v in out["tz"].items() if v[i][0] is not None}).rank(method="min")
+            for t, rk in ranks.items():
+                out["tz"][t][i].append(int(rk))
+    pz, rb, ps = _latest("snap_pzone"), _latest("snap_reb"), _latest("snap_pass")
+    def put(pid, k, v):
+        out["pl"].setdefault(str(int(pid)), {})[k] = v
+    if pz is not None:
+        for _, row in pz[pz["PLAYER_ID"].isin(want)].iterrows():
+            put(row["PLAYER_ID"], "z", [[_r(row[f"{z}|FGA"], 1), _r(row[f"{z}|FG_PCT"], 3)] for z in ZONES])
+    if rb is not None:
+        rk = rb[rb["GP"] >= 5]
+        pct = rk["REB_CHANCES"].rank(pct=True)
+        for i, row in rb[rb["PLAYER_ID"].isin(want)].iterrows():
+            put(row["PLAYER_ID"], "reb", dict(reb=_r(row["REB"]), ch=_r(row["REB_CHANCES"]), conv=_r(row["REB_CHANCE_PCT"], 3),
+                                            con=_r(row["REB_CONTEST_PCT"], 3), oc=_r(row["OREB_CHANCES"]), dc=_r(row["DREB_CHANCES"]),
+                                            dist=_r(row["AVG_REB_DIST"]), pctl=_r(pct.get(i), 2)))
+    if ps is not None:
+        rk = ps[ps["GP"] >= 5]
+        pct = rk["POTENTIAL_AST"].rank(pct=True)
+        for i, row in ps[ps["PLAYER_ID"].isin(want)].iterrows():
+            put(row["PLAYER_ID"], "ast", dict(ast=_r(row["AST"]), pot=_r(row["POTENTIAL_AST"]), passes=_r(row["PASSES_MADE"]),
+                                            recv=_r(row["PASSES_RECEIVED"]), sec=_r(row["SECONDARY_AST"]), ftast=_r(row["FT_AST"]),
+                                            pts=_r(row["AST_POINTS_CREATED"]), conv=_r(row["AST_TO_PASS_PCT"], 3), pctl=_r(pct.get(i), 2)))
+    # shot dots + passing network from ESPN play-by-play (data/shots.csv.gz, built by pbp.py)
+    try:
+        from config import DATA_DIR
+        from espn import norm as enorm
+        f = DATA_DIR / "shots.csv.gz"
+        sh = pd.read_csv(f) if f.exists() else None
+    except Exception:  # noqa: BLE001
+        sh = None
+    if sh is not None and len(sh):
+        key = lambda n: " ".join(enorm(n))  # noqa: E731
+        sh["k"] = sh["player"].map(key)
+        sh["ak"] = sh["ast"].fillna("").map(key)
+        sh = sh.sort_values("date")
+        out["shots_games"] = int(sh["eid"].nunique())
+        for r in fut.drop_duplicates("PLAYER_ID").itertuples():
+            k = key(r.PLAYER_NAME)
+            mine = sh[sh["k"] == k]
+            if not len(mine):
+                continue
+            eids = mine["eid"].drop_duplicates().tolist()
+            last10 = mine[mine["eid"].isin(eids[-10:])]
+            vs = mine[mine["opp"] == r.OPP].tail(150)
+            gp = max(1, len(eids))
+            team = mine["team"].iloc[-1]
+            to = sh[(sh["ak"] == k) & (sh["team"] == team)].groupby("player").size().sort_values(ascending=False).head(5)
+            frm = mine[(mine["ast"].fillna("") != "") & (mine["team"] == team)].groupby("ast").size().sort_values(ascending=False).head(5)
+            put(r.PLAYER_ID, "sh", dict(l10=last10[["x", "y", "made"]].values.tolist()[-260:], n10=int(min(10, gp)),
+                                        vs=vs[["x", "y", "made"]].values.tolist(), nvs=int(vs["eid"].nunique()),
+                                        to=[[n, int(c), _r(c / gp, 1)] for n, c in to.items()],
+                                        frm=[[n, int(c), _r(c / gp, 1)] for n, c in frm.items()],
+                                        astd=_r(mine["made"].sum() and (mine["ast"].fillna("") != "").sum() / mine["made"].sum(), 3), gp=gp))
+    # same-position players vs tonight's opponents (last 60 days, real minutes)
+    h = hist[(hist["MIN"] >= 20)].copy()
+    h["GAME_DATE"] = pd.to_datetime(h["GAME_DATE"])
+    since = h["GAME_DATE"].max() - pd.Timedelta(days=60)
+    cur = h[h["SEASON"] == h["SEASON"].max()]
+    avg = cur.groupby("PLAYER_ID")[ORDER].mean()
+    rec = h[h["GAME_DATE"] >= since]
+    for opp in set(fut["OPP"]):
+        g = rec[rec["OPP"] == opp].sort_values("GAME_DATE", ascending=False)
+        for pos, x in g.groupby("POS"):
+            rows = []
+            for r in x.head(8).itertuples():
+                a = avg.loc[r.PLAYER_ID] if r.PLAYER_ID in avg.index else None
+                rows.append(dict(n=r.PLAYER_NAME, t=r.TEAM, d=f"{r.GAME_DATE.month}/{r.GAME_DATE.day}", m=_r(r.MIN, 0),
+                                 s={t: [_r(getattr(r, t), 0), _r(a[t]) if a is not None else None] for t in ORDER if pd.notna(getattr(r, t, np.nan))}))
+            out["vso"][f"{opp}|{pos}"] = rows
+    return out
 
 
 def _proof(allg, plays):
