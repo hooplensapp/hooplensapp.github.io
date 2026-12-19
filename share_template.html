@@ -2,26 +2,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
-:root{--ac:#b44dff;--ac2:#ff3dbe;--g:#29f3dd;--r:#ff3d7f;--tx:#f3efff;--mu:#8e86aa;--d:"Archivo",Inter,sans-serif;--grad:linear-gradient(100deg,#b44dff,#e23cf2 55%,#ff3dbe)}
+:root{--ac:#8a7fff;--ac2:#a15eff;--g:#46f59a;--r:#ff5b78;--tx:#eef4ff;--mu:#8b97b6;--d:"Archivo",Inter,sans-serif;--grad:linear-gradient(100deg,#3cf0ff,#6fb4ff 50%,#a15eff)}
 body{width:1080px;height:var(--h);overflow:hidden;color:var(--tx);font-family:Inter,sans-serif;position:relative;
-background:radial-gradient(1400px 700px at 50% -380px,rgba(180,77,255,.28),transparent 70%),radial-gradient(900px 700px at 110% 20%,rgba(138,92,255,.22),transparent 60%),#07060d}
+background:radial-gradient(1400px 700px at 50% -380px,rgba(138,127,255,.28),transparent 70%),radial-gradient(900px 700px at 110% 20%,rgba(87,201,255,.22),transparent 60%),#060810}
 .wrap{position:absolute;inset:0;padding:var(--pad) 72px;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:22px}
-.logo{width:92px;height:92px;border-radius:24px;background:url("__LOGO__") center/cover;box-shadow:0 0 40px rgba(180,77,255,.45)}
+.logo{width:92px;height:92px;border-radius:24px;background:url("__LOGO__") center/cover;box-shadow:0 0 40px rgba(138,127,255,.45)}
 .brand{font:700 46px/1 var(--d);letter-spacing:7px}.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:10px}
 .sub{font:600 24px var(--d);letter-spacing:4px;color:var(--mu);margin-top:10px}
 h1{font:700 var(--h1)/1 var(--d);margin:var(--gap) 0 calc(var(--gap)*.7);letter-spacing:1px}
-h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(180,77,255,.45))}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(138,127,255,.45))}
 .cards{display:flex;flex-direction:column;gap:var(--cg);flex:1}
-.c{position:relative;border-radius:36px;padding:var(--cp) 40px;background:rgba(16,12,27,.92);border:2px solid #2a2042;box-shadow:inset 0 2px 0 rgba(255,255,255,.06),0 20px 60px rgba(0,0,0,.4);display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center;overflow:hidden}
+.c{position:relative;border-radius:36px;padding:var(--cp) 40px;background:rgba(11,17,33,.92);border:2px solid #1e2b47;box-shadow:inset 0 2px 0 rgba(255,255,255,.06),0 20px 60px rgba(0,0,0,.4);display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center;overflow:hidden}
 .c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--col);box-shadow:0 0 30px var(--col)}
 .rank{position:absolute;right:32px;top:20px;font:700 26px var(--d);color:var(--mu);letter-spacing:2px}
 .av{position:relative;width:120px;height:120px}.face{position:absolute;inset:0;border-radius:34px;display:grid;place-items:center;font:700 42px var(--d);color:#fff;box-shadow:0 0 0 5px var(--col),0 0 40px var(--col);overflow:hidden}
 .face::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.25),transparent 45%)}
-.num{position:absolute;right:-12px;bottom:-12px;padding:2px 12px;border-radius:14px;background:#07060d;border:2px solid #2a2042;font:700 24px var(--d)}
+.num{position:absolute;right:-12px;bottom:-12px;padding:2px 12px;border-radius:14px;background:#060810;border:2px solid #1e2b47;font:700 24px var(--d)}
 .nm{font:700 46px/1.05 var(--d)}.mt{font:600 26px Inter;color:var(--mu);margin-top:6px}
 .call{font:700 54px/1 var(--d);color:var(--col);text-shadow:0 0 30px var(--col);margin-top:14px;letter-spacing:1px}.call small{font-size:30px;color:var(--tx);text-shadow:none;margin-left:8px}
-.why{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.why span{font:600 22px var(--d);padding:6px 14px;border-radius:12px;background:rgba(180,77,255,.1);color:#9fefff;border:2px solid rgba(180,77,255,.22)}
+.why{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.why span{font:600 22px var(--d);padding:6px 14px;border-radius:12px;background:rgba(138,127,255,.1);color:#9fefff;border:2px solid rgba(138,127,255,.22)}
 .ring{width:150px;height:150px}
 .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:var(--gap)}
 .rec{font:700 30px var(--d);letter-spacing:1px}.rec b{color:var(--g);text-shadow:none}
@@ -37,7 +37,7 @@ body.story .meterbox b{color:var(--col);font-size:44px;text-shadow:0 0 24px var(
 body.story .bar{flex:1;height:16px;border-radius:16px;background:rgba(255,255,255,.08);overflow:hidden}
 body.story .bar i{display:block;height:100%;background:var(--col);box-shadow:0 0 20px var(--col);border-radius:16px}
 body:not(.story) .meterbox{display:none}
-.ex{font:500 25px/1.35 Inter,sans-serif;color:#d9d2ee;margin-top:10px;max-width:760px}
+.ex{font:500 25px/1.35 Inter,sans-serif;color:#d2dcf0;margin-top:10px;max-width:760px}
 </style></head><body><div class="wrap" id="w"></div>
 <script>
 {
@@ -98,7 +98,7 @@ const R=(D.record&&D.record.picks)||[],g=R.filter(x=>x.result==='win'||x.result=
 const ring=(pr,col)=>{const r=60,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 150 150" ><circle cx="75" cy="75" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${r}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="76" text-anchor="middle" fill="#eef3ff" font-family="Archivo" font-weight="700" font-size="38">${Math.round(pr*100)}%</text><text x="75" y="104" text-anchor="middle" fill="#8590b0" font-family="Archivo" font-size="18" letter-spacing="2">MODEL</text></svg>`};
 document.getElementById('w').innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="sub">${esc((D.slate||'').toUpperCase())} · MODEL PICKS</div></div></div>
 <h1>Daily <em>picks</em></h1>
-<div class="cards">${top.map((x,i)=>{const {p,s,b,k}=x,col=k.side==='OVER'?'#29f3dd':'#ff3d7f',c=TC[p.team]||['#334','#112'];
+<div class="cards">${top.map((x,i)=>{const {p,s,b,k}=x,col=k.side==='OVER'?'#46f59a':'#ff5b78',c=TC[p.team]||['#334','#112'];
  return `<div class="c" style="--col:${col}"><div class="rank">#${i+1}</div><div class="av"><div class="face" style="background:linear-gradient(150deg,${c[0]},${c[1]})">${esc(p.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>${p.jersey?`<span class="num">#${esc(p.jersey)}</span>`:''}</div>
  <div><div class="nm">${esc(p.name)}</div><div class="mt"><span style="display:inline-block;padding:2px 10px;border-radius:8px;color:#fff;font-weight:800;background:linear-gradient(120deg,${c[0]},${c[1]})">${esc(p.team)}</span> ${p.home?'vs':'@'} ${esc(p.opp)} · ${esc(b.book)}${b.dfs?'':' '+odd(k.side==='OVER'?b.over:b.under)}</div>
  <div class="call">${b.dfs?(k.side==='OVER'?'MORE':'LESS'):(k.side==='OVER'?'OVER':'UNDER')} ${b.line}<small>${LAB[s]||s}</small></div><div class="ex">${esc(explain(p,s,b.line,k.side,b))}</div></div>${ring(k.prob,col)}<div class="meterbox">MODEL <b>${Math.round(k.prob*100)}%</b><div class="bar"><i style="width:${Math.round(k.prob*100)}%"></i></div>${k.edge>0?`EDGE <b>+${(k.edge*100).toFixed(0)}%</b>`:''}</div></div>`}).join('')||'<div class="c"><div></div><div class="nm">Lines post later today</div><div></div></div>'}</div>

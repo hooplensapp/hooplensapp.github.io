@@ -64,15 +64,15 @@ def logo_uri() -> str:
 def end_card(full_page: bool = False) -> str:
     """The closing card. Same markup is laid over the app (daily) or rendered on its own (recap)."""
     inner = f"""<div id="hl-endin" style="text-align:center;padding:0 26px;opacity:0;transform:translateY(10px) scale(.97);transition:opacity .45s .05s,transform .45s .05s">
-<img src="{logo_uri()}" style="width:92px;height:92px;border-radius:24px;box-shadow:0 0 44px rgba(180,77,255,.55)">
-<div style="margin-top:20px;font:800 34px/1 'Archivo',Inter,sans-serif;letter-spacing:6px;color:#f3efff">HOOP<span style="margin-left:8px;background:linear-gradient(100deg,#b44dff,#e23cf2 55%,#ff3dbe);-webkit-background-clip:text;background-clip:text;color:transparent">LENS</span></div>
-<div style="margin-top:14px;font:700 13px 'Archivo',Inter,sans-serif;letter-spacing:2.5px;color:#8e86aa">FULL BOARD · PLAYER RESEARCH · GRADED RECORD</div>
-<div style="margin:22px auto 0;display:inline-block;padding:13px 20px;border-radius:14px;background:linear-gradient(100deg,#b44dff,#e23cf2 55%,#ff3dbe);color:#fff;font:800 19px 'Archivo',Inter,sans-serif;letter-spacing:.6px;box-shadow:0 0 26px rgba(180,77,255,.5)">{URL}</div>
-<div style="margin-top:12px;font:600 13px 'Archivo',Inter,sans-serif;letter-spacing:1.5px;color:#a6fff2">LINK IN BIO</div>
-<div style="margin-top:34px;font:600 12.5px/1.5 Inter,sans-serif;color:#cfc8e8">{DISCLAIMER}</div>
-<div style="margin-top:4px;font:500 11px/1.5 Inter,sans-serif;color:#8e86aa">Model estimates, not guarantees. Gambling problem? Call <span style=\"white-space:nowrap\">1-800-GAMBLER</span>.</div></div>"""
-    bg = ("radial-gradient(600px 300px at 50% 18%,rgba(180,77,255,.28),transparent 70%),"
-          "radial-gradient(500px 400px at 110% 90%,rgba(255,61,190,.10),transparent 60%),#07060d")
+<img src="{logo_uri()}" style="width:92px;height:92px;border-radius:24px;box-shadow:0 0 44px rgba(138,127,255,.55)">
+<div style="margin-top:20px;font:800 34px/1 'Archivo',Inter,sans-serif;letter-spacing:6px;color:#eef4ff">HOOP<span style="margin-left:8px;background:linear-gradient(100deg,#3cf0ff,#6fb4ff 50%,#a15eff);-webkit-background-clip:text;background-clip:text;color:transparent">LENS</span></div>
+<div style="margin-top:14px;font:700 13px 'Archivo',Inter,sans-serif;letter-spacing:2.5px;color:#8b97b6">FULL BOARD · PLAYER RESEARCH · GRADED RECORD</div>
+<div style="margin:22px auto 0;display:inline-block;padding:13px 20px;border-radius:14px;background:linear-gradient(100deg,#3cf0ff,#6fb4ff 50%,#a15eff);color:#fff;font:800 19px 'Archivo',Inter,sans-serif;letter-spacing:.6px;box-shadow:0 0 26px rgba(138,127,255,.5)">{URL}</div>
+<div style="margin-top:12px;font:600 13px 'Archivo',Inter,sans-serif;letter-spacing:1.5px;color:#b4ffd6">LINK IN BIO</div>
+<div style="margin-top:34px;font:600 12.5px/1.5 Inter,sans-serif;color:#c8d3ea">{DISCLAIMER}</div>
+<div style="margin-top:4px;font:500 11px/1.5 Inter,sans-serif;color:#8b97b6">Model estimates, not guarantees. Gambling problem? Call <span style=\"white-space:nowrap\">1-800-GAMBLER</span>.</div></div>"""
+    bg = ("radial-gradient(600px 300px at 50% 18%,rgba(138,127,255,.28),transparent 70%),"
+          "radial-gradient(500px 400px at 110% 90%,rgba(161,94,255,.10),transparent 60%),#060810")
     if full_page:
         return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -83,18 +83,18 @@ def end_card(full_page: bool = False) -> str:
 
 HOOK_JS = """([date,logo])=>{const d=document.createElement('div');d.id='hl-hook';
 d.style.cssText='position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;justify-content:center;padding:0 30px 40px;transition:opacity .35s,transform .35s;'+
- 'background:radial-gradient(520px 340px at 50% 8%,rgba(180,77,255,.30),transparent 70%),radial-gradient(420px 420px at 105% 85%,rgba(255,61,190,.12),transparent 60%),radial-gradient(380px 380px at -10% 70%,rgba(41,243,221,.07),transparent 60%),#07060d';
-d.innerHTML=`<div style="display:flex;align-items:center;gap:11px"><img src="${logo}" style="width:42px;height:42px;border-radius:12px;box-shadow:0 0 22px rgba(180,77,255,.5)">
+ 'background:radial-gradient(520px 340px at 50% 8%,rgba(138,127,255,.30),transparent 70%),radial-gradient(420px 420px at 105% 85%,rgba(161,94,255,.12),transparent 60%),radial-gradient(380px 380px at -10% 70%,rgba(70,245,154,.07),transparent 60%),#060810';
+d.innerHTML=`<div style="display:flex;align-items:center;gap:11px"><img src="${logo}" style="width:42px;height:42px;border-radius:12px;box-shadow:0 0 22px rgba(138,127,255,.5)">
 <div style="font:800 21px/1 var(--d);letter-spacing:3px">HOOP<span style="margin-left:5px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">LENS</span></div></div>
-<div style="margin-top:30px;font:800 47px/1.02 var(--d);letter-spacing:-.6px;color:var(--tx)">Today's<br>daily<br><span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(226,60,242,.45))">picks</span><br>plays</div>
-<div style="margin-top:24px;display:flex;gap:8px;flex-wrap:wrap"><span style="font:700 13px var(--d);letter-spacing:2px;padding:8px 13px;border-radius:999px;border:1px solid rgba(180,77,255,.55);box-shadow:0 0 14px rgba(180,77,255,.25);color:#f3efff">${date}</span>
+<div style="margin-top:30px;font:800 47px/1.02 var(--d);letter-spacing:-.6px;color:var(--tx)">Today's<br>daily<br><span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(87,201,255,.45))">picks</span><br>plays</div>
+<div style="margin-top:24px;display:flex;gap:8px;flex-wrap:wrap"><span style="font:700 13px var(--d);letter-spacing:2px;padding:8px 13px;border-radius:999px;border:1px solid rgba(138,127,255,.55);box-shadow:0 0 14px rgba(138,127,255,.25);color:#eef4ff">${date}</span>
 <span style="font:700 13px var(--d);letter-spacing:2px;padding:8px 13px;border-radius:999px;border:1px solid var(--ln);color:var(--mu)">MODEL VS THE LINE</span></div>
-<div style="position:absolute;left:30px;right:30px;bottom:44px;height:3px;border-radius:3px;background:var(--grad);box-shadow:0 0 14px rgba(226,60,242,.6)"></div>`;
+<div style="position:absolute;left:30px;right:30px;bottom:44px;height:3px;border-radius:3px;background:var(--grad);box-shadow:0 0 14px rgba(87,201,255,.6)"></div>`;
 document.body.appendChild(d)}"""
 
 CAP_JS = """(t)=>{let c=document.getElementById('hl-cap');if(!t){if(c)c.style.opacity=0;return}
 if(!c){c=document.createElement('div');c.id='hl-cap';c.style.cssText='position:fixed;left:16px;right:16px;top:64px;z-index:250;text-align:center;pointer-events:none;transition:opacity .25s,transform .25s';document.body.appendChild(c)}
-c.innerHTML=`<span style="display:inline-block;padding:9px 14px;border-radius:13px;background:rgba(7,6,13,.86);backdrop-filter:blur(8px);border:1px solid rgba(180,77,255,.55);box-shadow:0 0 18px rgba(180,77,255,.3),0 8px 24px rgba(0,0,0,.5);font:800 15.5px/1.25 var(--d);letter-spacing:.2px;color:#f3efff">${t}</span>`;
+c.innerHTML=`<span style="display:inline-block;padding:9px 14px;border-radius:13px;background:rgba(6,8,16,.86);backdrop-filter:blur(8px);border:1px solid rgba(138,127,255,.55);box-shadow:0 0 18px rgba(138,127,255,.3),0 8px 24px rgba(0,0,0,.5);font:800 15.5px/1.25 var(--d);letter-spacing:.2px;color:#eef4ff">${t}</span>`;
 c.style.opacity=0;c.style.transform='translateY(-6px)';requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.opacity=1;c.style.transform='none'}))}"""
 
 SCROLL_JS = """([sel,to,ms])=>new Promise(r=>{const el=sel?document.querySelector(sel):document.scrollingElement;if(!el)return r();
@@ -225,7 +225,7 @@ def make_daily(app: Path, share: Path, chrome: str | None = None) -> Path:
         page.mouse.up()
         wait(150)
         call = f'{_esc(p1["side"])} {p1["line"]} {_esc(p1["label"])}'
-        page.evaluate(CAP_JS, f'#1 · {_esc(p1["player"])} <span style="color:{"#29f3dd" if p1["side"] in ("MORE", "OVER") else "#ff3d7f"}">{call}</span>')
+        page.evaluate(CAP_JS, f'#1 · {_esc(p1["player"])} <span style="color:{"#46f59a" if p1["side"] in ("MORE", "OVER") else "#ff5b78"}">{call}</span>')
         wait(2300)                                                   # ring fills, AI read
         yb = page.evaluate(SHEET_Y, ".bars")
         if yb is not None:
