@@ -167,7 +167,7 @@ jobs:
             elif [ -z "$ODDS_API_KEY" ]; then
               echo "No ODDS_API_KEY secret set - projections only."
               python main.py project
-            elif [ "$H" -ge 11 ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            elif [ "$H" -ge 11 ]; then   # manual runs too: never pull before the 11 am window
               python main.py fetchprops || python main.py project
             else
               echo "Before 11 am Eastern - projections only; lines are pulled at ~11:47 am."

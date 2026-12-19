@@ -189,6 +189,7 @@ body{background:radial-gradient(1100px 420px at 50% -230px,rgba(180,77,255,.22),
 .sorthint{font:600 11px var(--d);color:var(--mu);margin:-4px 2px 10px}
 .seg.mini{margin:0;flex:none}.seg.mini button{padding:7px 9px;font-size:12px}
 /* daily picks */
+.lat{font:600 13px Barlow,sans-serif;color:#c3a6ff;margin-top:10px}
 .daily{margin:4px 0 18px;border-top:2px solid var(--ac);padding-top:12px}
 .daily h2{font:700 24px/1 var(--d);margin:0}.daily .dsub{color:var(--mu);font-size:13px;margin:4px 0 6px}
 .dp{display:grid;grid-template-columns:22px 1fr;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:12px 2px;color:var(--tx);cursor:pointer}
@@ -480,6 +481,7 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
  app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
  <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s projections':`${good} play${good===1?'':'s'} clear the bar`}</h1>
  ${D.share&&S.mode!=='proj'?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Share daily picks</a><a class="btn" href="../share/feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Feed post</a>${vidBtn('daily')}</div>`:''}
+ ${D.lines_at&&S.mode!=='proj'?`<p class="lat">Lines as of ${(()=>{const d=new Date(D.lines_at.replace(' ','T'));return isNaN(d)?esc(D.lines_at):d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})()} ET. PrizePicks and the books move lines during the day; check the line in your app before you lock a pick.</p>`:''}
  <p style="margin-top:10px">${S.mode==='dfs'&&S.alt?`Goblins &amp; demons with an edge, every stat. More only. A goblin needs ${pct(PPBE.goblin??.68)} to break even, a demon ${pct(PPBE.demon??.43)} (assumed payouts: check the multiplier on your entry screen).`:S.mode==='dfs'?'PrizePicks lines checked against the model and the sportsbooks. Needs 54.2% to beat a 5–6 pick Flex. <b style="color:#d8c4ff">Books at</b> = the sportsbooks disagree with PrizePicks.':S.mode==='book'?'Real sportsbook lines, ranked by the model\'s edge over the odds.':'No lines loaded. Showing what the model expects.'}${S.mode!=='proj'?' Bench players (under '+MINP+' min) hidden.':''}</p></div>
  ${(()=>{if(S.mode==='proj'||S.alt)return '';const dp=dailyPicks();if(!dp.length)return '';return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}. Locked at the noon price.</p>
  ${dp.map(({p,s,b,L,k},i)=>`<button class="dp" data-dp="${p.id}" data-st="${s}"><span class="dn">${i+1}</span><span class="db"><span class="dh"><b>${esc(p.name)}</b> ${tpill(p.team)}</span>

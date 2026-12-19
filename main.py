@@ -206,7 +206,10 @@ def make_dashboard(df, model, props=None, roster=(), path=None, scoring=DEFAULT_
             pmap[(norm(name), stat) + (("pp",) if dfs else ())] = ent
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = path or OUT_DIR / "dashboard.html"
-    return render(build_payload(df, model, pred, pmap, roster), path, scoring)
+    payload = build_payload(df, model, pred, pmap, roster)
+    if props is not None and "pulled_at" in props and props["pulled_at"].notna().any():
+        payload["lines_at"] = str(props["pulled_at"].dropna().max())  # shown on the board: how fresh the lines are
+    return render(payload, path, scoring)
 
 
 def line_move(disp, r, dfs, minutes):
@@ -308,6 +311,8 @@ def main():
             fresh = set(zip(lines["player"], lines["stat"]))
             old = old[[(p, s_) not in fresh and s_ not in set(lines["stat"]) for p, s_ in zip(old["player"], old["stat"])]]
             lines = pd.concat([lines, old], ignore_index=True)
+        stamp = pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d %H:%M")
+        lines["pulled_at"] = lines["pulled_at"].fillna(stamp) if "pulled_at" in lines else stamp
         lines.to_csv(a.file, index=False)
         lines.to_csv(OUT_DIR.parent / "props_today.csv", index=False)
         a.cmd = "props"
