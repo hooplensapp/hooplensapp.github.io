@@ -190,6 +190,7 @@ body{background:radial-gradient(1100px 420px at 50% -230px,rgba(138,127,255,.22)
 .seg.mini{margin:0;flex:none}.seg.mini button{padding:7px 9px;font-size:12px}
 /* daily picks */
 .lat{font:500 12px Inter,sans-serif;color:var(--mu);margin-top:8px}
+.ltseg{margin:2px 0 10px}.ltseg button{white-space:nowrap;padding-left:4px;padding-right:4px}.ltseg button i{font-style:normal;opacity:.6;font-size:.85em;margin-left:3px}
 .sortrow{display:flex;justify-content:flex-end;margin:-2px 0 6px}.sortbtn{background:var(--s1);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:7px 11px;font:700 12.5px var(--d);min-height:34px}
 .sortbtn.on{border-color:rgba(138,127,255,.7)}.sortpanel{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:10px;margin:0 0 10px}.sortpanel .sorts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .daily{margin:6px 0 16px;padding:14px 14px 4px;border-radius:18px;background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(120deg,rgba(138,127,255,.8),rgba(161,94,255,.6)) border-box;border:1px solid transparent;box-shadow:0 0 24px rgba(138,127,255,.15)}
@@ -319,7 +320,7 @@ body.tn .tray{display:none}body.tn.hasslip{padding-bottom:calc(84px + var(--safe
 const D=/*DATA*/null;
 const $=s=>document.querySelector(s),app=$('#app'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('hl_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hl_'+k,JSON.stringify(v))}catch(e){}}};
-let S={tab:'board',stat:'PTS',mode:null,q:'',sort:store.get('sort','edge'),dir:store.get('dir',-1),minE:store.get('minE',0),pro:!!D.pro||new URLSearchParams(location.search).has('pro')||store.get('pro',false)};
+let S={tab:'board',stat:'PTS',mode:null,q:'',lt:'std',ast:null,sort:store.get('sort','edge'),dir:store.get('dir',-1),minE:store.get('minE',0),pro:!!D.pro||new URLSearchParams(location.search).has('pro')||store.get('pro',false)};
 const FREE=3,LAB=D.labels,ORDER=D.order,MINP=18,CAP=.15;
 const rankKey=k=>(k.edge>CAP?CAP-2*(k.edge-CAP):k.edge)+k.prob*.02;  // a huge edge usually means news the model doesn't know (minutes limit, injury): rank it lower, not higher
 const short=s=>s==='FG3M'?'3PM':s;
@@ -407,14 +408,17 @@ function statNote(s){const t=TS[s];if(!t)return '';
  return ''}
 function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':'proj';
  const modes=[['dfs','PrizePicks',bk.dfs],['book','Sportsbooks',bk.book],['proj','Projections',1]].filter(m=>m[2]);
+ S.alt=S.mode==='dfs'&&S.lt!=='std';
  let rows;
  if(S.mode==='proj'){rows=D.players.filter(p=>p.proj.MIN>=14).map(p=>({p,L:p.lines[S.stat],k:pick(p,S.stat,p.lines[S.stat])})).sort((a,b)=>b.p.proj[S.stat]-a.p.proj[S.stat])}
- else if(S.mode==='dfs'&&S.alt)rows=altRows().filter(r=>r.k.edge>=PLAY).sort((a,b)=>rankRow(b)-rankRow(a));
+ else if(S.alt){rows=altRows().filter(r=>S.lt==='all'||r.b.type===S.lt);
+  if(S.lt==='all')for(const p of D.players){if(p.proj.MIN<MINP)continue;for(const s in (p.pp||{})){const b=p.pp[s];if(b.type||p.proj[s]==null)continue;rows.push({p,b,s,L:b.line,k:pick(p,s,b.line)})}}
+  if(S.ast)rows=rows.filter(r=>r.s===S.ast);rows.sort((a,b)=>rankRow(b)-rankRow(a))}
  else rows=D.players.filter(p=>src(p,S.stat)&&p.proj.MIN>=MINP).map(p=>{const b=src(p,S.stat);return {p,b,L:b.line,k:pick(p,S.stat,b.line)}}).sort((a,b)=>rankRow(b)-rankRow(a));
- const nAlt=S.mode==='dfs'?altRows().length:0;if(!nAlt)S.alt=false;
+ const AR=S.mode==='dfs'?altRows():[],nAlt=AR.length,nG=AR.filter(r=>r.b.type==='goblin').length,nD=nAlt-nG;if(!nAlt&&S.alt){S.lt='std';S.alt=false;return board()}
  const good=rows.filter(r=>S.mode!=='proj'&&r.k.edge>=PLAY).length;
  const statsWith=ORDER.filter(s=>S.mode==='proj'||D.players.some(p=>src(p,s))).sort((a,b)=>S.mode==='proj'?0:isMuted(a)-isMuted(b));
- const SORTS=[['edge','Edge'],['prob','Hit %'],['gap','Proj gap'],...(S.mode==='dfs'&&!S.alt?[['bgap','Books gap']]:[]),['name','A–Z']],sk=SORTS.some(x=>x[0]===S.sort)?S.sort:'edge';
+ const SORTS=[['edge','Edge'],['prob','Hit chance'],['gap','Proj gap'],...(S.mode==='dfs'&&!S.alt?[['bgap','Books gap']]:[]),['name','A–Z']],sk=SORTS.some(x=>x[0]===S.sort)?S.sort:'edge';
  if(!statsWith.includes(S.stat)&&statsWith.length)S.stat=statsWith[0];
  const card=r=>{const {p,k,L,b}=r,st=r.s||S.stat,alt=b&&b.type,cls=S.mode==='proj'?'n':k.edge>=PLAY||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#46f59a':cls==='u'?'#ff5b78':'#8590b0';
   const ws=S.mode==='proj'?[]:why(p,st,L,k.side);if(S.mode!=='proj'&&k.edge>CAP)ws.unshift(['Line looks off · check news',false]);
@@ -437,22 +441,24 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
  <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em>${good}</em> play${good===1?'':'s'} with an edge`}</h1>
  ${D.share&&S.mode!=='proj'?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Share daily picks</a><a class="btn" href="../share/feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Feed post</a>${vidBtn('daily')}</div>`:''}
  ${D.lines_at&&S.mode!=='proj'?`<p class="lat">Lines as of ${(()=>{const d=new Date(D.lines_at.replace(' ','T'));return isNaN(d)?esc(D.lines_at):d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})()} ET · confirm in your app before you play</p>`:''}
- ${S.mode==='dfs'&&S.alt?`<p style="margin-top:8px">More only. Goblins need ${pct(PPBE.goblin??.68)}, demons ${pct(PPBE.demon??.43)} (check your entry screen's multiplier).</p>`:''}</div>
+ ${S.alt?`<p style="margin-top:8px">${S.lt==='goblin'?`Goblins: More only, need ${pct(PPBE.goblin??.68)} to break even, pay less.`:S.lt==='demon'?`Demons: More only, need ${pct(PPBE.demon??.43)} to break even, pay more.`:`Every line. Goblins need ${pct(PPBE.goblin??.68)}, demons ${pct(PPBE.demon??.43)}, normal 54.2%.`} Check your entry screen's multiplier.</p>`:''}</div>
  ${(()=>{if(S.mode==='proj'||S.alt)return '';const dp=dailyPicks();if(!dp.length)return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}</p><p class="dw" style="margin-top:6px">No pick clears the bar today. Nothing on the board has a 3% edge over the 54.2% break-even after checking the sportsbooks, so we're not forcing one. Picks are posted only when the edge is there.</p></section>`;return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}. Locked at the noon price.</p>
  ${dp.map(({p,s,b,L,k},i)=>`<button class="dp" data-dp="${p.id}" data-st="${s}"><span class="dn">${i+1}</span><span class="db"><span class="dh"><b>${esc(p.name)}</b> ${tpill(p.team)}</span>
  <span class="dc ${k.side==='OVER'?'o':'u'}">${sideW(k.side)} ${L} ${short(s)}<em>${pct(k.prob)}</em></span><span class="dw">${esc(explain(p,s,L,k.side,b))}</span></span></button>`).join('')}</section>`})()}
  ${modes.length>1?`<div class="seg">${modes.map(m=>`<button data-m="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:''}
  <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search player or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search player or team" value="${esc(S.q)}"><button id="qx" type="button" aria-label="Clear search" ${S.q?'':'hidden'}>×</button></label>
- ${S.mode!=='proj'?`<div class="sortrow"><button class="sortbtn ${S.sortOpen?'on':''}" id="sortbtn">⇅ ${({edge:'Edge',prob:'Hit %',gap:'Proj gap',bgap:'Books gap',name:'A–Z'})[sk]} ${sk==='name'?(S.dir<0?'A→Z':'Z→A'):(S.dir<0?'↓':'↑')}${S.minE?` · ${Math.round(S.minE*100)}%+`:''}</button></div>
+ ${S.mode!=='proj'?`<div class="sortrow"><button class="sortbtn ${S.sortOpen?'on':''}" id="sortbtn">⇅ ${({edge:'Edge',prob:'Hit chance',gap:'Proj gap',bgap:'Books gap',name:'A–Z'})[sk]} ${sk==='name'?(S.dir<0?'A→Z':'Z→A'):(S.dir<0?'↓':'↑')}${S.minE?` · ${Math.round(S.minE*100)}%+`:''}</button></div>
  ${S.sortOpen?`<div class="sortpanel"><div class="sorts">${SORTS.map(([v,t])=>`<button data-sort="${v}" class="${sk===v?'on':''}">${t}${sk===v?`<i>${S.dir<0?'↓':'↑'}</i>`:''}</button>`).join('')}</div>
  <div class="seg mini">${[[0,'All'],[.03,'3%+'],[.05,'5%+'],[.08,'8%+']].map(([v,t])=>`<button data-me="${v}" class="${S.minE===v?'on':''}">${t}</button>`).join('')}</div><p class="tip">Tap a sort again to flip it.</p></div>`:''}`:''}
- <div class="chips">${nAlt?`<button class="chip altc ${S.alt?'on':''}" data-alt>Goblins &amp; demons</button>`:''}${statsWith.map(s=>`<button class="chip ${s===S.stat&&!S.alt?'on':''}${S.mode!=='proj'&&isMuted(s)?' mu':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
+ ${S.mode==='dfs'&&nAlt?`<div class="seg mini ltseg">${[['std','Normal'],['goblin',`Goblins <i>${nG}</i>`],['demon',`Demons <i>${nD}</i>`],['all','All']].map(([v,t])=>`<button data-lt="${v}" class="${S.lt===v?'on':''}">${t}</button>`).join('')}</div>`:''}
+ <div class="chips">${S.alt?`<button class="chip ${!S.ast?'on':''}" data-ast="">All stats</button>`:''}${statsWith.map(s=>`<button class="chip ${(S.alt?S.ast===s:s===S.stat)?'on':''}${S.mode!=='proj'&&isMuted(s)?' mu':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
  ${S.mode!=='proj'&&!S.alt?statNote(S.stat):''}
  <div id="list"></div>
  <p class="disc">Projections are estimates, not guarantees. Not affiliated with PrizePicks or any sportsbook. Pick'em and sports betting aren't legal in every state, and age limits vary. Gambling problem? Call 1-800-GAMBLER.</p>`;
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.alt=false;render()});
- app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.stat=b.dataset.s;S.alt=false;render()});
- app.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{S.alt=!S.alt;render()});
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(S.alt)S.ast=S.ast===b.dataset.s?null:b.dataset.s;else S.stat=b.dataset.s;render()});
+ app.querySelectorAll('[data-ast]').forEach(b=>b.onclick=()=>{S.ast=null;render()});
+ app.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{S.lt=b.dataset.lt;S.ast=null;render()});
  if($('#sortbtn'))$('#sortbtn').onclick=()=>{S.sortOpen=!S.sortOpen;render()};
  app.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.dp,b.dataset.st));
  app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const v=b.dataset.sort;if(S.sort===v)S.dir=-S.dir;else{S.sort=v;S.dir=-1}store.set('sort',S.sort);store.set('dir',S.dir);render()});
