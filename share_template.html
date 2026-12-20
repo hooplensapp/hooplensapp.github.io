@@ -105,7 +105,7 @@ document.getElementById('w').insertAdjacentHTML('beforebegin',`<div class="scene
 const recTxt=g.length>=20?`Record <b>${w}-${g.length-w}</b> · ${u>=0?'+':''}${u.toFixed(1)}u`:'Tracked · graded · public';
 document.getElementById('w').innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="sub">${esc(D.slate||'')}</div></div></div>
 <div class="stk hl">Today's daily picks 🔒</div>
-<div class="pill">${top.length?`Locked at the noon price · <b>${top.length} pick${top.length>1?'s':''}</b>`:'Model checked every line'}</div>
+<div class="pill">${top.length?`Locked at the ${(()=>{const t=(D.lines_at||'').split(' ')[1];if(!t)return 'posted';let[h,m]=t.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap})()} price · <b>${top.length} pick${top.length>1?'s':''}</b>`:'Model checked every line'}</div>
 <div class="rows">${top.map((x,i)=>{const {p,s,b,k}=x,col=k.side==='OVER'?'#46f59a':'#ff5b78',sd=b.dfs?(k.side==='OVER'?'MORE':'LESS'):(k.side==='OVER'?'OVER':'UNDER');
  return `<div class="row" style="--col:${col}"><div class="r1"><span class="tag">${sd}</span><div class="nm"${p.name.length>19?' style="font-size:calc(var(--nf)*.82)"':''}>${esc(p.name)}</div><div class="pc">${Math.round(k.prob*100)}%</div></div>
  <div class="r2"><span class="ln">${b.line}</span><span class="st">${esc(LAB[s]||s)} · ${esc(p.team)} ${p.home?'vs':'@'} ${esc(p.opp)}</span>${k.edge>0?`<span class="ed">EDGE +${(k.edge*100).toFixed(0)}%</span>`:''}</div>
