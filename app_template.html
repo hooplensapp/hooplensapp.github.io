@@ -368,6 +368,7 @@ function dailyPicks(){if(S.mode==='proj')return [];const m=S.mode,out=[];for(con
 const tuneNote=s=>{const t=TS[s];return !t?null:t.status==='muted'?[`Hasn't beaten the break-even yet (${t.n} plays)`,false]:t.status==='winning'?['Winning stat','mk']:null};
 const bkn=n=>({DraftKings:'DK',FanDuel:'FD','Hard Rock Bet':'Hard Rock',BetMGM:'MGM',PrizePicks:'PrizePicks'})[n]||n;
 $('#date').textContent=D.slate||D.generated;
+app.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#howb'))openHow()});
 /* plain-English reason for a pick, built only from the data on the card */
 function explain(p,s,L,side,b){const over=side!=='UNDER',c=p.ctx||{},mu=p.proj[s];
  const LB={PTS:'points',REB:'rebounds',AST:'assists',PRA:'pts+reb+ast',PR:'pts+reb',PA:'pts+ast',RA:'reb+ast',FG3M:'threes',STL:'steals',BLK:'blocks',STOCKS:'steals+blocks',TOV:'turnovers'},lab=LB[s]||s;
@@ -457,7 +458,7 @@ function plainChips(r){const {p,k,L,b}=r,s=r.s||S.stat,c=p.ctx||{},over=k.side!=
  const out=neg.length?[pos[0],neg[0]].filter(Boolean):pos.slice(0,2);return out.concat(neu).slice(0,2)}
 /* ---------- Filter & sort (one button + one sheet instead of the old sort panel, min-edge row and line-type row) ---------- */
 const SORTS_FOR=()=>[['edge','Best picks','Most value first: chance vs. what it needs'],['prob','Most likely to hit','Highest chance to hit first'],['name','A–Z','By player name'],
- ['gap','Projection gap','Biggest gap between our projection and the line'],...(S.mode==='dfs'&&!S.alt?[['bgap','Sportsbooks disagree most','Biggest gap between sportsbook and PrizePicks lines']]:[])];
+ ['gap','Projection gap','Biggest gap between our projection and the line'],['form','Hot streak','Picked side hit most in the last 10 games'],...(S.mode==='dfs'&&!S.alt?[['bgap','Sportsbooks disagree most','Biggest gap between sportsbook and PrizePicks lines']]:[])];
 const LTN={std:'Normal',goblin:'Goblins',demon:'Demons',all:'All line types'};
 const curSort=()=>{const so=SORTS_FOR();return so.some(x=>x[0]===S.sort)?S.sort:'edge'};
 function actF(){const o=[];if(S.mode==='dfs'&&S.lt!=='std')o.push(['lt',LTN[S.lt]]);
@@ -469,8 +470,18 @@ function ltInfo(){const g=pct(PPBE.goblin??.68),d=pct(PPBE.demon??.43),n=pct(PPB
  const head=S.lt==='goblin'?`<span class="tag gob">GOBLIN</span>= easier line, smaller payout. Needs ${g} to be worth it.`:S.lt==='demon'?`<span class="tag dem">DEMON</span>= harder line, bigger payout. Needs ${d} to be worth it.`
   :`<span class="tag gob">GOBLIN</span>needs ${g} · <span class="tag dem">DEMON</span>needs ${d} · normal ${n}`;
  return `<details class="ltinfo"><summary><span>${head} <u>What's this?</u></span><i aria-hidden="true">i</i></summary><p>A <b>goblin</b> line is set lower than normal, so it hits more often, but PrizePicks pays less for it. It has to hit at least <b>${g}</b> of the time to be worth it. A <b>demon</b> line is set higher: it hits less often but pays more, so <b>${d}</b> is enough. Both are <b>More only</b>. Each card's “chance to hit” is checked against that number. Your PrizePicks entry screen shows the exact payout.</p></details>`}
+/* ---------- "How to read a card": plain-English guide, opened from the board's top ---------- */
+function openHow(){sheetKind='how';const be=pct(PPBE.standard??.542),pl=pct(PLAY);
+ $('#sheetin').innerHTML=`<div class="grab"></div><div class="ph"><div><h2>How to read a card</h2></div><button class="x" id="sx" aria-label="Close">×</button></div>
+ <div class="card verdict"><b style="color:var(--g)">Good pick</b><p>The chance to hit is clearly above what the pick needs to pay off (${pl} or more of a cushion).</p></div>
+ <div class="card verdict"><b>Lean</b><p>It clears the bar, but only just. Worth a look, not a strong play.</p></div>
+ <div class="card verdict"><b style="color:var(--r)">Pass</b><p>The chance to hit is not above what it needs. We skip these on purpose, and on most nights most players are a Pass.</p></div>
+ <p class="tip"><b>Chance to hit</b> blends our projection with what the sportsbooks are saying about the same line. <b>What it needs</b> is the hit rate where a normal PrizePicks pick breaks even, ${be}. Goblins and Demons pay differently, so they have their own number.</p>
+ <p class="tip">Tap a player to see their last games against the line, how they do against tonight's opponent, and who is missing.</p>
+ <p class="disc">Estimates, not guarantees. 21+. Gambling problem? Call 1-800-GAMBLER.</p>`;
+ $('#sx').onclick=closeSheet;$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
 function openFilter(){sheetKind='filter';drawFilter();$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
-function drawFilter(){const AR=S.mode==='dfs'?altRows():[],nG=AR.filter(r=>r.b.type==='goblin').length,nD=AR.length-nG,SO=SORTS_FOR(),sk=curSort(),nF=actF().length,moreOpen=S.fMore||sk==='gap'||sk==='bgap'||S.dir!==-1||S.minE>PLAY;
+function drawFilter(){const AR=S.mode==='dfs'?altRows():[],nG=AR.filter(r=>r.b.type==='goblin').length,nD=AR.length-nG,SO=SORTS_FOR(),sk=curSort(),nF=actF().length,moreOpen=S.fMore||sk==='gap'||sk==='bgap'||sk==='form'||S.dir!==-1||S.minE>PLAY;
  const opt=(at,v,on,title,sub)=>`<button class="fo ${on?'on':''}" data-${at}="${v}" aria-pressed="${on}"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</button>`;
  $('#sheetin').innerHTML=`<div class="grab"></div><div class="ph"><div><h2>Filter &amp; sort</h2></div><button class="btn" id="freset" style="margin-left:auto;min-height:38px;font-size:12px;${nF?'':'visibility:hidden'}">Reset all</button><button class="x" id="sx" aria-label="Close">×</button></div>
  ${AR.length?`<div class="fgrp"><h4>Line type</h4><div class="fos g2">${[['std','Normal','More or Less'],['goblin',`Goblins <em>${nG}</em>`,'Easier line, pays less'],['demon',`Demons <em>${nD}</em>`,'Harder line, pays more'],['all','All','Every line together']].map(([v,t,s])=>opt('flt',v,S.lt===v,t,s)).join('')}</div></div>`:''}
@@ -532,6 +543,7 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
  <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em>${good}</em> good pick${good===1?'':'s'} tonight`}</h1>
  ${D.share&&S.mode!=='proj'?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Share daily picks</a><a class="btn" href="../share/feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Feed post</a>${vidBtn('daily')}</div>`:''}
  ${D.lines_at&&S.mode!=='proj'?`<p class="lat">Lines as of ${(()=>{const d=new Date(D.lines_at.replace(' ','T'));return isNaN(d)?esc(D.lines_at):d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})()} ET · confirm in your app before you play</p>`:''}
+ ${S.mode!=='proj'?`<p class="lat"><button id="howb" type="button" style="background:none;border:0;padding:0;color:var(--ac);font:600 12.5px Inter,sans-serif;text-decoration:underline;cursor:pointer">How to read these cards</button></p>`:''}
 </div>
  ${(()=>{if(S.mode==='proj'||S.alt)return '';const dp=dailyPicks();if(!dp.length)return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}</p><p class="dw" style="margin-top:6px">No pick clears the bar today. Nothing on the board has a 3% edge over the 54.2% break-even after checking the sportsbooks, so we're not forcing one. Picks are posted only when the edge is there.</p></section>`;return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}. Locked at the noon price.</p>
  ${dp.map(({p,s,b,L,k},i)=>`<button class="dp" data-dp="${p.id}" data-st="${s}"><span class="dn">${i+1}</span><span class="db"><span class="dh"><b>${esc(p.name)}</b> ${tpill(p.team)}</span>
@@ -555,7 +567,7 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
   // free users keep exactly the same 3 visible plays: search and favorites only filter / reorder inside each group
   let free=S.pro?rows:rows.slice(0,FREE),rest=S.pro?[]:rows.slice(FREE);
   // sort + minimum-edge filter: applied inside each group so free users keep the same 3 visible plays
-  const SK={edge:r=>r.k.edge+(T.gap_boost?T.gap_boost*Math.min(3,Math.max(0,bgap(r.b,r.k.side)||0)):0),prob:r=>r.k.prob,gap:r=>Math.abs((r.p.proj[r.s||S.stat]??0)-(r.L??0))/Math.max(1,r.L||1),bgap:r=>bgap(r.b,r.k.side)??-99,name:null};
+  const SK={edge:r=>r.k.edge+(T.gap_boost?T.gap_boost*Math.min(3,Math.max(0,bgap(r.b,r.k.side)||0)):0),prob:r=>r.k.prob,gap:r=>Math.abs((r.p.proj[r.s||S.stat]??0)-(r.L??0))/Math.max(1,r.L||1),bgap:r=>bgap(r.b,r.k.side)??-99,form:r=>{const s=r.s||S.stat,o=r.k.side!=='UNDER',g=(r.p.games||[]).filter(x=>x[s]!=null).slice(-10);return g.length<5?-1:g.filter(x=>o?x[s]>r.L:x[s]<r.L).length/g.length},name:null};
   // self-tuning: muted stats (and plays under a raised minimum edge) always sit below the rest, whatever the sort
   const tier=r=>(isMuted(r.s||S.stat)?2:0)+(T.min_edge>PLAY&&r.k.edge<T.min_edge?1:0);
   const srt=a=>{if(S.mode==='proj')return a;const f=SK[sk],d=S.dir;return sk==='name'?[...a].sort((x,y)=>-d*x.p.name.localeCompare(y.p.name)):f?[...a].sort((x,y)=>tier(x)-tier(y)||d*(f(x)-f(y))):a};
@@ -681,7 +693,7 @@ function drawSlip(){const v=slipCalc(),n=v.n;if(!n){closeSheet();return}
  <div class="card box" style="padding:4px 14px">${legs}</div>
  ${v.warn.length?`<div class="warn">${v.warn.map(w=>`<span class="${w[1]}">${esc(w[0])}</span>`).join('')}</div>`:''}
  ${body}
- <p class="disc">Standard PrizePicks payouts (as of Sept 18, 2026), may vary by state and are different for Demons, Goblins and some same-game combos. Check the payout on your lineup screen before you submit. Leg odds are the app's blended model + market estimates, not guarantees. 21+.</p>`;
+ <p class="disc">Standard PrizePicks payouts (as of Sept 18, 2026), may vary by state and are different for Demons, Goblins and some same-game combos. Check the payout on your lineup screen before you submit. Leg odds are the app's blended model + market estimates, not guarantees. 21+. Gambling problem? Call 1-800-GAMBLER.</p>`;
  const sh=$('#sheetin');$('#sx').onclick=closeSheet;$('#sclr').onclick=()=>{SLIP=[];toast('Slip cleared');slipChanged()};
  sh.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const l=SLIP[+b.dataset.rm];rmLeg(l.id,l.s)});
  sh.querySelectorAll('[data-flip]').forEach(b=>b.onclick=()=>{const l=SLIP[+b.dataset.flip];l.side=l.side==='OVER'?'UNDER':'OVER';slipChanged()});
@@ -840,7 +852,7 @@ function drawSheet(p,stat){sheetP=p;sheetStat=stat;const L=sheetLine??defL(p,sta
   .map(([a,v])=>`<div class="cell"><span>${esc(a)}</span><b>${esc(v)}</b></div>`).join('')}</div>${p.notes?`<div class="note">${esc(p.notes)}</div>`:''}</div>
  ${researchHTML(p,stat)}
  ${p.share.length?`<div class="card box"><h4>${esc(p.team)} shot share<small>recent games</small></h4><div class="share">${p.share.map(s=>`<div><span>${esc(s.n)}</span><i style="width:${s.v/sh*100}%"></i><em>${s.v}%</em></div>`).join('')}</div></div>`:''}
- <p class="disc">Projections are estimates, not guarantees. 21+.</p>`;
+ <p class="disc">Projections are estimates, not guarantees. 21+. Gambling problem? Call 1-800-GAMBLER.</p>`;
  $('#sx').onclick=closeSheet;
  $('#sheetin').querySelector('[data-fav]').onclick=()=>{togFav(p.id);const y=$('#sheet').scrollTop;drawSheet(p,stat);$('#sheet').scrollTop=y;if(S.tab==='board')render()};
  $('#sheetin').querySelectorAll('[data-addside]').forEach(x=>x.onclick=()=>{const sd=x.dataset.addside,lg=inSlip(p.id,stat);
@@ -930,7 +942,7 @@ function tennis(){if(TNS.st==='idle')tFetch();const d=TNS.d;
      <div class="tmbar"><i style="width:${pa!=null?(pa*100).toFixed(1):50}%"></i></div>
      <div class="tmp ${pa!=null&&!fa?'f':''}"><span class="tn">${esc(m.b.name)}</span>${tThin(m.b)}<b>${pa!=null?pct(1-pa):'–'}</b></div></div>`}).join('')}`}).join('')}`).join('')}}
  app.innerHTML=`<div class="thd"><h1>Tennis <span>· beta</span></h1><p>Type the PrizePicks line to see the model's chance. Picks you log stay on this device.</p>${d&&d.generated?`<p class="tupd">Updated ${tUpd(d.generated)}</p>`:''}</div>
- ${body}${tLogHTML()}<p class="disc">Model estimates, not guarantees. Not affiliated with PrizePicks. 21+.</p>`;
+ ${body}${tLogHTML()}<p class="disc">Model estimates, not guarantees. Not affiliated with PrizePicks. 21+. Gambling problem? Call 1-800-GAMBLER.</p>`;
  if($('#tretry'))$('#tretry').onclick=()=>{tFetch();render()};
  app.querySelectorAll('[data-mid]').forEach(c=>{c.onclick=()=>tOpen(TNS.d.matches[+c.dataset.mid]);c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();c.click()}}});
  const upd=f=>{const L=tLogGet();f(L);tLogSet(L);render()};
@@ -960,7 +972,7 @@ function tSheet(){const {m}=TSH,who=TSH.who,grp=who==='m'?'m':'p',stats=TSTAT[gr
  <div class="addrow"><button class="sidebtn o" data-tside="More">More</button><button class="sidebtn u" data-tside="Less">Less</button></div>
  <button class="cta" id="tlog" style="width:100%;margin-top:10px">Log pick</button>
  <p class="tip" id="tlogtip"></p>`:'<div class="card empty"><b>No model numbers</b>This match has no distributions yet.</div>'}
- <p class="disc">Model estimates from ${(TNS.d&&TNS.d.n_sims||10000).toLocaleString()} simulated matches. Not affiliated with PrizePicks. 21+.</p>`;
+ <p class="disc">Model estimates from ${(TNS.d&&TNS.d.n_sims||10000).toLocaleString()} simulated matches. Not affiliated with PrizePicks. 21+. Gambling problem? Call 1-800-GAMBLER.</p>`;
  const sh=$('#sheetin');$('#sx').onclick=closeSheet;
  {const on=sh.querySelector('.chips .chip.on');if(on){const c=on.parentElement;c.scrollLeft=Math.max(0,on.offsetLeft-c.offsetLeft-(c.clientWidth-on.offsetWidth)/2)}}
  sh.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{if(TSH.who===b.dataset.tw)return;TSH.who=b.dataset.tw;TSH.L=null;TSH.side=null;tSheet()});
