@@ -239,7 +239,7 @@ body{background:radial-gradient(1100px 420px at 50% -230px,rgba(138,127,255,.22)
 .tray .tt{flex:1;font:700 14px var(--d)}.tray .tt small{display:block;color:var(--mu);font:500 12px Inter;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tray .go{font:700 12px var(--d);color:var(--ac2);letter-spacing:.4px;flex:none}
 body.hasslip{padding-bottom:calc(150px + var(--safe))}
-.leg{display:grid;grid-template-columns:1fr auto 40px 28px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.leg:last-child{border:0}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) auto 50px 28px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.leg:last-child{border:0}
 .leg .legn{text-align:left;min-width:0}.leg .legn b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidebtn{font:800 12px var(--d);letter-spacing:.3px;padding:8px 10px;border-radius:10px;border:1px solid;white-space:nowrap}
 .sidebtn.alt{display:inline-flex;align-items:center;gap:6px}.sidebtn.alt .tag{margin:0}
@@ -295,6 +295,39 @@ body.tn .tray{display:none}body.tn.hasslip{padding-bottom:calc(84px + var(--safe
 .tman{display:flex;gap:6px;margin-top:8px}.tman button{font:700 12px var(--d);padding:0 12px;min-height:32px;border-radius:8px;border:1px solid var(--ln);background:var(--s2);color:var(--mu)}
 .tsum{padding:11px 13px;margin-bottom:8px;font:600 13px var(--d);color:var(--mu)}.tsum b{color:var(--tx)}
 .tsec{align-items:center}.tsec .btn{min-height:30px;padding:0 11px;font:700 12px var(--d);border-radius:9px}
+/* ---- simpler board: one verdict per card, one Filter button ---- */
+.seg.modes{padding:2px;border-radius:10px;margin-bottom:10px}.seg.modes button{padding:6px 4px;font-size:12px;border-radius:8px}
+.ctl{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}.ctl .srch{flex:1;min-width:0;margin:0}
+.fbtn{flex:none;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 13px;border-radius:12px;background:var(--s1);border:1px solid var(--ln);color:var(--tx);font:700 13px var(--d)}
+.fbtn svg{width:17px;height:17px}.fbtn.on{border-color:rgba(138,127,255,.7);box-shadow:0 0 12px rgba(138,127,255,.2)}
+.fbtn i{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:var(--grad);color:#060810;font:800 11px/18px var(--d);text-align:center;padding:0 4px}
+.actf{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}.actf button{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;background:rgba(138,127,255,.14);border:1px solid rgba(138,127,255,.45);color:var(--tx);font:600 12px var(--d);min-height:30px}
+.actf button span{width:18px;height:18px;border-radius:9px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:13px;line-height:1}
+.ltinfo{margin:0 0 10px;border:1px solid var(--ln);background:var(--s1);border-radius:12px;font-size:13px;color:var(--tx)}
+.ltinfo summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;line-height:1.4}.ltinfo summary>span{flex:1;min-width:0}.ltinfo summary u{color:var(--ac2);text-decoration:none;font-weight:600;white-space:nowrap}.ltinfo[open] summary u{display:none}.ltinfo summary::-webkit-details-marker{display:none}
+.ltinfo summary .tag{margin-right:5px}.ltinfo summary i{margin-left:auto;font:italic 700 12px Georgia,serif;width:20px;height:20px;border-radius:10px;border:1px solid var(--mu);color:var(--mu);display:grid;place-items:center;flex:none}
+.ltinfo[open] summary i{background:var(--tx);color:var(--bg);border-color:var(--tx)}.ltinfo p{padding:0 12px 11px;color:var(--mu);line-height:1.45;font-size:12.5px}.ltinfo p b{color:var(--tx)}
+.play.pv{grid-template-columns:46px minmax(0,1fr) auto;row-gap:10px;align-items:center}.pi{min-width:0}
+.pv>.addb{width:40px;height:40px;border-radius:12px;font-size:22px;align-self:center}.pv>.addb.on{font-size:16px}
+.pvb{grid-column:1/-1;border-top:1px solid var(--ln);padding-top:10px;display:flex;flex-direction:column;gap:7px}
+.pvr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pvc{font:800 19px/1 var(--d);letter-spacing:.1px;white-space:nowrap}.pvc small{font-size:13px;opacity:.85;margin-left:1px}.pvc.o{color:var(--g)}.pvc.u{color:var(--r)}
+.vd{flex:none;font:800 12px var(--d);letter-spacing:.3px;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.vd.g{background:var(--grad);color:#060810;box-shadow:0 0 14px rgba(87,201,255,.3)}.vd.l{color:var(--y);border:1px solid rgba(255,200,87,.5);background:rgba(255,200,87,.08)}
+.vd.x{color:var(--mu);border:1px solid var(--ln);background:var(--s2)}.vd.w{color:#060810;background:var(--y)}.vd.w::before{content:"⚠ "}
+.pvm{display:flex;align-items:center;gap:10px}.pvt{flex:none;font:500 12.5px Inter,sans-serif;color:var(--mu);white-space:nowrap}.pvt b{color:var(--tx);font:800 14px var(--d)}
+.hbar{position:relative;flex:1;height:7px;border-radius:7px;background:var(--s2);min-width:50px}.hbar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--mu)}
+.hbar i.g{background:var(--grad)}.hbar i.l{background:var(--y)}.hbar i.w{background:var(--y)}.hbar b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--tx);border-radius:2px;box-shadow:0 0 0 2px var(--s1)}
+.pv .why{margin:0;flex-wrap:wrap;overflow:visible}
+.fgrp{margin:4px 0 16px}.fgrp h4{font:700 12px var(--d);letter-spacing:.8px;text-transform:uppercase;color:var(--mu);margin:0 0 8px}
+.fos{display:grid;gap:7px}.fos.g2{grid-template-columns:1fr 1fr}
+.fo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;min-height:52px;border-radius:12px;background:var(--s1);border:1px solid var(--ln);color:var(--tx)}
+.fo b{font:700 14px var(--d)}.fo b em{font-style:normal;color:var(--mu);font-weight:600;margin-left:3px}.fo span{font-size:12px;color:var(--mu)}
+.fo.on{border-color:rgba(138,127,255,.85);background:rgba(138,127,255,.16);box-shadow:inset 0 0 0 1px rgba(138,127,255,.5)}.fo.on b::before{content:"✓ ";color:var(--ac2)}
+.fmore{margin:0 0 12px}.fmore summary{cursor:pointer;color:var(--ac2);font:700 13px var(--d);padding:6px 0 12px;list-style:none}.fmore summary::-webkit-details-marker{display:none}
+.fmore summary::after{content:" ▾"}.fmore[open] summary::after{content:" ▴"}.fmore .seg.mini{display:flex}
+.legp small{display:block;font:600 10px Inter,sans-serif;color:var(--mu);margin-top:2px;white-space:nowrap}.leg .sub .tag{margin-right:5px}
+.leg .legn .sub{display:block}
 </style>
 </head><body>
 <header class="top"><div class="bar"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn">Go Pro</button></div><div class="ticker"><span id="tick"></span></div></header>
@@ -395,6 +428,65 @@ function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!==
  if(c.spread!=null&&Math.abs(c.spread)>=10)o.push(['Blowout risk',!over]);
  const a=p.avg[p.home?'home':'away'],b=p.avg.season;if(a&&b&&a[s]!=null&&b[s]&&Math.abs(a[s]-b[s])/b[s]>=.1)o.push([`${p.home?'Home':'Road'} ${a[s]>b[s]?'boost':'dip'}`,(a[s]>b[s])===over]);
  return o.sort((x,y)=>y[1]-x[1]).slice(0,3)}
+/* ---------- plain-English card language (display only; no model math here) ---------- */
+// break-even the pick has to beat: its own for goblins/demons, 54.2% on PrizePicks, the vig-adjusted price on sportsbooks
+const needOf=k=>k.be??(k.prob-k.edge);
+// one verdict a beginner gets at a glance: [label, class, longer reason]
+function verdict(r){const k=r.k,st=r.s||S.stat;
+ if(r.b&&r.b.type&&k.market==null)return ['Pass','x','No sportsbook line to check it against'];
+ if(k.edge>CAP)return ['Check news','w','The line looks way off, which usually means news the model hasn\'t seen'];
+ if(k.edge>=PLAY)return isMuted(st)||(T.min_edge>PLAY&&k.edge<T.min_edge)?['Lean','l','Beats the break-even, but this stat hasn\'t been winning for us']:['Good pick','g','Beats the break-even by a clear margin'];
+ return k.edge>=0?['Lean','l','Only just beats the break-even']:['Pass','x','Doesn\'t beat the break-even']}
+const isGood=r=>verdict(r)[1]==='g';
+// at most 2 short reasons, plain words: the best reason for, plus the biggest risk if there is one
+function plainChips(r){const {p,k,L,b}=r,s=r.s||S.stat,c=p.ctx||{},over=k.side!=='UNDER',alt=b&&b.type,pos=[],neg=[],neu=[];
+ const add=(t,good)=>(good?pos:neg).push([t,good]);
+ if(p.status)add(`${p.status} tonight`,!over);
+ const g=(p.games||[]).filter(x=>x[s]!=null).slice(-10);if(g.length>=5){const h=g.filter(x=>over?x[s]>L:x[s]<L).length,w=over?'Over':'Under';
+  if(h>=7)add(`${w} in ${h} of last ${g.length}`,true);else if(h<=3)add(`${w} in only ${h} of last ${g.length}`,false)}
+ if(b&&b.dfs&&!alt&&b.rl!=null&&b.rl!==b.line){const gp=over?b.rl-b.line:b.line-b.rl;add(`Sportsbooks say ${b.rl}`,gp>0)}
+ const dv=c.dvp?(c.dvp[s]??c.dvp.FPTS):null;if(dv!=null&&Math.abs(dv)>=5)add(dv>0?'Easy matchup':'Tough matchup',(dv>0)===over);
+ if((c.missf!=null&&c.missf>=15)||(c.missf==null&&c.miss>=18))add('Teammates out',over);
+ if(c.oppmiss>=25)add('Opponent short-handed',over);
+ if(c.b2b)add('Back-to-back night',!over);
+ if(c.spread!=null&&Math.abs(c.spread)>=10)add('Blowout risk',!over);
+ if(c.total>=234)add('High-scoring game',over);else if(c.total&&c.total<=214)add('Low-scoring game',!over);
+ const m=mvChip(b,k.side);if(m)add(m[1]?'Line moving this way':'Line moving against',m[1]);
+ if(isMuted(s))neg.push(['Cold stat for us lately',false]);else if(stState(s)==='winning')pos.push(['Winning stat for us',true]);
+ const lg=b&&!alt&&D.logged?D.logged[`${p.name}|${s}|${b.dfs?'pp':'book'}`]:null;if(lg&&lg.line!==L)neu.push([`Logged at ${lg.line} earlier`,'mk']);
+ const out=neg.length?[pos[0],neg[0]].filter(Boolean):pos.slice(0,2);return out.concat(neu).slice(0,2)}
+/* ---------- Filter & sort (one button + one sheet instead of the old sort panel, min-edge row and line-type row) ---------- */
+const SORTS_FOR=()=>[['edge','Best picks','Most value first: chance vs. what it needs'],['prob','Most likely to hit','Highest chance to hit first'],['name','A–Z','By player name'],
+ ['gap','Projection gap','Biggest gap between our projection and the line'],...(S.mode==='dfs'&&!S.alt?[['bgap','Sportsbooks disagree most','Biggest gap between sportsbook and PrizePicks lines']]:[])];
+const LTN={std:'Normal',goblin:'Goblins',demon:'Demons',all:'All line types'};
+const curSort=()=>{const so=SORTS_FOR();return so.some(x=>x[0]===S.sort)?S.sort:'edge'};
+function actF(){const o=[];if(S.mode==='dfs'&&S.lt!=='std')o.push(['lt',LTN[S.lt]]);
+ const sk=curSort();if(sk!=='edge')o.push(['sort',SORTS_FOR().find(x=>x[0]===sk)[1]]);if(S.dir!==-1)o.push(['dir','Reversed']);
+ if(S.minE)o.push(['minE',S.minE>PLAY?`Good picks, ${pct(S.minE)}+ edge`:'Good picks only']);return o}
+function clrF(k){if(k==='lt'){S.lt='std';S.ast=null}else if(k==='sort'){S.sort='edge';S.dir=-1}else if(k==='dir')S.dir=-1;else if(k==='minE')S.minE=0;
+ else{S.lt='std';S.ast=null;S.sort='edge';S.dir=-1;S.minE=0}store.set('sort',S.sort);store.set('dir',S.dir);store.set('minE',S.minE)}
+function ltInfo(){const g=pct(PPBE.goblin??.68),d=pct(PPBE.demon??.43),n=pct(PPBE.standard??.542);
+ const head=S.lt==='goblin'?`<span class="tag gob">GOBLIN</span>= easier line, smaller payout. Needs ${g} to be worth it.`:S.lt==='demon'?`<span class="tag dem">DEMON</span>= harder line, bigger payout. Needs ${d} to be worth it.`
+  :`<span class="tag gob">GOBLIN</span>needs ${g} · <span class="tag dem">DEMON</span>needs ${d} · normal ${n}`;
+ return `<details class="ltinfo"><summary><span>${head} <u>What's this?</u></span><i aria-hidden="true">i</i></summary><p>A <b>goblin</b> line is set lower than normal, so it hits more often, but PrizePicks pays less for it. It has to hit at least <b>${g}</b> of the time to be worth it. A <b>demon</b> line is set higher: it hits less often but pays more, so <b>${d}</b> is enough. Both are <b>More only</b>. Each card's “chance to hit” is checked against that number. Your PrizePicks entry screen shows the exact payout.</p></details>`}
+function openFilter(){sheetKind='filter';drawFilter();$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
+function drawFilter(){const AR=S.mode==='dfs'?altRows():[],nG=AR.filter(r=>r.b.type==='goblin').length,nD=AR.length-nG,SO=SORTS_FOR(),sk=curSort(),nF=actF().length,moreOpen=S.fMore||sk==='gap'||sk==='bgap'||S.dir!==-1||S.minE>PLAY;
+ const opt=(at,v,on,title,sub)=>`<button class="fo ${on?'on':''}" data-${at}="${v}" aria-pressed="${on}"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</button>`;
+ $('#sheetin').innerHTML=`<div class="grab"></div><div class="ph"><div><h2>Filter &amp; sort</h2></div><button class="btn" id="freset" style="margin-left:auto;min-height:38px;font-size:12px;${nF?'':'visibility:hidden'}">Reset all</button><button class="x" id="sx" aria-label="Close">×</button></div>
+ ${AR.length?`<div class="fgrp"><h4>Line type</h4><div class="fos g2">${[['std','Normal','More or Less'],['goblin',`Goblins <em>${nG}</em>`,'Easier line, pays less'],['demon',`Demons <em>${nD}</em>`,'Harder line, pays more'],['all','All','Every line together']].map(([v,t,s])=>opt('flt',v,S.lt===v,t,s)).join('')}</div></div>`:''}
+ <div class="fgrp"><h4>Sort by</h4><div class="fos">${SO.slice(0,3).map(([v,t,s])=>opt('fsort',v,sk===v,t,s)).join('')}</div></div>
+ <div class="fgrp"><h4>Show</h4><div class="fos g2">${opt('fme',0,!S.minE,'All plays','Good, Lean and Pass')}${opt('fme',PLAY,!!S.minE,'Good picks only','Hide Lean and Pass')}</div></div>
+ <details class="fmore" ${moreOpen?'open':''}><summary>More options</summary>
+ <div class="fgrp"><h4>Other sorts</h4><div class="fos">${SO.slice(3).map(([v,t,s])=>opt('fsort',v,sk===v,t,s)).join('')}${opt('fdir',1,S.dir!==-1,'Reverse order',sk==='name'?'Z to A':'Lowest first')}</div></div>
+ <div class="fgrp"><h4>Good picks with an edge of at least</h4><div class="seg mini">${[[PLAY,'3%'],[.05,'5%'],[.08,'8%']].map(([v,t])=>`<button data-fme="${v}" class="${S.minE===v?'on':''}">${t}</button>`).join('')}</div><p class="tip">Edge = how far the chance to hit is above what's needed.</p></div></details>
+ <button class="cta" id="fdone" style="width:100%;margin-top:6px">Show ${S.cnt??''} ${S.cnt===1?'play':'plays'}</button>`;
+ const sh=$('#sheetin'),go=()=>{store.set('sort',S.sort);store.set('dir',S.dir);store.set('minE',S.minE);render();const y=$('#sheet').scrollTop;drawFilter();$('#sheet').scrollTop=y};
+ $('#sx').onclick=closeSheet;$('#fdone').onclick=()=>{closeSheet();const l=$('#list');if(l&&l.getBoundingClientRect().top<0)l.scrollIntoView()};$('#freset').onclick=()=>{clrF('all');go()};
+ sh.querySelector('.fmore').ontoggle=e=>{S.fMore=e.target.open};
+ sh.querySelectorAll('[data-flt]').forEach(b=>b.onclick=()=>{S.lt=b.dataset.flt;S.ast=null;go()});
+ sh.querySelectorAll('[data-fsort]').forEach(b=>b.onclick=()=>{S.sort=b.dataset.fsort;S.dir=-1;go()});
+ sh.querySelectorAll('[data-fdir]').forEach(b=>b.onclick=()=>{S.dir=-S.dir;go()});
+ sh.querySelectorAll('[data-fme]').forEach(b=>b.onclick=()=>{S.minE=+b.dataset.fme;go()})}
 const books=()=>{const m={book:0,dfs:0};for(const p of D.players){m.book+=Object.keys(p.book||{}).length;m.dfs+=Object.keys(p.pp||{}).length+Object.keys(p.pp_alt||{}).length}return m};
 const sideW=(sd)=>S.mode==='dfs'?(sd==='OVER'?'More':'Less'):(sd==='OVER'?'Over':'Under');
 /* share videos (made by make_video.py on some runs only): the button shows once the file is really there */
@@ -416,53 +508,49 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
   if(S.ast)rows=rows.filter(r=>r.s===S.ast);rows.sort((a,b)=>rankRow(b)-rankRow(a))}
  else rows=D.players.filter(p=>src(p,S.stat)&&p.proj.MIN>=MINP).map(p=>{const b=src(p,S.stat);return {p,b,L:b.line,k:pick(p,S.stat,b.line)}}).sort((a,b)=>rankRow(b)-rankRow(a));
  const AR=S.mode==='dfs'?altRows():[],nAlt=AR.length,nG=AR.filter(r=>r.b.type==='goblin').length,nD=nAlt-nG;if(!nAlt&&S.alt){S.lt='std';S.alt=false;return board()}
- const good=rows.filter(r=>S.mode!=='proj'&&r.k.edge>=PLAY).length;
+ const good=S.mode==='proj'?0:rows.filter(isGood).length;
  const statsWith=ORDER.filter(s=>S.mode==='proj'||D.players.some(p=>src(p,s))).sort((a,b)=>S.mode==='proj'?0:isMuted(a)-isMuted(b));
- const SORTS=[['edge','Edge'],['prob','Hit chance'],['gap','Proj gap'],...(S.mode==='dfs'&&!S.alt?[['bgap','Books gap']]:[]),['name','A–Z']],sk=SORTS.some(x=>x[0]===S.sort)?S.sort:'edge';
+ const SORTS=SORTS_FOR(),sk=SORTS.some(x=>x[0]===S.sort)?S.sort:'edge';
+ const nF=S.mode==='proj'?0:actF().length;
  if(!statsWith.includes(S.stat)&&statsWith.length)S.stat=statsWith[0];
- const card=r=>{const {p,k,L,b}=r,st=r.s||S.stat,alt=b&&b.type,cls=S.mode==='proj'?'n':k.edge>=PLAY||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n',col=cls==='o'?'#46f59a':cls==='u'?'#ff5b78':'#8590b0';
-  const ws=S.mode==='proj'?[]:why(p,st,L,k.side);if(S.mode!=='proj'&&k.edge>CAP)ws.unshift(['Line looks off · check news',false]);
-  if(b&&b.dfs&&b.rl!=null&&b.rl!==b.line)ws.unshift([`Books at ${b.rl}`,'mk']);
-  const lg=b&&!alt&&D.logged?D.logged[`${p.name}|${st}|${b.dfs?'pp':'book'}`]:null;if(lg&&lg.line!==L)ws.unshift([`Logged at ${lg.line} earlier`,'mk']);
-  const mc=S.mode==='proj'?null:mvChip(b,k.side);if(mc)ws.unshift(mc);
-  if(alt)ws.unshift([`Break-even ${pct(k.be)}`,'mk']);
-  if(S.alt&&S.mode!=='proj'){const tn=tuneNote(st);if(tn)ws.push(tn)}
-  const on=!!inSlip(p.id,st);
-  return `<div class="card play glow" role="button" tabindex="0" data-id="${p.id}" data-st="${st}">${av(p,S.mode==='proj'?'':cls)}<div><div class="nm">${favBtn(p)}${p.mine&&!isFav(p.id)?'<span class="star">★</span> ':''}${esc(p.name)}</div>
-  <div class="sub">${alt?`<span class="tag ${alt==='goblin'?'gob':'dem'}">${alt==='goblin'?'GOBLIN':'DEMON'}</span>`:''}${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${b?(b.dfs?` · proj ${p.proj[st].toFixed(1)}`:' · '+esc(bkn(b.book))+' '+odd(k.side==='OVER'?b.over:b.under)):' · proj '+p.proj[st].toFixed(1)}</div></div>
-  <div class="side">${S.mode==='proj'?`<div class="call">${p.proj[st].toFixed(1)}</div><div class="conf">${LAB[st]}</div>`:
-  `<div class="call ${cls}">${sideW(k.side)} ${L}${alt?' '+short(st):''}${k.edge>=PLAY?`<span class="edge">+${(k.edge*100).toFixed(0)}%</span>`:''}</div>
-  <div class="conf"><span class="meter"><i style="width:${Math.round(k.prob*100)}%;background:${col};color:${col}"></i></span>${pct(k.prob)}<button class="addb ${on?'on':''}" data-add="${p.id}" data-st="${st}" data-l="${L}" data-sd="${k.side}"${alt?` data-t="${alt}"`:''} aria-label="${on?'Remove from':'Add to'} slip" aria-pressed="${on}">${on?'✓':'+'}</button></div>`}</div>
-  ${ws.length?`<div class="why" style="grid-column:2/-1">${ws.map(w=>`<span class="${w[1]==='mk'?'mk':w[1]?'':'neg'}">${esc(w[0])}</span>`).join('')}</div>`:''}</div>`};
+ const card=r=>{const {p,k,L,b}=r,st=r.s||S.stat,alt=b&&b.type,cls=S.mode==='proj'?'n':k.edge>=PLAY||(!b&&k.prob>=.56)?(k.side==='OVER'?'o':'u'):'n';
+  const on=!!inSlip(p.id,st),tg=alt?`<span class="tag ${alt==='goblin'?'gob':'dem'}">${alt==='goblin'?'GOBLIN':'DEMON'}</span>`:'';
+  const head=`${av(p,S.mode==='proj'?'':cls)}<div class="pi"><div class="nm">${favBtn(p)}${p.mine&&!isFav(p.id)?'<span class="star">★</span> ':''}${esc(p.name)}</div>
+  <div class="sub">${tg}${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${b?(b.dfs?` · proj ${p.proj[st].toFixed(1)}`:' · '+esc(bkn(b.book))+' '+odd(k.side==='OVER'?b.over:b.under)):' · proj '+p.proj[st].toFixed(1)}</div></div>`;
+  if(S.mode==='proj')return `<div class="card play glow" role="button" tabindex="0" data-id="${p.id}" data-st="${st}">${head}<div class="side"><div class="call">${p.proj[st].toFixed(1)}</div><div class="conf">${LAB[st]}</div></div></div>`;
+  // one plain verdict per card; the exact edge lives in the player sheet
+  const v=verdict(r),need=needOf(k),ws=plainChips(r),pr=Math.round(k.prob*100);
+  return `<div class="card play glow pv" role="button" tabindex="0" data-id="${p.id}" data-st="${st}">${head}
+  <button class="addb ${on?'on':''}" data-add="${p.id}" data-st="${st}" data-l="${L}" data-sd="${k.side}"${alt?` data-t="${alt}"`:''} aria-label="${on?'Remove from':'Add to'} slip" aria-pressed="${on}">${on?'✓':'+'}</button>
+  <div class="pvb"><div class="pvr"><span class="pvc ${k.side==='OVER'?'o':'u'}">${sideW(k.side)} ${L} <small>${esc(short(st))}</small></span><span class="vd ${v[1]}">${v[0]}</span></div>
+  <div class="pvm"><span class="hbar" aria-hidden="true"><i class="${v[1]}" style="width:${pr}%"></i><b style="left:${Math.round(need*100)}%"></b></span><span class="pvt"><b>${pr}%</b> chance to hit · needs ${pct(need)}</span></div>
+  ${ws.length?`<div class="why">${ws.map(w=>`<span class="${w[1]==='mk'?'mk':w[1]?'':'neg'}">${w[1]==='mk'?'':w[1]?'✓ ':'! '}${esc(w[0])}</span>`).join('')}</div>`:''}</div></div>`};
  const xcard=p=>`<div class="card play xp" role="button" tabindex="0" data-id="${p.id}">${av(p,'')}<div><div class="nm">${favBtn(p)}${esc(p.name)}</div>
   <div class="sub">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span> · ${src(p,S.stat)?'bench minutes':'no '+short(S.stat)+' line'}</div></div>
   <div class="side"><div class="call">${(p.proj[S.stat]??0).toFixed(1)}</div><div class="conf">proj ${short(S.stat)}</div></div></div>`;
  app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
- <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em>${good}</em> play${good===1?'':'s'} with an edge`}</h1>
+ <div class="hero"><h1>${S.mode==='proj'?'Tonight\'s <em>projections</em>':`<em>${good}</em> good pick${good===1?'':'s'} tonight`}</h1>
  ${D.share&&S.mode!=='proj'?`<div style="display:flex;gap:8px;margin-top:12px"><a class="btn" href="../share/story.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Share daily picks</a><a class="btn" href="../share/feed.png" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;font:700 13px var(--d);letter-spacing:.6px;color:var(--ac)">Feed post</a>${vidBtn('daily')}</div>`:''}
  ${D.lines_at&&S.mode!=='proj'?`<p class="lat">Lines as of ${(()=>{const d=new Date(D.lines_at.replace(' ','T'));return isNaN(d)?esc(D.lines_at):d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})()} ET · confirm in your app before you play</p>`:''}
- ${S.alt?`<p style="margin-top:8px">${S.lt==='goblin'?`Goblins: More only, need ${pct(PPBE.goblin??.68)} to break even, pay less.`:S.lt==='demon'?`Demons: More only, need ${pct(PPBE.demon??.43)} to break even, pay more.`:`Every line. Goblins need ${pct(PPBE.goblin??.68)}, demons ${pct(PPBE.demon??.43)}, normal 54.2%.`} Check your entry screen's multiplier.</p>`:''}</div>
+</div>
  ${(()=>{if(S.mode==='proj'||S.alt)return '';const dp=dailyPicks();if(!dp.length)return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}</p><p class="dw" style="margin-top:6px">No pick clears the bar today. Nothing on the board has a 3% edge over the 54.2% break-even after checking the sportsbooks, so we're not forcing one. Picks are posted only when the edge is there.</p></section>`;return `<section class="daily"><h2>Daily picks</h2><p class="dsub">${esc(D.slate||'')}. Locked at the noon price.</p>
  ${dp.map(({p,s,b,L,k},i)=>`<button class="dp" data-dp="${p.id}" data-st="${s}"><span class="dn">${i+1}</span><span class="db"><span class="dh"><b>${esc(p.name)}</b> ${tpill(p.team)}</span>
  <span class="dc ${k.side==='OVER'?'o':'u'}">${sideW(k.side)} ${L} ${short(s)}<em>${pct(k.prob)}</em></span><span class="dw">${esc(explain(p,s,L,k.side,b))}</span></span></button>`).join('')}</section>`})()}
- ${modes.length>1?`<div class="seg">${modes.map(m=>`<button data-m="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:''}
- <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search player or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search player or team" value="${esc(S.q)}"><button id="qx" type="button" aria-label="Clear search" ${S.q?'':'hidden'}>×</button></label>
- ${S.mode!=='proj'?`<div class="sortrow"><button class="sortbtn ${S.sortOpen?'on':''}" id="sortbtn">⇅ ${({edge:'Edge',prob:'Hit chance',gap:'Proj gap',bgap:'Books gap',name:'A–Z'})[sk]} ${sk==='name'?(S.dir<0?'A→Z':'Z→A'):(S.dir<0?'↓':'↑')}${S.minE?` · ${Math.round(S.minE*100)}%+`:''}</button></div>
- ${S.sortOpen?`<div class="sortpanel"><div class="sorts">${SORTS.map(([v,t])=>`<button data-sort="${v}" class="${sk===v?'on':''}">${t}${sk===v?`<i>${S.dir<0?'↓':'↑'}</i>`:''}</button>`).join('')}</div>
- <div class="seg mini">${[[0,'All'],[.03,'3%+'],[.05,'5%+'],[.08,'8%+']].map(([v,t])=>`<button data-me="${v}" class="${S.minE===v?'on':''}">${t}</button>`).join('')}</div><p class="tip">Tap a sort again to flip it.</p></div>`:''}`:''}
- ${S.mode==='dfs'&&nAlt?`<div class="seg mini ltseg">${[['std','Normal'],['goblin',`Goblins <i>${nG}</i>`],['demon',`Demons <i>${nD}</i>`],['all','All']].map(([v,t])=>`<button data-lt="${v}" class="${S.lt===v?'on':''}">${t}</button>`).join('')}</div>`:''}
+ ${modes.length>1?`<div class="seg modes" role="tablist">${modes.map(m=>`<button data-m="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:''}
+ <div class="ctl"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search player or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search player or team" value="${esc(S.q)}"><button id="qx" type="button" aria-label="Clear search" ${S.q?'':'hidden'}>×</button></label>
+ ${S.mode!=='proj'?`<button class="fbtn ${nF?'on':''}" id="fbtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${nF?`<i>${nF}</i>`:''}</button>`:''}</div>
+ ${S.mode!=='proj'&&nF?`<div class="actf">${actF().map(([k,t])=>`<button data-clr="${k}" aria-label="Remove filter ${esc(t)}">${t}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
  <div class="chips">${S.alt?`<button class="chip ${!S.ast?'on':''}" data-ast="">All stats</button>`:''}${statsWith.map(s=>`<button class="chip ${(S.alt?S.ast===s:s===S.stat)?'on':''}${S.mode!=='proj'&&isMuted(s)?' mu':''}" data-s="${s}">${short(s)}</button>`).join('')}</div>
+ ${S.alt?ltInfo():''}
  ${S.mode!=='proj'&&!S.alt?statNote(S.stat):''}
  <div id="list"></div>
  <p class="disc">Projections are estimates, not guarantees. Not affiliated with PrizePicks or any sportsbook. Pick'em and sports betting aren't legal in every state, and age limits vary. Gambling problem? Call 1-800-GAMBLER.</p>`;
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.alt=false;render()});
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(S.alt)S.ast=S.ast===b.dataset.s?null:b.dataset.s;else S.stat=b.dataset.s;render()});
  app.querySelectorAll('[data-ast]').forEach(b=>b.onclick=()=>{S.ast=null;render()});
- app.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{S.lt=b.dataset.lt;S.ast=null;render()});
- if($('#sortbtn'))$('#sortbtn').onclick=()=>{S.sortOpen=!S.sortOpen;render()};
+ if($('#fbtn'))$('#fbtn').onclick=openFilter;
+ app.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{clrF(b.dataset.clr);render()});
  app.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.dp,b.dataset.st));
- app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const v=b.dataset.sort;if(S.sort===v)S.dir=-S.dir;else{S.sort=v;S.dir=-1}store.set('sort',S.sort);store.set('dir',S.dir);render()});
- app.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{S.minE=+b.dataset.me;store.set('minE',S.minE);app.querySelectorAll('[data-me]').forEach(x=>x.classList.toggle('on',+x.dataset.me===S.minE));drawList()});
  const drawList=()=>{const qt=qTokens(S.q),hit=p=>qMatch(p,qt);
   // free users keep exactly the same 3 visible plays: search and favorites only filter / reorder inside each group
   let free=S.pro?rows:rows.slice(0,FREE),rest=S.pro?[]:rows.slice(FREE);
@@ -471,10 +559,10 @@ function board(){const bk=books();if(!S.mode)S.mode=bk.dfs?'dfs':bk.book?'book':
   // self-tuning: muted stats (and plays under a raised minimum edge) always sit below the rest, whatever the sort
   const tier=r=>(isMuted(r.s||S.stat)?2:0)+(T.min_edge>PLAY&&r.k.edge<T.min_edge?1:0);
   const srt=a=>{if(S.mode==='proj')return a;const f=SK[sk],d=S.dir;return sk==='name'?[...a].sort((x,y)=>-d*x.p.name.localeCompare(y.p.name)):f?[...a].sort((x,y)=>tier(x)-tier(y)||d*(f(x)-f(y))):a};
-  const keep=r=>S.mode==='proj'||!S.minE||r.k.edge>=S.minE;
+  const keep=r=>S.mode==='proj'||!S.minE||(r.k.edge>=S.minE&&isGood(r));  // "Good picks only" = the green-label plays, optionally with a higher minimum edge
   free=favFirst(srt(free.filter(r=>hit(r.p)&&keep(r))));rest=favFirst(srt(rest.filter(r=>hit(r.p)&&keep(r))));
   const others=qt.length?D.players.filter(p=>hit(p)&&!rows.some(r=>r.p.id===p.id)).sort((a,b)=>(b.proj.MIN||0)-(a.proj.MIN||0)).slice(0,8):[];
-  const nq=free.length+rest.length;
+  const nq=free.length+rest.length;S.cnt=qt.length?nq:free.length+rest.length;
   $('#list').innerHTML=`${qt.length?`<div class="qn">${nq} ${S.mode==='proj'?'projection':'play'}${nq===1?'':'s'}${others.length?` · ${others.length} more player${others.length>1?'s':''}`:''} for “${esc(S.q.trim())}”</div>`:''}
   ${!rows.length&&!qt.length?`<div class="empty">${S.alt?'<b>No goblins or demons with an edge</b>None clear their break-even tonight.':'<b>No lines for this stat yet</b>Books usually post props by the afternoon.'}</div>`:''}
   ${qt.length&&!nq&&!others.length?`<div class="empty"><b>No match</b>Try a last name or a team like “BOS” or “Lakers”.</div>`:''}
@@ -573,9 +661,9 @@ function drawTray(){const n=SLIP.length,t=$('#tray');t.hidden=!n;document.body.c
 let sheetKind=null,sheetP=null,sheetStat=null;
 function openSlip(){sheetKind='slip';drawSlip();$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
 function drawSlip(){const v=slipCalc(),n=v.n;if(!n){closeSheet();return}
- const legs=v.legs.map((l,i)=>`<div class="leg"><button class="legn" data-open="${l.p.id}" data-os="${l.s}"><b>${esc(l.p.name)}</b><span class="sub">${tpill(l.p.team)} <span class="vs">${l.p.home?'vs':'@'} ${esc(l.p.opp)}</span> · ${esc(LAB[l.s]||l.s)}</span></button>
-  ${l.t?`<span class="sidebtn o alt"><span class="tag ${l.t==='goblin'?'gob':'dem'}">${l.t==='goblin'?'GOBLIN':'DEMON'}</span>MORE ${l.L} ${esc(short(l.s))}</span>`:`<button class="sidebtn ${l.side==='OVER'?'o':'u'}" data-flip="${i}" aria-label="Switch to ${l.side==='OVER'?'Less':'More'}">${l.side==='OVER'?'MORE':'LESS'} ${l.L} ${esc(short(l.s))}</button>`}
-  <b class="legp ${l.prob<(l.be??BE)?'lo':''}">${pct(l.prob)}</b><button class="x" data-rm="${i}" aria-label="Remove ${esc(l.p.name)}">×</button></div>`).join('');
+ const legs=v.legs.map((l,i)=>`<div class="leg"><button class="legn" data-open="${l.p.id}" data-os="${l.s}"><b>${esc(l.p.name)}</b><span class="sub">${l.t?`<span class="tag ${l.t==='goblin'?'gob':'dem'}">${l.t==='goblin'?'GOBLIN':'DEMON'}</span>`:''}${tpill(l.p.team)} <span class="vs">${l.p.home?'vs':'@'} ${esc(l.p.opp)}</span> · ${esc(LAB[l.s]||l.s)}</span></button>
+  ${l.t?`<span class="sidebtn o alt" title="${ALTN[l.t]}s are More only">MORE ${l.L} ${esc(short(l.s))}</span>`:`<button class="sidebtn ${l.side==='OVER'?'o':'u'}" data-flip="${i}" aria-label="Switch to ${l.side==='OVER'?'Less':'More'}">${l.side==='OVER'?'MORE':'LESS'} ${l.L} ${esc(short(l.s))}</button>`}
+  <b class="legp ${l.prob<(l.be??BE)?'lo':''}">${pct(l.prob)}<small>needs ${pct(l.be??BE)}</small></b><button class="x" data-rm="${i}" aria-label="Remove ${esc(l.p.name)}">×</button></div>`).join('');
  let body='';
  if(n<2)body=`<p class="tip" style="margin-top:12px">Add at least one more pick (2–6) to see the odds and payouts. Tap <b style="color:var(--tx)">+</b> on any play.</p>`;
  else{const P=PAY.power[n],F=PAY.flex[n],cls=x=>x>=0?'pos':'neg',lift=v.all/Math.max(v.ind,1e-9);
