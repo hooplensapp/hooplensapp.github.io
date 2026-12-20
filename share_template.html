@@ -94,7 +94,7 @@ const TU=D.tuning||{},TS=TU.stats||{},ME=TU.min_edge||.03,GB=TU.gap_boost||0;
 const okT=(s,k)=>(TS[s]||{}).status!=='muted'&&(ME<=.03||k.edge>=ME);
 const gapOf=(b,k)=>b.dfs&&b.rl!=null?(k.side==='OVER'?b.rl-b.line:b.line-b.rl):0;
 // PrizePicks first (that's the audience); sportsbook lines only if there aren't 3 PrizePicks plays
-for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.pp||{})){const b=p.pp[s];const k=pick(p,s,b);if(k.edge<=.15&&okT(s,k))picks.push({p,s,b,k})}}
+for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.pp||{})){const b=p.pp[s];if(b.type)continue;const k=pick(p,s,b);if(k.edge<=.15&&okT(s,k))picks.push({p,s,b,k})}}
 if(picks.filter(x=>x.k.edge>=.03).length<3)for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];const k=pick(p,s,b);if(k.edge<=.15&&okT(s,k))picks.push({p,s,b,k})}}
 const rk=x=>x.k.edge+x.k.prob*.02+(GB&&gapOf(x.b,x.k)>0?GB*Math.min(3,gapOf(x.b,x.k)):0);picks.sort((a,b)=>rk(b)-rk(a));const seen=new Set(),top=[];for(const x of picks){if(seen.has(x.p.id))continue;seen.add(x.p.id);top.push(x);if(top.length===3)break}
 const R=(D.record&&D.record.picks)||[],g=R.filter(x=>x.result==='win'||x.result==='loss'),w=g.filter(x=>x.result==='win').length,u=R.reduce((a,x)=>a+(+x.units||0),0);
