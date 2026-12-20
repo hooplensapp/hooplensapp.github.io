@@ -30,7 +30,7 @@ SHORT = {v: k for k, v in MARKETS.items()}
 ALT_MARKETS = {f"{k}_alternate": v for k, v in MARKETS.items() if v != "STOCKS"}
 ALT_SUFFIX = "_ALT"
 DEMON_PRICE = 100  # the API's placeholder price for a demon (see note above)
-DEFAULT_MARKETS = ["PRA", "PTS", "REB", "AST", "PA", "RA", "PR", "FG3M"]  # priority order: strongest first
+DEFAULT_MARKETS = ["PRA", "PTS", "REB", "AST", "PA", "RA", "PR", "FG3M", "STOCKS", "STL", "BLK"]  # priority order: strongest first
 DFS_BOOKS = {"prizepicks", "underdog", "pick6", "parlayplay", "dabble_us_dfs", "betr_us_dfs"}
 DEFAULT_BOOKS = ["prizepicks", "draftkings", "fanduel", "betmgm", "williamhill_us",
                  "espnbet", "fanatics", "hardrockbet", "betrivers", "bovada"]  # 10 = same credit cost as 1 book

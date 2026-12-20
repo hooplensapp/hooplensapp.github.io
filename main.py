@@ -283,7 +283,7 @@ def main():
     ap.add_argument("--scoring", default=DEFAULT_SCORING)
     ap.add_argument("--seasons", nargs="*")
     ap.add_argument("--no-snapshots", action="store_true")
-    ap.add_argument("--stats", default="PRA,PTS,REB,AST,PA,RA,PR,FG3M", help="fetchprops: stats in priority order; trimmed to the credit budget")
+    ap.add_argument("--stats", default="PRA,PTS,REB,AST,PA,RA,PR,FG3M,STOCKS,STL,BLK", help="fetchprops: stats in priority order; trimmed to the credit budget")
     ap.add_argument("--books", default="", help="fetchprops: e.g. draftkings,fanduel or prizepicks")
     ap.add_argument("--alt", default=os.environ.get("HL_ALT_STATS", "PTS,PRA,REB,AST"),
                     help="fetchprops: stats whose PrizePicks goblins/demons to pull (alternate markets, +1 credit "
