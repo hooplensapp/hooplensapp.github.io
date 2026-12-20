@@ -38,6 +38,10 @@ on:
         description: "Retrain the model this run"
         type: boolean
         default: false
+      early_pull:
+        description: "TEST: pull today's lines right now even before 11 am (midnight early-lines test). Skips Discord; makes the TikTok video as if it were 11:50 am."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -144,12 +148,13 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
+          EARLY="${{ github.event.inputs.early_pull }}"
           D=$(date +%F)
           F="output/props_${D}_lines.csv"
           M="output/movepull_${D}.done"
           H=$(date +%-H); HM=$(date +%H%M)
           echo "Eastern time now: $(date '+%a %F %-I:%M %p %Z') (trigger: $GITHUB_EVENT_NAME ${{ github.event.schedule }})"
-          if [ "$H" -lt 6 ]; then
+          if [ "$H" -lt 6 ] && [ "$EARLY" != "true" ]; then
             echo "Overnight run - keeping tonight's board up until the morning run (~8:37 am ET)."
             echo "HL_KEEP_BOARD=1" >> "$GITHUB_ENV"
             exit 0
@@ -167,14 +172,14 @@ jobs:
             elif [ -z "$ODDS_API_KEY" ]; then
               echo "No ODDS_API_KEY secret set - projections only."
               python main.py project
-            elif [ "$H" -ge 11 ]; then   # manual runs too: never pull before the 11 am window
+            elif [ "$H" -ge 11 ] || [ "$EARLY" = "true" ]; then   # manual runs too: never pull before the 11 am window (unless the early-lines test is on)
               python main.py fetchprops || python main.py project
             else
               echo "Before 11 am Eastern - projections only; lines are pulled at ~11:47 am."
               python main.py project
             fi
           ) || {
-            if [ "$H" -ge 12 ]; then
+            if [ "$H" -ge 12 ] || [ "$EARLY" = "true" ]; then
               echo "Today's games are all done - keeping tonight's board up until the morning run (~8:37 am ET)."
               echo "HL_KEEP_BOARD=1" >> "$GITHUB_ENV"
             else
@@ -222,12 +227,13 @@ jobs:
         if: env.HL_KEEP_BOARD != '1'
         run: |
           command -v ffmpeg >/dev/null || pip install -q imageio-ffmpeg
+          if [ "${{ github.event.inputs.early_pull }}" = "true" ]; then export HL_NOW="$(date +%F)T11:50"; fi   # early-lines test: film it as if it were 11:50 am
           timeout 240 python make_video.py auto site/app/index.html site/share || echo "Videos skipped"
 
       # Top 3 right after the ~11:47 am pull (11 am-6:50 pm, once per slate), a short update on the ~6:07 pm
       # run only if a posted Top-3 player was ruled out, recap on the ~8:37 am run. Each posted once.
       - name: Post to Discord
-        if: env.HL_KEEP_BOARD != '1'
+        if: env.HL_KEEP_BOARD != '1' && github.event.inputs.early_pull != 'true'
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: timeout 120 python discord_post.py auto --share site/share --log output/discord_posted.json || echo "Discord post skipped"
