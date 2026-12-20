@@ -38,6 +38,10 @@ on:
         description: "Retrain the model this run"
         type: boolean
         default: false
+      splurge:
+        description: "ONE-OFF: comma-separated extra stats to pull now past the nightly credit budget, e.g. REB,AST,PA (keeps 20 credits in reserve; today's saved lines are kept)"
+        type: string
+        default: ""
       early_pull:
         description: "TEST: pull today's lines right now even before 11 am (midnight early-lines test). Skips Discord; makes the TikTok video as if it were 11:50 am."
         type: boolean
@@ -144,6 +148,14 @@ jobs:
       #   6 am-11 am: projections only (morning board for today's slate)
       #   from 11 am: pull today's lines once (output/props_<date>_lines.csv); later runs reuse them for free
       #   5:30-6:50 pm scheduled: the scratch check's budgeted re-pull, once a day (output/movepull_<date>.done)
+      - name: Splurge pull (one-off extra markets past the budget)
+        if: github.event.inputs.splurge != ''
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          HL_SPLURGE: "1"
+          SPLURGE_STATS: ${{ github.event.inputs.splurge }}
+        run: python main.py fetchprops --stats "$SPLURGE_STATS" --alt "" || echo "Splurge pull did not complete"
+
       - name: Tonight's props (sportsbooks, then PrizePicks) and projections
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
