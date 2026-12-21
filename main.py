@@ -164,9 +164,23 @@ def notes(r):
     return "; ".join(n)
 
 
+# Live projections ran ~5% low on every stat in graded picks (Dec 17-20: actual/projected 1.054 on
+# Dec 17-19, 1.069 on Dec 20). Out of sample (fit Dec 17-19, test Dec 20) scaling by 1.05 improved log loss
+# at every blend weight. Backtests are not scaled. Override with HL_PROJ_SCALE (1 = off).
+PROJ_SCALE = float(os.environ.get("HL_PROJ_SCALE", "1.05"))
+
+
+def live_scale(pred):
+    if PROJ_SCALE != 1.0:
+        for c in pred.columns:
+            if c != "MIN" and pd.api.types.is_numeric_dtype(pred[c]):
+                pred[c] = pred[c] * PROJ_SCALE
+    return pred
+
+
 def project(df, model: Predictor):
     fut = df[df["FUTURE"] == 1].copy()
-    pred = model.predict(fut)
+    pred = live_scale(model.predict(fut))
     out = fut[["GAME_DATE", "PLAYER_NAME", "TEAM", "OPP", "HOME", "POS"]].copy()
     for t in TARGETS:
         out[t] = pred[t].round(1)
@@ -179,7 +193,7 @@ def project(df, model: Predictor):
 def make_dashboard(df, model, props=None, roster=(), path=None, scoring=DEFAULT_SCORING):
     from dashboard import build_payload, render
     fut = df[df["FUTURE"] == 1]
-    pred = model.predict(fut)
+    pred = live_scale(model.predict(fut))
     pmap = {}
     if props is not None and len(props):
         mp = match_names(props["player"], fut["PLAYER_NAME"].unique())
@@ -366,7 +380,7 @@ def main():
         else:
             pr = pd.read_csv(a.file)
             fut = df[df["FUTURE"] == 1]
-            pred = model.predict(fut)
+            pred = live_scale(model.predict(fut))
             pred["PLAYER_NAME"] = fut["PLAYER_NAME"].values
             pred["GAME_DATE"] = pd.to_datetime(fut["GAME_DATE"]).dt.strftime("%Y-%m-%d").values
             mp = match_names(pr["player"], pred["PLAYER_NAME"].unique())
