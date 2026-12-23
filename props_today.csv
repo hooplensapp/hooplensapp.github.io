@@ -1,0 +1,10 @@
+player,stat,line,over_odds,under_odds,book,dfs,ref_line,ref_over,ref_under,ref_book,pp_type,event_id,open_line,open_over,open_under
+Tyrese Maxey,PTS,25.5,,,PrizePicks,True,26.5,-140.0,115.0,DraftKings,goblin,ev1,26.5,-120.0,100.0
+LeBron James,PTS,19.5,,,PrizePicks,True,25.5,-110.0,-110.0,DraftKings,goblin,ev1,24.5,-110.0,-110.0
+LeBron James,PTS,28.5,,,PrizePicks,True,25.5,-110.0,-110.0,DraftKings,demon,ev1,24.5,-110.0,-110.0
+LeBron James,PTS,31.5,,,PrizePicks,True,25.5,-110.0,-110.0,DraftKings,demon,ev1,24.5,-110.0,-110.0
+Kelly Oubre Jr.,PTS,17.5,,,PrizePicks,True,,,,,demon,ev1,,,
+Jalen Brunson,PTS,27.5,-115.0,-105.0,DraftKings,False,,,,,,ev2,,,
+LeBron James,PTS,25.5,-110.0,-110.0,DraftKings,False,,,,,,ev1,24.5,-110.0,-110.0
+Tyrese Maxey,PTS,26.5,-140.0,115.0,DraftKings,False,,,,,,ev1,26.5,-120.0,100.0
+LeBron James,PTS,23.5,,,PrizePicks,True,25.5,-110.0,-110.0,DraftKings,standard,ev1,24.5,-110.0,-110.0
