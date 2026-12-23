@@ -1,0 +1,89 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Hoop Lens video</title>
+<!-- make_video.py fills in DATA, puts fonts/ and logo.svg next to this page, then calls seek(seconds) frame by frame.
+     Text stays inside TikTok's safe area: nothing that matters under its buttons (right), title (top) or caption (bottom). -->
+<style>
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;src:url(fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url(fonts/inter-600.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:800;src:url(fonts/inter-800.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+:root{--g:#46f59a;--r:#ff5b78;--tx:#eef4ff;--mu:#a8b5d2;--d:"Archivo Black",Archivo,Inter,sans-serif}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;color:var(--tx);font:600 42px/1.35 Inter,sans-serif;
+ background:radial-gradient(1200px 900px at 46% 36%,#15264e 0,rgba(12,18,48,0) 70%),linear-gradient(180deg,#070a18 0%,#0b1030 46%,#1d1146 78%,#331459 100%)}
+.scene{position:absolute;inset:0;padding:240px 126px 400px 58px;display:none;flex-direction:column;justify-content:center;gap:34px}
+.scene.top{gap:52px}
+.court{position:absolute;left:0;bottom:0;width:1080px;height:430px;opacity:.8}
+.bar{position:absolute;left:58px;top:150px;display:flex;align-items:center;gap:16px;font:400 30px/1 var(--d);letter-spacing:.16em}.bar img{width:64px;height:64px}
+.stk{align-self:flex-start;background:#f4f7ff;color:#0a0f24;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.42);font:400 100px/1.02 var(--d);letter-spacing:-.03em;padding:22px 34px 28px;white-space:nowrap}
+.big{font:400 112px/.98 var(--d);letter-spacing:-.03em}
+.nm{font:400 86px/1.04 var(--d);letter-spacing:-.025em;white-space:nowrap}
+.lab{font-size:40px;color:#c9d4ee}
+.pk{display:flex;align-items:center;gap:20px;font-size:44px;white-space:nowrap}.tag{font:400 62px/1 var(--d);letter-spacing:-.015em;padding:.24em .4em .3em;border-radius:16px;background:var(--col);color:#07101c}.tag.no{background:none;color:var(--tx);box-shadow:inset 0 0 0 4px #5a6d9c}
+.pct{display:flex;align-items:baseline;gap:24px}.pct b{font:400 170px/1 var(--d);letter-spacing:-.04em}.pct span{font-size:42px;line-height:1.25;color:#c9d4ee}
+.ev{font-size:46px;line-height:1.32;text-wrap:balance}
+.sc{display:block;width:896px;height:auto}
+.fun{display:grid;grid-template-columns:230px 1fr;align-items:center;gap:26px;height:128px}.fun b{font:400 104px/1 var(--d);letter-spacing:-.03em;text-align:right}.fun span{position:relative;padding:30px 0 30px 22px;font-size:42px;line-height:1.2}.fun span i{position:absolute;left:0;top:0;bottom:0;border-radius:14px;background:#24407c}.fun span em{position:relative;font-style:normal}
+.bars{display:flex;align-items:flex-end;gap:14px;height:420px;position:relative}.bars i{flex:1;border-radius:11px 11px 4px 4px}.bars u{position:absolute;left:0;right:0;border-top:5px dashed #bd93ff}.vals{display:flex;gap:14px;margin-top:-18px}.vals b{flex:1;text-align:center;font-size:36px;font-weight:600}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:rgba(7,11,26,.88);border-radius:22px;padding:20px 28px}.li .n{font:400 44px/1.1 var(--d);letter-spacing:-.02em;white-space:nowrap}.li small{font-size:32px;color:#c9d4ee;font-weight:600}.li .tag{font-size:42px}
+.scene.end{align-items:center;text-align:center;gap:34px;padding:150px 90px 400px}.end img{width:220px;height:220px}.url{font:400 58px/1 var(--d);letter-spacing:-.02em}.fine{font-size:33px;line-height:1.42;font-weight:600;color:#d0daf1;max-width:820px;text-wrap:balance}
+</style></head><body><svg class="court" viewBox="0 0 1080 450" preserveAspectRatio="none"><defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a15eff" stop-opacity="0"/><stop offset=".4" stop-color="#8a7fff" stop-opacity=".34"/><stop offset="1" stop-color="#3cf0ff" stop-opacity=".5"/></linearGradient></defs><rect y="60" width="1080" height="390" fill="#0f0826" opacity=".5"/><g fill="none" stroke="url(#cl)" stroke-width="3"><path d="M-60 450 L350 60 L730 60 L1140 450M540 60V450M60 450Q540 250 1020 450"/><ellipse cx="540" cy="230" rx="200" ry="56"/></g><path d="M0 60H1080" stroke="#a15eff" stroke-width="2" opacity=".5"/></svg><div class="bar" id="bar"><img src="logo.svg" alt="">HOOP LENS</div><div id="v"></div>
+<script>
+const X=/*DATA*/null,T=X.data,$=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>+(+v).toFixed(1),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=k=>1-Math.pow(1-cl(k),3),pop=k=>{k=cl(k);return k<=0?0:k>=1?1:1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2)};
+const pc=v=>Math.round(v*100)+'%',day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}),CY='#3cf0ff',VI='#bd93ff',GR='#46f59a',RE='#ff5b78';
+/* elements come in at data-i seconds into their scene; data-k picks how */
+const el=(cls,at,html,k='up',st='')=>`<div class="${cls}" data-i="${at}" data-k="${k}" style="${st}">${html}</div>`;
+let nid=0;
+/* the ruler from the share cards, drawn at any moment: mark a fades in, b slides out from a, then the brackets snap on */
+function ruler(a,b,o={}){const id='r'+(++nid),g=Math.abs(a.v-b.v),w=896,room=m=>54+m.t.length*17.5+String(m.n??m.v).length*30,half=Math.max((o.span||4.4)/2,g/2/Math.max(.1,1-Math.max(room(a),room(b))/(w/2))),mid=(a.v+b.v)/2;
+ R[id]=(q)=>{const x=v=>w/2+(v-mid)/half*w/2,ax=74,A=ez(q/.35),B=ez((q-.45)/.6),K=ez((q-1.1)/.3),bv=a.v+(b.v-a.v)*B,xa=x(a.v),xb=x(bv),st=o.step||1,f=st/10,t=[];
+  for(let i=Math.ceil((mid-half)/f);i<=Math.floor((mid+half)/f);i++){const M=i%10===0,h=i%5===0,X=x(i*f);t.push(`<line x1="${X}" x2="${X}" y1="${ax}" y2="${ax+(M?32:h?22:13)}" stroke="${M?'#93a5cd':'#4a5c88'}" stroke-width="${M?4:2.5}"/>`);if(M&&X>34&&X<w-34)t.push(`<text x="${X}" y="${ax+72}" text-anchor="middle" fill="#9aabcf" font-size="31">${num(i*f)}${o.unit||''}</text>`)}
+  const L=a.v<=b.v,lx=Math.min(xa,xb),rx=Math.max(xa,xb),p=30+(1-K)*46,bt=ax-46,bb=ax+44,c=(cx,cy,sx,sy)=>`<path d="M${cx} ${cy+sy*28}V${cy+sy*10}q0 ${-sy*10} ${sx*10} ${-sy*10}h${sx*18}"/>`;
+  const lb=(m,left,op)=>`<text x="${left?x(Math.min(a.v,b.v))-52:x(Math.max(a.v,b.v))+52}" y="${ax-20}" text-anchor="${left?'end':'start'}" fill="${m.c}" opacity="${op}" font-size="33">${m.t} <tspan font-family="Archivo Black" font-weight="400" font-size="45" letter-spacing="-1">${m.n??m.v}</tspan></text>`;
+  return `<svg class="sc" viewBox="0 0 ${w} 160" font-family="Inter" font-weight="600"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${xa}" x2="${xb+.01}" y1="0" y2="0"><stop offset="0" stop-color="${a.c}"/><stop offset="1" stop-color="${b.c}"/></linearGradient></defs>${t.join('')}
+<rect x="${lx}" y="${ax-4}" width="${rx-lx}" height="8" fill="url(#${id})"/><rect x="${xa-3.5}" y="${ax-26}" width="7" height="58" rx="3.5" fill="${a.c}" opacity="${A}"/><rect x="${xb-3.5}" y="${ax-26}" width="7" height="58" rx="3.5" fill="${b.c}" opacity="${cl(B*4)}"/>
+<g fill="none" stroke="#eef4ff" stroke-width="6.5" stroke-linecap="round" opacity="${K}">${c(lx-p,bt,1,1)}${c(rx+p,bt,-1,1)}${c(lx-p,bb,1,-1)}${c(rx+p,bb,-1,-1)}</g>${lb(a,L,A)}${lb(b,!L,cl((B-.4)*2.5))}</svg>`};return id}
+const R={},scale=(at,a,b,o)=>{const id=ruler(a,b,o);return `<div data-r="${id}" data-i="${at}" data-k="none"></div>`};
+const wl=r=>`${r.w}-${r.l}${r.p?'-'+r.p:''}`,call=p=>`${p.side[0]}${p.side.slice(1).toLowerCase()} ${p.line}`,col=p=>/MORE|OVER/i.test(p.side)?'var(--g)':'var(--r)';
+const S=[],add=(d,html,cls='')=>S.push({d,html,cls});
+const picked=p=>p.dfs!==false&&p.book_line!=null&&p.book_line!==p.line?scale(.35,{v:p.book_line,t:'Sportsbooks',c:CY},{v:p.line,t:'PrizePicks',c:VI})
+ :scale(.35,{v:Math.round((p.prob-p.edge)*100),t:'Needs',n:pc(p.prob-p.edge),c:'#c9d4ee'},{v:Math.round(p.prob*100),t:'Estimate',n:pc(p.prob),c:/MORE|OVER/i.test(p.side)?GR:RE},{span:22,step:5,unit:'%'});
+const lean=p=>p.lean?`${p.lean[0]===p.lean[1]?'All '+p.lean[1]:p.lean[0]+' of '+p.lean[1]} sportsbooks lean ${call(p).split(' ')[0]}.`:p.nb>=2?`${p.nb} sportsbooks checked.`:'';
+const form=p=>p.last10&&p.last10[0]/p.last10[1]>=.5?`${/MORE|OVER/i.test(p.side)?'Over':'Under'} in ${p.last10[0]} of the last ${p.last10[1]} games.`:p.last10?`Only ${p.last10[0]} of the last ${p.last10[1]} games went this way.`:'';
+const head=(p,no)=>el('nm fit',0,esc(p.player),'up')+el('pk',.12,`<span class="tag ${no?'no':''}">${call(p)}</span><span>${esc(p.long||p.label)}</span>`);
+function record(r){if(!r||!(r.w+r.l))return add(2.4,el('big',0,'We grade every pick in public')+el('ev',.4,'Hits and misses, on the final box score.'));const n=r.w+r.l,h=r.w/n;
+ add(2.7,el('lab',0,`Our record since ${day(r.since)}`)+el('',.1,wl(r),'pop','font:400 290px/.95 var(--d);letter-spacing:-.05em')+el('ev',.5,n<50?'Too few to judge. We post the misses too.':`${pc(h)} hit. A pick needs at least 54%.`))}
+const end=line=>add(2.9,`<img src="logo.svg" alt="" data-i="0" data-k="pop">`+el('stk fit',.12,line,'pop','font-size:66px;align-self:center')+el('url',.3,'hooplensapp.github.io')+el('fine',.45,'Estimates, not guarantees. 21+. Not affiliated with PrizePicks.<br>Gambling problem? Call 1-800-GAMBLER.'),'end');
+if(X.kind==='daily'&&T.mode==='picks'){const P=T.plays,n=T.total||P.length,k=P.length;
+ add(2.7,(T.checked?el('stk',0,'We checked','pop','transform-origin:0 50%')+el('',.05,`<span data-c="${T.checked}">0</span>`,'up','font:400 300px/.9 var(--d);letter-spacing:-.05em')+el('big',.05,'PrizePicks lines','up','font-size:88px'):el('big',0,'Today on PrizePicks'))
+  +el('stk',1.25,`${n} made it`,'pop',`background:${GR};margin-top:10px`));
+ P.forEach((p,i)=>{add(k===1?4.6:k===2?4:3.3,el('lab',0,n===1?'Today\'s one pick':n>k?`Top ${k} of ${n}: number ${i+1}`:`Pick ${i+1}`)+head(p)+picked(p)+el('pct',1.5,`<b>${pc(p.prob)}</b><span>our estimate<br>needs ${pc(p.prob-p.edge)}</span>`)+el('ev',1.9,esc(lean(p)||form(p))),'top" style="--col:'+col(p));
+  if(k===1&&p.games&&p.games.length>=5){const mx=Math.max(p.line*1.12,...p.games),ov=/MORE|OVER/i.test(p.side);
+   add(3.1,el('nm fit',0,esc(p.player),'none')+el('ev',0,`Last ${p.games.length} games against ${p.line}`,'none')+`<div class="bars">${p.games.map((v,j)=>`<i data-i="${.1+j*.08}" data-k="bar" data-h="${Math.max(2,v/mx*100)}" style="background:${v===p.line?'#56688f':(ov?v>p.line:v<p.line)?'#2fbf7d':'#7a4a72'}"></i>`).join('')}<u style="bottom:${p.line/mx*100}%"></u></div><div class="vals">${p.games.map(v=>`<b>${num(v)}</b>`).join('')}</div>`+el('ev',1,esc(form(p))),'top')}});
+ record(T.record);end(n===1?'Follow to see how it does':'Follow to see how they do')}
+else if(X.kind==='daily'){const b=T.closest;
+ add(2.9,el('stk',0,'We checked','pop')+el('',.05,`<span data-c="${T.checked}">0</span>`,'up','font:400 300px/.9 var(--d);letter-spacing:-.05em')+el('big',.05,'PrizePicks lines','up','font-size:88px')+el('stk',1.3,'and picked none','pop','margin-top:10px'));
+ const F=[[T.checked,'lines checked'],[T.differ,"didn't match the sportsbooks"],[T.near,'beat the break-even'],[0,'made our list']];
+ add(3.7,el('big',0,"Here's why",'up','margin-bottom:12px')+F.map(([v,t],i)=>`<div class="fun" data-i="${.25+i*.5}" data-k="up"><b>${v}</b><span><i style="width:${i===3?0:Math.max(1.5,v/Math.max(1,T.checked)*100)}%"></i><em>${t}</em></span></div>`).join(''));
+ if(b)add(4.3,el('lab',0,'The closest one')+head(b,1)+picked(b)+el('ev',1.6,esc(b.reason||''),'up','font-size:54px;font-weight:800'),'top');
+ record(T.record);end("We'd rather post nothing than force one")}
+else{const P=T.rows,n=P.length,last=X.last,W={win:['Hit',GR],loss:['Missed',RE],push:['Tie','#a8b5d2']};
+ add(1.9,el('stk',0,last?'Last night':'On '+day(T.day),'pop')+el('big',.2,`${n} pick${n>1?'s':''}.<br>How did ${n>1?'they':'it'} do?`));
+ if(n<=4)P.forEach(p=>{const [t,c]=W[p.result],d=Math.abs((p.actual??p.line)-p.line),r=Math.max(4.6,d*2.6);add(n>3?2.6:3,head(p,1)+(p.actual==null?'':scale(.3,{v:p.line,t:'Line',c:VI},{v:p.actual,t:'Final',c},{span:r,step:[1,2,5,10,20].find(s=>r/s<=9)||50}))+el('tag',1.45,t,'pop',`background:${c};align-self:flex-start;font-size:120px;margin-top:20px`),'top')});
+ else add(2.4+Math.min(6,n)*.5,P.slice(0,6).map((p,i)=>{const [t,c]=W[p.result];return `<div class="li" data-i="${.1+i*.4}" data-k="up"><div style="min-width:0"><div class="n fit">${esc(p.player)}</div><small>${call(p)} ${esc(p.long)}. Final ${p.actual??'-'}</small></div><span class="tag" style="background:${c}">${t}</span></div>`}).join('')+(n>6?el('ev',2.7,`And ${n-6} more: ${P.slice(6).filter(x=>x.result==='win').length} hit, ${P.slice(6).filter(x=>x.result==='loss').length} missed.`):''));
+ add(2.6,el('stk',0,`${T.w} hit, ${T.l} missed`,'pop','font-size:88px')+el('lab',.35,`Record since ${day(T.since)}`)+el('',.4,wl({w:T.tw,l:T.tl,p:T.tp}),'pop','font:400 260px/.95 var(--d);letter-spacing:-.05em')+el('ev',.7,T.tw+T.tl<50?'Too few to judge. We post them all.':`${pc(T.tw/(T.tw+T.tl))} hit. A pick needs at least 54%.`));
+ end('We post the misses too')}
+let at=0;S.forEach(s=>{s.t=at;at+=s.d});window.DUR=at;
+$('#v').innerHTML=S.map(s=>`<div class="scene ${s.cls}">${s.html}</div>`).join('');const N=[...document.querySelectorAll('.scene')].map(n=>({n,a:[...n.querySelectorAll('[data-i]')],c:[...n.querySelectorAll('[data-c]')]}));
+/* draw the moment t. Returns a key: same key = same picture, so make_video.py can reuse the frame */
+window.seek=t=>{t=cl(t,0,at-.001);let i=S.findIndex(s=>t<s.t+s.d);const q=t-S[i].t,key=[i],out=ez((S[i].t+S[i].d-t)/.14),f=v=>Math.round(v*400)/400;
+ $('#bar').style.visibility=S[i].cls==='end'?'hidden':'visible';
+ N.forEach((s,j)=>{const on=j===i;s.n.style.display=on?'flex':'none';if(!on)return;const o=j===S.length-1?1:f(out);s.n.style.opacity=o;key.push(o);
+  s.a.forEach(e=>{const z=q-+e.dataset.i,k=e.dataset.k;if(e.dataset.r){const v=Math.round(cl(z,-.01,1.5)*60)/60;key.push(v);if(e._v!==v){e._v=v;e.innerHTML=R[e.dataset.r](v)}return}
+   const p=k==='none'?1:f(k==='pop'?cl(z/.26):cl(z/.34));key.push(p);if(k==='bar'){e.style.height=ez(p)*e.dataset.h+'%';return}
+   e.style.opacity=k==='pop'?cl(p*4):ez(p);const tilt=e.classList.contains('stk')&&j!==S.length-1?' rotate(-2deg)':'';e.style.transform=(k==='pop'?`scale(${.72+.28*pop(p)})`:k==='up'?`translateY(${(1-ez(p))*34}px)`:'')+tilt});
+  s.c.forEach(e=>{const v=Math.round(+e.dataset.c*ez((q-.1)/1));key.push(v);e.textContent=v})});return key.join()};
+Promise.race([Promise.all(['400 40px "Archivo Black"','400 40px Inter','600 40px Inter','800 40px Inter'].map(x=>document.fonts.load(x))),new Promise(r=>setTimeout(r,4000))]).finally(()=>{
+ N.forEach(s=>{s.n.style.display='flex';s.n.querySelectorAll('.nm,.fit,.stk').forEach(e=>{const box=e.classList.contains('n')?e.parentElement.clientWidth:e.closest('.end')?900:896;let z=parseFloat(getComputedStyle(e).fontSize);while(z>26&&(e.classList.contains('stk')?e.offsetWidth:e.scrollWidth)>box)e.style.fontSize=(z-=2)+'px'});s.n.style.display='none'});
+ seek(0);document.body.dataset.ready=1});
+</script></body></html>

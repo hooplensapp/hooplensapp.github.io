@@ -159,7 +159,7 @@ const books=b=>quotes(b).map(q=>[q[0],q[1]]);
 const out=x=>{const q=lean(x.p,x.s,x.b,x.k.side,x.b.line),g=l10(x);return{id:x.p.id,player:x.p.name,team:x.p.team||'',opp:x.p.opp||'',home:!!x.p.home,stat:x.s,label:LAB[x.s]||x.s,long:LONG[x.s]||x.s,line:x.b.line,side:x.b.dfs?word(x).toUpperCase():x.k.side,dfs:!!x.b.dfs,book:x.b.book||'',
  odds:x.b.dfs?null:(x.k.side==='OVER'?x.b.over:x.b.under)??null,prob:Math.round(x.k.prob*1e4)/1e4,edge:Math.round(x.k.edge*1e4)/1e4,nb:nBooks(x.b)||null,book_line:mainLine(x.b),books:books(x.b),lean:q.of>=2?[q.n,q.of]:null,last10:g.n>=5?[g.h,g.n]:null,games:g.g.map(y=>y[x.s]),
  tip:(D.tips||{})[x.p.team]||null,at:x.at||null,why:why(x)}};
-document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',mode,total:n,checked,differ,near,games,lines_at:D.lines_at||'',official:V4,bar:Math.round((BE+PLAY)*1e4)/1e4,need:BE,
+document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',mode,total:n,checked,differ,near,games,lines_at:D.lines_at||'',last_tip:Object.values(D.tips||{}).sort().pop()||null,official:V4,bar:Math.round((BE+PLAY)*1e4)/1e4,need:BE,
  plays:top.map(out),closest:best?{...out(best),reason:reason(best)}:null,record:{w:cnt(rec,'win'),l:cnt(rec,'loss'),p:cnt(rec,'push'),since:since||null}});
 /* long names and headlines shrink to fit instead of being cut off */
 const go=()=>{document.querySelectorAll('.fit').forEach(e=>{const box=e.classList.contains('nm')?e.parentElement.clientWidth:968;let z=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>box&&z>24){z-=1;e.style.fontSize=z+'px'}

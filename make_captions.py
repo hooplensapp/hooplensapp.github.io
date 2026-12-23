@@ -153,7 +153,7 @@ def recap_day(r, k, last):
         f"How our picks did {'last night' if last else 'on ' + nice(r['day'])}: {res}",
         f"Results are in. {res}.",
         f"Our record is {total}. Here's the latest.",
-        f"We had {x['side']} {num(x['line'])}. It {word[x['result']]}.",
+        f"We had {x['player']}, {call(x)}. It {word[x['result']]}.",
     ]
     caps = [
         f"{when}: {res}. Record since {since}: {total}.",
@@ -161,7 +161,7 @@ def recap_day(r, k, last):
         f"{res}. We post each result, good or bad.",
         f"{total} so far. " + (f"{N} picks is too few to judge, so we keep counting." if N < 50 else f"That's {round(100 * r['tw'] / N)}%, and a pick needs at least 54%."),
         f"{when}: {res}. Graded on the box score.",
-        f"{x['player']} {word[x['result']]}. The night: {res}.",
+        f"Our pick on {x['player']} {word[x['result']]}. The full night: {res}.",
     ]
     pins = [f"Record since {since}: {total}. Misses stay up.", f"{total} since {since}. Each pick was saved before tip-off.", f"Full record, hits and misses: {total} since {since}."]
     return hooks, caps, pins
