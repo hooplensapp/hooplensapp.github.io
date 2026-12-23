@@ -504,6 +504,16 @@ def test_gather_reads_state_scores_and_failures():
     assert sl["2026-12-22"][0]["status"] == "final" and sl["2026-12-23"][0]["home"] == "ATL" and sl["2026-12-24"] == []
 
 
+def test_the_first_run_also_looks_at_the_two_nights_before():
+    """Without this they stayed ungraded in the first run, and the health check called a good first deploy broken."""
+    pages = {f"dates=202612{d}": board(ev("BOS", "MIA", f"2026-12-{d + 1}T00:30Z", "STATUS_FINAL", "post", True)) for d in (20, 21)}
+    st, sl, _ = gather(web(**pages))
+    assert gate.decide(NOW, st, sl)["grade_days"] == ["2026-12-20", "2026-12-21", "2026-12-22"]
+    w = web({"slates": sl}, **pages)
+    gather(w)
+    assert not any("20261220" in u or "20261221" in u for u in w.calls)     # known from then on
+
+
 def test_no_state_file_yet_is_a_fresh_start():
     assert gather(web())[0] == {}
 
