@@ -165,17 +165,27 @@ def be_to_american(be):
 
 
 BLEND_FILE = OUT_DIR / "blend.json"
-BLEND_W_DEFAULT = 0.35   # weight on the model; the rest goes to the market's own (de-vigged) price
+# Weight on the model; the rest goes to the sportsbooks' own fair price. On 1,455 graded props (429 player-games, Dec 17-22)
+# the best fit is 0.065 with a standard error of 0.24: nothing yet says the model adds to the price. So it starts at 5%.
+BLEND_PRIOR = 0.05
+BLEND_PRIOR_SD = 0.05    # one player-game says ~0.04 about the weight (1/variance), so the prior is worth ~10,000 of them
+BLEND_W_DEFAULT = BLEND_PRIOR
 PLAY_EDGE = 0.03         # a blended edge this big is a "play" ...
 MAX_EDGE = 0.15          # ... unless it's bigger than this: the line looks wrong, usually news we don't have
 
 
 def blend_w():
     try:
-        import json
-        return float(json.loads(BLEND_FILE.read_text())["w"])
+        j = json.loads(BLEND_FILE.read_text())
+        return float(j["w"]) if j.get("v", 1) >= 2 else BLEND_W_DEFAULT   # v1 fits couldn't go below 0.15
     except Exception:  # noqa: BLE001
         return BLEND_W_DEFAULT
+
+
+def blend_cap(clusters):
+    """The most weight the model may get after this many graded player-games: 10% up to 1,000, 15% at 2,000, 30% at
+    5,000, 50% from 9,000 (about half a season) on."""
+    return round(float(np.clip(0.05 + clusters / 20000, 0.10, 0.50)), 4)
 
 
 def market_over(over_odds=None, under_odds=None, dfs=False):
@@ -341,33 +351,52 @@ def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None, p
     return "UNDER", 1 - pf, e_under, uo, pm, pf
 
 
-def fit_blend(graded, min_picks=300):
-    """Learn the model weight from real graded sportsbook picks (log loss on whether the over hit).
-    Pick'em rows are left out (their market price is a flat 50/50, which says nothing).
-    Only kicks in once there are enough picks to trust it; w is kept between 0.15 and 0.85."""
-    import json
-    need = {"p_over", "actual", "line", "result"}
+def blend_rows(graded) -> pd.DataFrame:
+    """What the blend weight is learned from: decided lines a sportsbook priced, one row per player+stat+date (the
+    PrizePicks copy of a sportsbook line says nothing new), with po = model, pm = market, y = went over, and
+    cluster = the player-game."""
+    need = {"p_over", "actual", "line", "result", "player", "stat", "game_date"}
     if graded is None or not need <= set(graded.columns):
+        return pd.DataFrame()
+    g = graded[graded["result"].isin(["win", "loss"])].copy()
+    dfs = g["dfs"].fillna(False).astype(bool) if "dfs" in g else pd.Series(False, index=g.index)
+    col = lambda c: pd.to_numeric(g[c], errors="coerce") if c in g else pd.Series(np.nan, index=g.index)  # noqa: E731
+    odds = pd.Series([market_over(_num(o), _num(u)) for o, u in zip(col("over_odds"), col("under_odds"))], index=g.index)
+    priced = (dfs & col("ref_line").notna()) | (~dfs & (col("over_odds").notna() | col("under_odds").notna()))
+    g["po"], g["pm"], g["dfs"] = col("p_over"), col("p_market").fillna(odds.where(~dfs)), dfs
+    alt = g["pp_type"].fillna("").isin(ALT_TYPES) if "pp_type" in g else False
+    g = g[priced & ~(col("nb") < 1) & ~alt].dropna(subset=["po", "pm", "actual"])
+    g["y"] = (g["actual"].astype(float) > g["line"].astype(float)).astype(float)
+    g["cluster"] = g["game_date"].astype(str) + "|" + g["player"].map(name_key)
+    return g.sort_values("dfs", kind="stable").drop_duplicates(["cluster", "stat"])
+
+
+def fit_blend(graded):
+    """Learn the model's weight from graded lines: the w in [0, cap] with the best log loss, pulled toward BLEND_PRIOR.
+      * Props of one player-game rise and fall together (points, PRA, P+R ...), so a player-game counts as ONE
+        observation however many of his lines were graded.
+      * The prior is a normal around 5%: a few hundred player-games barely move it, a season does.
+      * blend_cap keeps it small until there is a lot of data. No floor: 0 is allowed.
+    Returns w (also written to blend.json), None when nothing usable is graded yet."""
+    g = blend_rows(graded)
+    if not len(g):
         return None
-    g = graded[graded["result"].isin(["win", "loss"])].dropna(subset=["p_over", "actual"])
-    if "dfs" in g:
-        g = g[~g["dfs"].fillna(False).astype(bool)]
-    oo = g["over_odds"] if "over_odds" in g else pd.Series(np.nan, index=g.index)
-    uo = g["under_odds"] if "under_odds" in g else pd.Series(np.nan, index=g.index)
-    g = g[oo.notna() | uo.notna()]
-    if len(g) < min_picks:
-        return None
-    pm = np.array([market_over(a, b) for a, b in zip(oo[g.index], uo[g.index])])
-    y = (g["actual"].values > g["line"].values).astype(float)
-    best = None
-    for w in np.linspace(0.15, 0.85, 15):
-        p = np.clip(w * g["p_over"].values + (1 - w) * pm, 1e-4, 1 - 1e-4)
-        ll = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
-        if best is None or ll < best[1]:
-            best = (float(w), float(ll))
-    BLEND_FILE.write_text(json.dumps({"w": best[0], "logloss": best[1], "n": int(len(g)),
-                                      "fitted": pd.Timestamp.now().strftime("%Y-%m-%d")}))
-    return best[0]
+    y, po, pm = (g[c].to_numpy(float) for c in ("y", "po", "pm"))
+    weight = 1 / g.groupby("cluster")["y"].transform("size").to_numpy(float)
+    n = int(g["cluster"].nunique())
+    ws = np.arange(0, blend_cap(n) + 1e-9, 0.005)
+
+    def ll(w):   # total log likelihood, one vote per player-game
+        p = np.clip(w * po + (1 - w) * pm, 1e-4, 1 - 1e-4)
+        return float((weight * (y * np.log(p) + (1 - y) * np.log(1 - p))).sum())
+    w = round(float(max(ws, key=lambda w: ll(w) - (w - BLEND_PRIOR) ** 2 / (2 * BLEND_PRIOR_SD ** 2))), 3)
+    free = np.arange(0, 1.0001, 0.005)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    BLEND_FILE.write_text(json.dumps(dict(v=2, w=w, prior=BLEND_PRIOR, cap=blend_cap(n), clusters=n, n=int(len(g)),
+                                          w_data=round(float(max(free, key=ll)), 3),   # what the data alone would pick
+                                          logloss=round(-ll(w) / n, 5), logloss_market=round(-ll(0) / n, 5),
+                                          fitted=pd.Timestamp.now().strftime("%Y-%m-%d"))))
+    return w
 
 
 def clear_day(date):
@@ -690,7 +719,6 @@ def tune(graded):
 
 
 def write_tuning(graded):
-    import json
     t = tune(graded)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     TUNE_FILE.write_text(json.dumps(t, indent=1))
@@ -702,7 +730,6 @@ def write_tuning(graded):
 
 
 def load_tuning():
-    import json
     try:
         return json.loads(TUNE_FILE.read_text())
     except Exception:  # noqa: BLE001

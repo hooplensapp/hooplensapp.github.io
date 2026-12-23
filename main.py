@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import json
 import os
 import re
 import unicodedata
@@ -473,8 +474,8 @@ def main():
                 w = tracker.fit_blend(graded)
             except Exception as e:  # noqa: BLE001 - never let this stop the nightly run
                 print("Market blend fit skipped:", e); w = None
-            print(f"Market blend: model weight {w:.2f} (learned from graded picks)" if w is not None
-                  else f"Market blend: model weight {tracker.blend_w():.2f} (default until 300+ graded picks)")
+            print(f"Market blend: model weight {tracker.blend_w():.3f} " + ("(nothing graded to learn from yet)" if w is None else
+                  "(fit: {n} lines from {clusters} player-games, cap {cap}, data alone says {w_data})".format(**json.loads(tracker.BLEND_FILE.read_text()))))
         proj = tracker.grade_projections(players)
         if summary is not None and len(summary):
             print(summary.to_string(index=False))
