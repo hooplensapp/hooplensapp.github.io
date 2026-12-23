@@ -188,6 +188,110 @@ def market_over(over_odds=None, under_odds=None, dfs=False):
     return 0.5
 
 
+# ------------------------------------------------------------------ consensus price (every sportsbook)
+# Each book's vig is removed proportionally (market_over), its line + price become the mean that explains them under the
+# stat's own distribution (what model.implied_over does for one book), and that is read at the line we care about, so a
+# book hanging 25.5 also says something about 24.5. The books are then averaged in logit space, equal weights.
+#   Vig: on the 1,455 graded sportsbook props (Dec 17-22) proportional had the best log loss (0.69212; additive 0.69230,
+#   power 0.69241), so it stays.
+#   Outliers: with 3+ books, one more than OUTLIER_LOGIT from the middle book is left out - that is usually a price that
+#   hasn't moved with the news. In simulation (0.08 logit of ordinary disagreement, 6% stale prices) that took the share
+#   of prices off by 3+ points from 8.0% to 2.8% with 3 books and 5.9% to 0.6% with 5, against a plain average, and beat
+#   the median. About 0.3% of rows lost a good book. If the books split with no majority, nobody is dropped.
+MIN_BOOKS = 2          # a play needs at least this many sportsbooks behind its price: one book is one opinion
+OUTLIER_LOGIT = 0.30   # about 7 points of probability near 50%
+
+
+def _logit(p):
+    p = np.clip(p, 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
+def _mean_for(d, line, p, minutes):
+    """The mean at which this stat's distribution gives P(over line) = p: model.implied_over's search, for many
+    prices at once (uncalibrated: it's the market's view, not ours)."""
+    from model import prob_over
+    lo, hi = np.full(len(line), 0.05), np.full(len(line), 400.0)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        low = prob_over(d, mid, line, minutes, calibrated=False) < p
+        lo, hi = np.where(low, mid, lo), np.where(low, hi, mid)
+    return (lo + hi) / 2
+
+
+def _fair_line(d, mu, minutes):
+    """The line where P(over) crosses 50%, read between the two half-point lines around it."""
+    from model import prob_over
+    over = lambda x: prob_over(d, mu, x, minutes, calibrated=False)  # noqa: E731
+    lo = np.floor(mu) + 0.5
+    for step, wrong in ((-1, lambda x: (over(x) < 0.5) & (x > -0.5)), (1, lambda x: over(x + 1) >= 0.5)):
+        for _ in range(100):
+            w = wrong(lo)
+            if not w.any():
+                break
+            lo = np.where(w, lo + step, lo)
+    a, b = over(lo), over(lo + 1)
+    return lo + (a - 0.5) / np.maximum(a - b, 1e-9)
+
+
+def _agree(x):
+    """Which books (logits at the same line) count toward the consensus."""
+    keep = np.abs(x - np.median(x)) <= OUTLIER_LOGIT if len(x) >= 3 else np.ones(len(x), bool)
+    return keep if 2 * keep.sum() > len(x) else np.ones(len(x), bool)
+
+
+def price(disp, stats, lines, minutes, quotes) -> pd.DataFrame:
+    """The books' fair price for many rows at once. stats / lines / minutes / quotes (see quotes_of) are one per row.
+      pc  consensus P(over the row's line), whole-number lines without the push; NaN when no book quotes it
+      nb  how many sportsbooks are in it (outliers left out)
+      fl  the books' fair line: where that probability is 50%"""
+    n = len(lines)
+    pc, fl, nb = np.full(n, np.nan), np.full(n, np.nan), np.zeros(n, int)
+    lines, minutes = np.asarray(lines, float), np.asarray(minutes, float)
+    by_stat = {}
+    for i, (s, q) in enumerate(zip(stats, quotes)):
+        if q and s in disp and np.isfinite(lines[i]):
+            by_stat.setdefault(s, []).append(i)
+    from model import prob_over
+    for s, rows in by_stat.items():
+        d, size = disp[s], np.array([len(quotes[i]) for i in rows])
+        ql = np.array([x[1] for i in rows for x in quotes[i]], float)
+        qp = np.array([market_over(x[2], x[3]) for i in rows for x in quotes[i]], float)
+        at = np.repeat(np.array(rows), size)
+        ref, m = np.repeat([main_line(quotes[i]) for i in rows], size), minutes[at]
+        u, back = np.unique(np.column_stack([ql, qp, m]), axis=0, return_inverse=True)
+        mu = _mean_for(d, u[:, 0], u[:, 1], u[:, 2])[np.ravel(back)]
+        read = lambda x: np.where(ql == x, qp, prob_over(d, mu, x, m, calibrated=False))  # noqa: E731
+        here, main = read(lines[at]), read(ref)     # every book at the row's line, and at the books' main line
+        lh, lm = _logit(here), _logit(main)
+        mid = np.empty(len(rows))                   # the consensus at the main line: gives the fair line
+        for j, (i, a, b) in enumerate(zip(rows, np.cumsum(size) - size, np.cumsum(size))):
+            k = _agree(lm[a:b])                     # judged at the main line, so all of a player's rows drop the same book
+            nb[i] = k.sum()
+            if b - a == 1:                          # one book: its own number, untouched
+                pc[i], mid[j] = here[a], main[a]
+            else:
+                pc[i], mid[j] = (1 / (1 + np.exp(-x[a:b][k].mean())) for x in (lh, lm))
+        first = np.cumsum(size) - size
+        fl[rows] = _fair_line(d, _mean_for(d, ref[first], mid, m[first]), m[first])
+    return pd.DataFrame(dict(pc=pc, nb=nb, fl=fl))
+
+
+def price_lines(df, disp, minutes) -> pd.DataFrame:
+    """price() for lines-file rows, rounded the way the board and the tracker use it (4 decimals, so both make the
+    same pick from the same number). Adds bk, the quotes themselves. None, not a number, where no book has a price."""
+    q = [quotes_of(r) for r in df.itertuples()]
+    r = price(disp, [str(s).upper() for s in df["stat"]], df["line"], minutes, q)
+    none = lambda x, d: None if not np.isfinite(x) else round(float(x), d)  # noqa: E731
+    whole = lambda x: None if x is None else int(x) if x == int(x) else x  # noqa: E731
+    out = pd.DataFrame(index=df.index)
+    out["pc"] = pd.Series([none(x, 4) for x in r["pc"]], index=df.index, dtype=object)
+    out["nb"] = r["nb"].to_numpy()
+    out["fl"] = pd.Series([none(x, 1) for x in r["fl"]], index=df.index, dtype=object)
+    out["bk"] = pd.Series([[[c, ln, whole(o), whole(u)] for c, ln, o, u in x] for x in q], index=df.index, dtype=object)
+    return out
+
+
 def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None, pp_type=None):
     """Blend the model's P(over) with the market's fair price, then take the side whose
     blended probability beats the price you'd actually pay by the most.
