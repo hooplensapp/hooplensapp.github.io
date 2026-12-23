@@ -91,23 +91,25 @@ def test_plays_count_exactly_as_before():
     assert {"date", "player", "stat", "line", "pick", "prob", "actual", "result", "units", "pp"} <= set(R["picks"][0])
 
 
-def test_two_book_rule_starts_dec_23():
-    old = [row("2026-12-22", "A", nb=1), row("2026-12-22", "B", nb=0)]             # logged before the rule: still count
-    new = [row("2026-12-23", "C", nb=1), row("2026-12-23", "D", nb=0), row("2026-12-23", "E", nb=2),
-           row("2026-12-24", "F", nb=9)]
-    R = load(old + new)
-    assert [p["player"] for p in R["picks"]] == ["A", "B", "E", "F"]
-    # one-book rows are leans from then on, never dropped
-    assert R["leans"]["n"] == 2 and {r[0] for d in R["leans"]["rows"].values() for r in d} == {"C", "D"}
-    assert next(p for p in R["picks"] if p["player"] == "F")["nb"] == 9
+def test_play_column_decides_when_it_is_there():
+    """From Dec 23 the tracker stamps each row with `play` when it logs it: that is final, whatever the edge says."""
+    P = lambda play, *a, **k: dict(row(*a, **k), play=play)  # noqa: E731
+    R = load([P(None, "2026-12-22", "Old"),                                   # logged before the column: the edge rule
+              P(True, "2026-12-23", "A", nb=5), P(True, "2026-12-23", "B", edge=0.029, nb=2),
+              P(False, "2026-12-23", "OneBook", edge=0.05, nb=1),            # backed by one sportsbook: a lean
+              P(False, "2026-12-23", "Capped", edge=0.029, nb=1),
+              P(False, "2026-12-23", "Pass", edge=-0.01, nb=5),
+              P(False, "2026-12-23", "News", edge=0.07, nb=5, pm=0.62),       # sportsbooks at 60%+: check the news
+              P(False, "2026-12-23", "NewsLess", edge=0.07, nb=5, pick="UNDER", pm=0.38, actual=10.0)])
+    assert [p["player"] for p in R["picks"]] == ["Old", "A", "B"]
+    assert {r[0] for d in R["leans"]["rows"].values() for r in d} == {"OneBook", "Capped"}
+    assert (R["far"]["n"], R["far"]["w"]) == (2, 2)
+    assert next(p for p in R["picks"] if p["player"] == "A")["nb"] == 5
 
 
-def test_missing_nb_counts_as_today():
-    # no nb column at all (older files), and a blank nb in a file that has the column (picks logged by the old code)
-    R = load([row("2026-12-23", "A"), row("2026-12-24", "B")])
-    assert len(R["picks"]) == 2
-    R = load([row("2026-12-23", "A"), row("2026-12-23", "B", nb=1), row("2026-12-23", "C", nb=3)])
-    assert [p["player"] for p in R["picks"]] == ["A", "C"]
+def test_play_column_missing_keeps_the_edge_rule():
+    R = load([row("2026-12-22", "A", nb=1), row("2026-12-23", "B", nb=5), row("2026-12-23", "C", edge=0.02)])
+    assert [p["player"] for p in R["picks"]] == ["A", "B"] and R["leans"]["n"] == 1
 
 
 def test_leans_are_separate_and_one_per_prop():
@@ -238,8 +240,8 @@ def test_checks_since_the_dec_23_changes():
 
 
 def test_one_book_picks_logged_with_a_capped_edge_are_leans():
-    # tracker.log_edge stores a one-book (or no-book) pick just under 3%, with its real number in edge_raw
-    R = load([dict(row("2026-12-23", "A", edge=0.029, nb=1), edge_raw=0.06), row("2026-12-23", "B", nb=2)])
+    # tracker.log_edge can store a one-book (or no-book) pick just under 3%, with its real number in edge_raw
+    R = load([dict(row("2026-12-23", "A", edge=0.029, nb=1), edge_raw=0.06, play=False), dict(row("2026-12-23", "B", nb=2), play=True)])
     assert [p["player"] for p in R["picks"]] == ["B"] and R["leans"]["n"] == 1
 
 

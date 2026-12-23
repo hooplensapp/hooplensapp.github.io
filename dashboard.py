@@ -416,9 +416,10 @@ def research(hist, fut):
 # ------------------------------------------------------------------ the public record
 RECORD_ROWS = 300               # most graded rows the app carries: every play, then the newest leans. Totals cover everything
 RES_NIGHTS = 4                  # nights of final stats sent along, so a visitor's own saved slips can be graded
-TWO_BOOKS_FROM = "2026-12-23"   # from this slate on, a play needs a price from at least two sportsbooks
+NEW_PRICES_FROM = "2026-12-23"  # first slate priced against every sportsbook
 CLOSE_FROM = "2026-12-23"       # the evening price check never worked before this slate: older rows have no closing price
 MAX_EDGE = 0.15                 # past this the line is almost always missing news, so it is never a play
+NEWS_AT = 0.60                  # and so is one the sportsbooks themselves put at 60% or more on our side (standard lines)
 LINE_KEY = ["game_date", "player", "stat", "line"]
 
 
@@ -493,11 +494,11 @@ def _proof(plays, gaps=True):
 
 
 def _kinds(g):
-    """What each logged line was. One rule for every date, so a pick never changes sides afterwards:
-      play  edge PLAY_EDGE to 15% and, from TWO_BOOKS_FROM on, priced by at least two sportsbooks. A blank nb means the
-            pick was logged before that was tracked, so it still counts
-      lean  edge 0 to PLAY_EDGE, or a play-sized edge only one sportsbook backs up. Shown, never counted
-      far   edge over 15%: nearly always news we had not seen. Shown as a total, never counted
+    """What each logged line was. Nothing is judged again afterwards, so a pick never changes sides:
+      play  the tracker's own `play` flag, set when the pick was logged. Rows from before that flag: edge PLAY_EDGE to 15%
+      lean  edge 0 to PLAY_EDGE, or bigger but not a play (fewer than two sportsbooks behind it). Shown, never counted
+      far   too good to be true: edge over 15%, or the sportsbooks at 60%+ on our side and not a play. Nearly always news
+            we had not seen. Shown as a total, never counted
       ''    pass"""
     try:
         from tracker import PLAY_EDGE
@@ -505,9 +506,15 @@ def _kinds(g):
         PLAY_EDGE = 0.03
     if "edge" not in g:
         return np.full(len(g), "play", dtype=object)
-    e, thin = _col(g, "edge"), (_col(g, "nb") < 2) & (g["game_date"] >= TWO_BOOKS_FROM)
+    e = _col(g, "edge")
     big = (e >= PLAY_EDGE) & (e <= MAX_EDGE)
-    return np.select([big & ~thin, big | ((e >= 0) & (e < PLAY_EDGE)), e > MAX_EDGE], ["play", "lean", "far"], "").astype(object)
+    flag = g["play"].map(lambda v: {"true": 1.0, "1": 1.0, "1.0": 1.0, "false": 0.0, "0": 0.0, "0.0": 0.0}.get(str(v).lower())
+                         ).astype(float) if "play" in g else pd.Series(np.nan, index=g.index)
+    pm, raw = _col(g, "pc").fillna(_col(g, "p_market")), _col(g, "edge_raw").fillna(e)
+    ours = pm.where(g["pick"].astype(str) == "OVER", 1 - pm).round(4)
+    play = (flag == 1) | (flag.isna() & big)
+    far = (e > MAX_EDGE) | (raw > MAX_EDGE) | ((flag == 0) & (raw >= PLAY_EDGE) & (ours >= NEWS_AT))
+    return np.select([play, far, big | ((e >= 0) & (e < PLAY_EDGE))], ["play", "far", "lean"], "").astype(object)
 
 
 def _wl(d):
@@ -657,8 +664,8 @@ def load_record():
         print("record checks skipped:", e)
         checks = {}
     try:   # the same checks on lines priced the new way only, so a change can be judged on its own
-        late = allg[allg["game_date"] >= TWO_BOOKS_FROM]
-        after = dict(_checks(late), **{"from": TWO_BOOKS_FROM}) if len(late) and since < TWO_BOOKS_FROM else None
+        late = allg[allg["game_date"] >= NEW_PRICES_FROM]
+        after = dict(_checks(late), **{"from": NEW_PRICES_FROM}) if len(late) and since < NEW_PRICES_FROM else None
     except Exception:  # noqa: BLE001
         after = None
     return dict(picks=picks, proof=proof, since=since, upto=upto, pend=pend, days=days,
