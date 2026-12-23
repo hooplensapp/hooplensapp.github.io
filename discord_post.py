@@ -1,16 +1,15 @@
 """Post Hoop Lens to a Discord channel through a webhook (no bot server needed).
 
     python discord_post.py auto  [--share site/share] [--log output/discord_posted.json] [--dry-run]
-    python discord_post.py picks [--force] [--dry-run]     # Tonight's Top 3 + story.png
-    python discord_post.py recap [--force] [--dry-run]     # last night's W-L + recap-story.png
-    python discord_post.py scratch [--force] [--dry-run]   # "ruled out" follow-up to tonight's posted Top 3
+    python discord_post.py picks|recap|scratch [--force] [--dry-run]
 
-auto (Eastern time): picks between 11 am and the 6:50 pm lock (right after the ~11:47 am line pull), the recap
-before 11 am (the ~8:37 am grading run). Each slate / recap is posted once: what was posted is kept in
-output/discord_posted.json, which the workflow saves to the state branch with the pick history.
-On the ~6:07 pm scratch-check run (5:30-6:50 pm), if a posted Top-3 player is now Out/Doubtful on the injury
-report, one short "Update: X ruled out - removed" follow-up is posted (once per slate).
-HL_NOW=2026-12-18T11:50 (Eastern) pretends it's that time - for testing the time windows.
+auto runs after every publish and posts what is due, from 8 am Eastern (HL_POST_FROM; lines are pulled around midnight,
+nobody wants a ping then):
+  recap    last night's W-L + recap-story.png, once
+  picks    the plays on the card whose games are still ahead + story.png, once per slate
+  scratch  a posted player is now Out/Doubtful: one short update per player, any time before the game
+What was posted is kept in output/discord_posted.json, which travels with the pick history.
+HL_NOW=2026-12-18T11:50 (Eastern) pretends it's that time - for testing.
 Reads share/top3.json + story.png and share/recap.json + recap-story.png (made by make_share.py).
 The webhook URL comes from the DISCORD_WEBHOOK env var (a GitHub Actions secret). Without it nothing is sent.
 --dry-run prints the message instead of sending it.
@@ -29,9 +28,9 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo("America/New_York")
 URL = "https://" + os.environ.get("HL_URL", "hooplensapp.github.io")
 PURPLE, TEAL, PINK = 0xB44DFF, 0x29F3DD, 0xFF3D7F
-PICKS_FROM, LOCK, SCRATCH_FROM = (11, 0), (18, 50), (17, 30)
+LOCK = (18, 50)     # only for plays whose tip-off time is unknown
 PLAY_EDGE = 0.03
-FOOT = "Model estimates, not guarantees. Not financial advice. Age limits and legality vary by state. 1-800-GAMBLER"
+FOOT = "Estimates, not guarantees. 21+. Not affiliated with PrizePicks. Gambling problem? Call 1-800-GAMBLER."
 HOOK_RE = re.compile(r"^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]+$")
 
 
@@ -44,14 +43,17 @@ def now_et() -> datetime:
     return datetime.now(ET)
 
 
-def auto_cmd(now: datetime):
-    """What auto posts at this Eastern time: 'recap' (morning), 'picks' (11 am - 6:50 pm lock) or None."""
-    hm = (now.hour, now.minute)
-    if hm < PICKS_FROM:
-        return "recap"
-    if hm < LOCK:
-        return "picks"
-    return None
+def post_from() -> tuple:
+    m = re.fullmatch(r"(\d{1,2}):(\d\d)", os.environ.get("HL_POST_FROM", "").strip())
+    return (int(m[1]), int(m[2])) if m else (8, 0)
+
+
+def ahead(play: dict, now: datetime) -> bool:
+    """The play's game hasn't started (tip-off unknown: before 6:50 pm ET)."""
+    try:
+        return datetime.fromisoformat(str(play.get("tip")).replace("Z", "+00:00")) > now
+    except (ValueError, TypeError):
+        return (now.hour, now.minute) < LOCK
 
 
 def _norm(name: str) -> str:
@@ -100,11 +102,15 @@ def picks_message(top: dict):
                      f'{"🟢" if up else "🔴"} **{p["side"]} {p["line"]} {p["label"]}**{price} · '
                      f'{round(p["prob"] * 100)}% · edge +{round(p["edge"] * 100)}%'
                      + (f'\n{p["why"]}' if p.get("why") else ""))
+    try:
+        at = datetime.strptime(str(top.get("lines_at"))[11:16], "%H:%M").strftime("%-I:%M %p")
+    except ValueError:
+        at = ""
     when = top.get("slate") or datetime.now(ET).strftime("%a %b %-d")
     embed = {"title": f"Daily picks · {when}", "url": f"{URL}/app/", "color": PURPLE,
              "description": "\n\n".join(lines) + f"\n\nFull board, player research and the graded record: {URL}/app/",
              "image": {"url": "attachment://story.png"},
-             "footer": {"text": "Locked at the noon price · " + FOOT}}
+             "footer": {"text": (f"Logged at the {at} ET price. " if at else "") + FOOT}}
     return embed, "story.png"
 
 
@@ -156,80 +162,66 @@ def send(hook: str, embed: dict, image: Path | None, dry: bool) -> bool:
     return False
 
 
+def out_now() -> list:
+    try:
+        import injuries
+        return injuries.out_and_flags()[0]
+    except Exception as e:  # noqa: BLE001
+        print("Discord: no injury report -", e)
+        return []
+
+
+def plan(now: datetime, log: dict, top: dict, recap: dict, out: list, only=None, force=False) -> list[dict]:
+    """What to post now: [{cmd, key, embed, image, players}]. only/force: one kind, whatever the hour or the log says."""
+    todo, today = [], now.strftime("%Y-%m-%d")
+    if not force and (now.hour, now.minute) < post_from():
+        return todo
+
+    def add(cmd, key, msg, players=()):
+        if msg and only in (None, cmd) and (force or key not in log.get(cmd, {}) or cmd == "scratch"):
+            todo.append(dict(cmd=cmd, key=key, embed=msg[0], image=msg[1], players=list(players)))
+    day = recap.get("day") or ""
+    if day and (force or day >= (now - timedelta(days=3)).strftime("%Y-%m-%d")):
+        add("recap", day, recap_message(recap))
+    date = top.get("date") or ""
+    plays = [p for p in top.get("plays") or [] if (p.get("edge") or 0) >= PLAY_EDGE][:3]
+    posted = log.get("picks_players", {}).get(today, [])
+    if date and (force or date == today) and date not in log.get("picks", {}) or (force and only == "picks"):
+        gone = ruled_out([p["player"] for p in plays], out)
+        plays = [p for p in plays if force or (ahead(p, now) and p["player"] not in gone)]
+        add("picks", date, picks_message({**top, "plays": plays}), [p["player"] for p in plays])
+    elif posted:
+        tips = {p["player"]: p for p in top.get("plays") or []}
+        new = [p for p in ruled_out(posted, out) if p not in log.get("scratch_players", {}).get(today, []) and (force or ahead(tips.get(p, {}), now))]
+        add("scratch", today, scratch_message(top.get("slate") or "", new), new)
+    return todo
+
+
 def main():
     args = sys.argv[1:]
     opt = lambda k, d: args[args.index(k) + 1] if k in args and args.index(k) + 1 < len(args) else d  # noqa: E731
     pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--share", "--log"))]
     cmd = pos[0] if pos else "auto"
+    if cmd not in ("auto", "picks", "recap", "scratch"):
+        sys.exit(__doc__)
     share, logf = Path(opt("--share", "site/share")), Path(opt("--log", "output/discord_posted.json"))
     dry, force = "--dry-run" in args, "--force" in args
-
-    now = now_et()
-    today, hm = now.strftime("%Y-%m-%d"), (now.hour, now.minute)
-    auto = cmd == "auto"
-    if auto:
-        cmd = auto_cmd(now)
-        if cmd is None:
-            print("Discord: nothing to post at this hour (picks post ~11:47 am ET, recap ~8:37 am ET)")
-            return
-    if cmd not in ("picks", "recap", "scratch"):
-        sys.exit(__doc__)
-
     hook = os.environ.get("DISCORD_WEBHOOK", "").strip()
-    if not dry:
-        if not hook:
-            print("Discord: no webhook set")
-            return
-        if not HOOK_RE.match(hook):
-            print("Discord: DISCORD_WEBHOOK doesn't look like a Discord webhook URL - not sending")
-            return
-
-    log = load(logf, {})
-    if auto and cmd == "picks" and today in log.get("picks", {}):
-        if not (SCRATCH_FROM <= hm < LOCK):
-            print(f"Discord: picks for {today} already posted"); return
-        cmd = "scratch"  # the ~6:07 pm scratch check: follow up only if a posted player was ruled out
-    if cmd == "picks":
-        top = load(share / "top3.json", {})
-        key = top.get("date") or ""
-        if not force:
-            if key != today:
-                print(f"Discord: board is for {key or '?'}, not tonight - not posting picks"); return
-            if hm >= LOCK:
-                print("Discord: picks are locked (6:50 pm ET) - not posting"); return
-        msg = picks_message(top)
-    elif cmd == "scratch":
-        key = today
-        posted = log.get("picks_players", {}).get(key, [])
-        if not posted:
-            print(f"Discord: no posted Top 3 for {key} to check against"); return
-        if not force and hm >= LOCK:
-            print("Discord: picks are locked (6:50 pm ET) - no update"); return
-        try:
-            import injuries
-            out_names, _ = injuries.out_and_flags()
-        except Exception as e:  # noqa: BLE001
-            print("Discord: no injury report -", e); return
-        msg = scratch_message(load(share / "top3.json", {}).get("slate") or "", ruled_out(posted, out_names))
-        if not msg:
-            print(f"Discord: none of tonight's posted Top 3 ruled out"); return
-    else:
-        r = load(share / "recap.json", {})
-        key = r.get("day") or ""
-        if not force and key and key < (now - timedelta(days=3)).strftime("%Y-%m-%d"):
-            print(f"Discord: last graded night is {key} - too old to post"); return
-        msg = recap_message(r)
-    if not msg:
-        print(f"Discord: no {cmd} to post"); return
-    if key in log.get(cmd, {}) and not force:
-        print(f"Discord: {cmd} for {key} already posted"); return
-
-    embed, img = msg
-    if send(hook, embed, share / img if img else None, dry) and not dry:
-        log.setdefault(cmd, {})[key] = now.isoformat(timespec="minutes")
-        if cmd == "picks":  # who was posted, for the 6 pm "ruled out" follow-up
-            log.setdefault("picks_players", {})[key] = [p["player"] for p in top.get("plays", [])
-                                                        if (p.get("edge") or 0) >= PLAY_EDGE][:3]
+    if not dry and not hook:
+        print("Discord: no webhook set"); return
+    if not dry and not HOOK_RE.match(hook):
+        print("Discord: DISCORD_WEBHOOK doesn't look like a Discord webhook URL - not sending"); return
+    now, log = now_et(), load(logf, {})
+    todo = plan(now, log, load(share / "top3.json", {}), load(share / "recap.json", {}), out_now(), None if cmd == "auto" else cmd, force)
+    if not todo:
+        print("Discord: nothing to post now"); return
+    for p in todo:
+        if not send(hook, p["embed"], share / p["image"] if p["image"] else None, dry) or dry:
+            continue
+        log.setdefault(p["cmd"], {})[p["key"]] = now.isoformat(timespec="minutes")
+        if p["players"]:   # who was posted, and who was already announced as out
+            k = f"{p['cmd']}_players"
+            log.setdefault(k, {})[p["key"]] = log.get(k, {}).get(p["key"], []) + p["players"]
         for k in log:  # keep the last 30 days
             log[k] = dict(sorted(log[k].items())[-30:])
         logf.parent.mkdir(parents=True, exist_ok=True)

@@ -11,7 +11,7 @@ if [ -f github_token.txt ] && [ -z "$HL_UPDATED" ]; then
   T=$(mktemp -d)
   if curl -sfL -H "Authorization: Bearer ${TOKEN}" "https://api.github.com/repos/${REPO}/tarball/main" -o "$T/c.tgz" \
      && tar -xzf "$T/c.tgz" -C "$T" --strip-components=1; then
-    cp "$T"/*.py "$T"/*.html "$T"/requirements.txt . 2>/dev/null
+    cp "$T"/*.py "$T"/*.html "$T"/*.txt . 2>/dev/null
     if ! cmp -s "$T/hooplens.sh" hooplens.sh; then
       cp "$T/hooplens.sh" hooplens.sh; rm -rf "$T"
       echo ">>> Updated Hoop Lens to the newest version."
@@ -51,9 +51,12 @@ if [ -f github_token.txt ]; then
   echo ">>> Uploading games to GitHub ..."
   TOKEN=$(tr -d ' \n' < github_token.txt)
   REPO=$(cat github_repo.txt 2>/dev/null || echo hooplensapp/hooplensapp.github.io)
-  TMP=$(mktemp -d) && cp -r data "$TMP/" && cd "$TMP" && git init -q -b data && git add -A && \
+  # shots.csv.gz and tips.csv are made by the online robot: take its copies along, or this upload would erase them
+  URL_GIT="https://x-access-token:${TOKEN}@github.com/${REPO}"
+  TMP=$(mktemp -d) && cp -r data "$TMP/" && cd "$TMP" && git init -q -b data && \
+    { git fetch -q --depth 1 "$URL_GIT" data && for f in shots.csv.gz tips.csv; do git checkout -q FETCH_HEAD -- "data/$f" 2>/dev/null; done; true; } && git add -A && \
     git -c user.name="hoop-lens-chromebook" -c user.email="chromebook@hoop-lens.local" commit -qm "games $(date +%F)" && \
-    git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}" data && UPLOADED=1
+    git push -q -f "$URL_GIT" data && UPLOADED=1
   cd - >/dev/null; rm -rf "$TMP"
   if [ "$UPLOADED" = "1" ]; then
     curl -s -o /dev/null -w "Started the online update (code %{http_code})\n" -X POST \

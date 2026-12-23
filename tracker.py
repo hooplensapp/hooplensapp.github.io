@@ -10,7 +10,11 @@
 from __future__ import annotations
 
 import html
+import json
 import os
+import re
+import unicodedata
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -34,6 +38,25 @@ def payout(o):
     return o / 100 if o > 0 else 100 / -o
 
 
+def _num(v):
+    """A finite float, else None (blank CSV cells, None, text)."""
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if np.isfinite(v) else None
+
+
+def _getter(r):
+    """Read a field off a dict, a Series or an itertuples row, None when it isn't there."""
+    return r.get if isinstance(r, (dict, pd.Series)) else lambda c, d=None: getattr(r, c, d)
+
+
+def stamp_et() -> str:
+    """Now in New York, "YYYY-MM-DD HH:MM": every time in the pick log and the lines files is Eastern, wherever this runs."""
+    return pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d %H:%M")
+
+
 def _append(path, new, keys):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -42,6 +65,77 @@ def _append(path, new, keys):
     new = new.drop_duplicates(keys, keep="last")
     new.to_csv(path, index=False)
     return new
+
+
+# ------------------------------------------------------------------ player names
+@lru_cache(maxsize=None)
+def name_key(name) -> str:
+    """Loose player-name key (accents, punctuation, Jr./III dropped): the books, the injury report, NBA.com and ESPN
+    all spell some players differently."""
+    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z0-9 ]", "", s)
+    return " ".join(w for w in s.split() if w not in ("jr", "sr", "ii", "iii", "iv"))
+
+
+def same_player(a, b) -> bool:
+    """Two spellings of one player: the same loose key, the same letters (Finney-Smith / Finney Smith), or the same
+    last name with one first name starting the other (Herb / Herbert). Jalen and Jaylin Williams stay two people."""
+    a, b = name_key(a), name_key(b)
+    if a == b or a.replace(" ", "") == b.replace(" ", ""):
+        return bool(a)
+    (fa, _, la), (fb, _, lb) = a.partition(" "), b.partition(" ")
+    return bool(la) and la == lb and min(len(fa), len(fb)) >= 2 and (fa.startswith(fb) or fb.startswith(fa))
+
+
+# ------------------------------------------------------------------ sportsbook quotes
+# (The Odds API key, our short code, the name it shows) - the codes are what books_json and the app use
+BOOKS = [("draftkings", "DK", "DraftKings"), ("fanduel", "FD", "FanDuel"), ("betmgm", "MGM", "BetMGM"),
+         ("williamhill_us", "CZR", "Caesars"), ("espnbet", "TSB", "theScore Bet"), ("fanatics", "FAN", "Fanatics"),
+         ("hardrockbet", "HR", "Hard Rock Bet"), ("betrivers", "BR", "BetRivers"), ("bovada", "BOV", "Bovada"),
+         ("betonlineag", "BOL", "BetOnline.ag"), ("pinnacle", "PIN", "Pinnacle"), ("novig", "NOV", "Novig")]
+FAIR_ONLY = {"BOL", "PIN", "NOV"}   # count toward the fair price, never shown as the price to take
+_CODES = {x.lower(): c for k, c, t in BOOKS for x in (k, t)}
+_TITLES = {c: t for _, c, t in BOOKS}
+
+
+def book_code(book) -> str:
+    """'espnbet' or 'theScore Bet' -> 'TSB'; a book we have no code for keeps its own key, upper-cased."""
+    return _CODES.get(str(book).lower(), str(book).upper())
+
+
+def book_title(code) -> str:
+    return _TITLES.get(code, str(code))
+
+
+def quotes_of(r) -> list:
+    """The sportsbook quotes behind a lines-file row: [(code, line, over, under), ...].
+    Files pulled before every book was kept (Dec 23) have one: ref_* on a PrizePicks row, the row itself on a
+    sportsbook row. No book at all -> []."""
+    g = _getter(r)
+    j = g("books_json", None)
+    if isinstance(j, str):
+        try:
+            return [(str(c), float(ln), _num(o), _num(u)) for c, ln, o, u in json.loads(j)]
+        except (TypeError, ValueError):
+            pass
+    d = g("dfs", False)
+    if d is not None and d == d and bool(d):   # d == d: not NaN
+        ln, o, u, b = _num(g("ref_line", None)), _num(g("ref_over", None)), _num(g("ref_under", None)), g("ref_book", None)
+        return [] if ln is None else [(book_code(b), ln, o, u)]
+    ln, o, u, b = _num(g("line", None)), _num(g("over_odds", None)), _num(g("under_odds", None)), g("book", None)
+    return [] if ln is None or (o is None and u is None) else [(book_code(b), ln, o, u)]
+
+
+def main_line(quotes):
+    """The books' main line: the one most of them hang. A tie goes to the line closest to their fair line, i.e. the
+    one priced closest to even, then to the first book's."""
+    by = {}
+    for _, ln, o, u in quotes:
+        by.setdefault(float(ln), []).append(market_over(o, u))
+    if not by:
+        return None
+    order = list(by)
+    return min(order, key=lambda ln: (-len(by[ln]), round(abs(sum(by[ln]) / len(by[ln]) - 0.5), 6), order.index(ln)))
 
 
 # ------------------------------------------------------------------ logging
@@ -78,16 +172,29 @@ def be_to_american(be):
 
 
 BLEND_FILE = OUT_DIR / "blend.json"
-BLEND_W_DEFAULT = 0.35   # weight on the model; the rest goes to the market's own (de-vigged) price
-PLAY_EDGE = 0.03         # a blended edge this big is a "play"
+# Weight on the model; the rest goes to the sportsbooks' own fair price. On 1,455 graded props (429 player-games, Dec 17-22)
+# the best fit is 0.065 with a standard error of 0.24: nothing yet says the model adds to the price. So it starts at 5%.
+BLEND_PRIOR = 0.05
+BLEND_PRIOR_SD = 0.05    # one player-game says ~0.04 about the weight (1/variance), so the prior is worth ~10,000 of them
+BLEND_W_DEFAULT = BLEND_PRIOR
+PLAY_EDGE = 0.03         # a blended edge this big is a "play" ...
+MAX_EDGE = 0.15          # ... unless it's bigger than this: the line looks wrong, usually news we don't have
+TOO_GOOD = 0.60          # same when the books alone give our side this much ("Check news"): on 3 seasons of points lines, sides
+#                          said to be 58%+ won about half the time (research history.md)
 
 
 def blend_w():
     try:
-        import json
-        return float(json.loads(BLEND_FILE.read_text())["w"])
+        j = json.loads(BLEND_FILE.read_text())
+        return float(j["w"]) if j.get("v", 1) >= 2 else BLEND_W_DEFAULT   # v1 fits couldn't go below 0.15
     except Exception:  # noqa: BLE001
         return BLEND_W_DEFAULT
+
+
+def blend_cap(clusters):
+    """The most weight the model may get after this many graded player-games: 10% up to 1,000, 15% at 2,000, 30% at
+    5,000, 50% from 9,000 (about half a season) on."""
+    return round(float(np.clip(0.05 + clusters / 20000, 0.10, 0.50)), 4)
 
 
 def market_over(over_odds=None, under_odds=None, dfs=False):
@@ -106,19 +213,170 @@ def market_over(over_odds=None, under_odds=None, dfs=False):
     return 0.5
 
 
+# ------------------------------------------------------------------ consensus price (every sportsbook)
+# Each book's vig is removed proportionally (market_over), its line + price become the mean that explains them under the
+# stat's own distribution (what model.implied_over does for one book), and that is read at the line we care about, so a
+# book hanging 25.5 also says something about 24.5. The books are then averaged in logit space, equal weights.
+#   Vig: on the 1,455 graded sportsbook props (Dec 17-22) proportional had the best log loss (0.69212; additive 0.69230,
+#   power 0.69241), so it stays.
+#   All books count, equally. Checked on 34,067 real points props with 3+ books (Oct 2023 - Apr 2026, about 12 h before tip):
+#   leaving out a book that sits far from the others made the log loss WORSE at every cut-off tried (0.15-0.5 logit), and so
+#   did the median: the odd one out is more often early than stale. Against DraftKings alone (31,259 props) the average of
+#   all books was better in each of three seasons; two books already bring most of that.
+#   Shrink: the average is a little too sure of itself and overs land a little less often than priced, so its logit is
+#   pulled in before anything else uses it: SHRINK = (slope, intercept), fitted on those same points props (research
+#   history.md). Points only, so other stats get the slope without the over/under tilt.
+#   The fit saw main lines, priced between about 40% and 60%. Past that the correction stays at its 40/60 size: the bare
+#   slope would lift a 14% long shot to 16% and call it value.
+SHRINK = {"PTS": (0.925, -0.037), None: (0.925, 0.0)}
+SHRINK_RANGE = float(np.log(0.6 / 0.4))
+MIN_BOOKS = 2          # a play needs at least this many sportsbooks behind its price: one book is one opinion
+
+
+def _logit(p):
+    p = np.clip(p, 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
+def shrink_pc(stats, p):
+    """The books' average, pulled in by SHRINK (one stat per probability)."""
+    ab = np.array([SHRINK.get(s, SHRINK[None]) for s in stats], float).reshape(-1, 2)
+    p = np.asarray(p, float)
+    x = np.clip(p, 1e-6, 1 - 1e-6)
+    x = np.log(x / (1 - x))
+    x = x - (1 - ab[:, 0]) * np.clip(x, -SHRINK_RANGE, SHRINK_RANGE) + ab[:, 1]
+    return np.where(np.isfinite(p), 1 / (1 + np.exp(-x)), np.nan)
+
+
+def _mean_for(d, line, p, minutes):
+    """The mean at which this stat's distribution gives P(over line) = p: model.implied_over's search, for many
+    prices at once (uncalibrated: it's the market's view, not ours)."""
+    from model import prob_over
+    lo, hi = np.full(len(line), 0.05), np.full(len(line), 400.0)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        low = prob_over(d, mid, line, minutes, calibrated=False) < p
+        lo, hi = np.where(low, mid, lo), np.where(low, hi, mid)
+    return (lo + hi) / 2
+
+
+def _fair_line(d, mu, minutes):
+    """The line where P(over) crosses 50%, read between the two half-point lines around it."""
+    from model import prob_over
+    over = lambda x: prob_over(d, mu, x, minutes, calibrated=False)  # noqa: E731
+    lo = np.floor(mu) + 0.5
+    for step, wrong in ((-1, lambda x: (over(x) < 0.5) & (x > -0.5)), (1, lambda x: over(x + 1) >= 0.5)):
+        for _ in range(100):
+            w = wrong(lo)
+            if not w.any():
+                break
+            lo = np.where(w, lo + step, lo)
+    a, b = over(lo), over(lo + 1)
+    return lo + (a - 0.5) / np.maximum(a - b, 1e-9)
+
+
+def price(disp, stats, lines, minutes, quotes) -> pd.DataFrame:
+    """The books' fair price for many rows at once. stats / lines / minutes / quotes (see quotes_of) are one per row.
+      pc  consensus P(over the row's line) after SHRINK, whole-number lines without the push; NaN when no book quotes it
+      raw the same before SHRINK
+      nb  how many sportsbooks are in it
+      fl  the books' fair line: where that probability is 50%"""
+    n = len(lines)
+    pc, fl, nb = np.full(n, np.nan), np.full(n, np.nan), np.zeros(n, int)
+    lines, minutes = np.asarray(lines, float), np.asarray(minutes, float)
+    by_stat = {}
+    for i, (s, q) in enumerate(zip(stats, quotes)):
+        if q and s in disp and np.isfinite(lines[i]):
+            by_stat.setdefault(s, []).append(i)
+    from model import prob_over
+    for s, rows in by_stat.items():
+        d, size = disp[s], np.array([len(quotes[i]) for i in rows])
+        ql = np.array([x[1] for i in rows for x in quotes[i]], float)
+        qp = np.array([market_over(x[2], x[3]) for i in rows for x in quotes[i]], float)
+        at = np.repeat(np.array(rows), size)
+        ref, m = np.repeat([main_line(quotes[i]) for i in rows], size), minutes[at]
+        u, back = np.unique(np.column_stack([ql, qp, m]), axis=0, return_inverse=True)
+        mu = _mean_for(d, u[:, 0], u[:, 1], u[:, 2])[np.ravel(back)]
+        read = lambda x: np.where(ql == x, qp, prob_over(d, mu, x, m, calibrated=False))  # noqa: E731
+        here, main = read(lines[at]), read(ref)     # every book at the row's line, and at the books' main line
+        lh, lm = _logit(here), _logit(main)
+        mid = np.empty(len(rows))                   # the consensus at the main line: gives the fair line
+        for j, (i, a, b) in enumerate(zip(rows, np.cumsum(size) - size, np.cumsum(size))):
+            nb[i] = b - a
+            if b - a == 1:                          # one book: its own number, untouched
+                pc[i], mid[j] = here[a], main[a]
+            else:
+                pc[i], mid[j] = (1 / (1 + np.exp(-x[a:b].mean())) for x in (lh, lm))
+        first = np.cumsum(size) - size
+        fl[rows] = _fair_line(d, _mean_for(d, ref[first], mid, m[first]), m[first])
+    return pd.DataFrame(dict(pc=shrink_pc(stats, pc), nb=nb, fl=fl, raw=pc))
+
+
+def price_lines(df, disp, minutes) -> pd.DataFrame:
+    """price() for lines-file rows, rounded the way the board and the tracker use it (4 decimals, so both make the
+    same pick from the same number). Adds bk, the quotes themselves. None, not a number, where no book has a price."""
+    q = [quotes_of(r) for r in df.itertuples()]
+    r = price(disp, [str(s).upper() for s in df["stat"]], df["line"], minutes, q)
+    none = lambda x, d: None if not np.isfinite(x) else round(float(x), d)  # noqa: E731
+    whole = lambda x: None if x is None else int(x) if x == int(x) else x  # noqa: E731
+    out = pd.DataFrame(index=df.index)
+    out["pc"] = pd.Series([none(x, 4) for x in r["pc"]], index=df.index, dtype=object)
+    out["nb"] = r["nb"].to_numpy()
+    out["fl"] = pd.Series([none(x, 1) for x in r["fl"]], index=df.index, dtype=object)
+    out["bk"] = pd.Series([[[c, ln, whole(o), whole(u)] for c, ln, o, u in x] for x in q], index=df.index, dtype=object)
+    return out
+
+
+# What counts as a play is decided once, when the pick is logged, and stored in the `play` column; every count reads that.
+# Rows from before Dec 23 have no `play` and keep the rule they were made under (edge 3-15%). Nothing logged is rewritten.
+# Anything that still selects by `edge` alone must reach the same answer, so a pick that clears the bar but isn't a play
+# (one book, no book, too good) is logged with an edge just under it and its real number in edge_raw.
+def is_play(edge, nb, pc=None, side="OVER", kind="") -> bool:
+    """A standard line with a 3-15% edge, MIN_BOOKS sportsbooks behind the price, and not too good to be true."""
+    return kind not in ALT_TYPES and PLAY_EDGE <= edge <= MAX_EDGE and nb >= MIN_BOOKS and not too_good(pc, side, kind)
+
+
+def too_good(pc, side, kind="") -> bool:
+    """The books' price gives our side TOO_GOOD or more. Goblins are meant to be likely: exempt, like demons."""
+    pc = _num(pc)
+    return kind not in ALT_TYPES and pc is not None and (pc if side == "OVER" else 1 - pc) >= TOO_GOOD
+
+
+def log_edge(edge, nb, pc=None, side="OVER", kind=""):
+    """The edge a pick is logged with: 4 decimals, never rounded or allowed up over the bar. (Goblins and demons are
+    judged in their own block, by edge, so there it's only the number of books that holds them under it.)"""
+    e = round(float(edge), 4)
+    if edge < PLAY_EDGE:
+        return min(e, PLAY_EDGE - 0.0001)
+    return PLAY_EDGE - 0.001 if nb < MIN_BOOKS or too_good(pc, side, kind) else e
+
+
+def play_mask(d) -> pd.Series:
+    """Which logged rows are plays: the stored `play`; for rows from before it was stored, edge 3-15%."""
+    e = pd.to_numeric(d["edge"], errors="coerce") if "edge" in d else pd.Series(np.nan, index=d.index)
+    old = (e >= PLAY_EDGE) & (e <= MAX_EDGE)
+    if "play" not in d:
+        return old
+    said = d["play"].map(lambda x: {"true": 1.0, "1.0": 1.0, "1": 1.0, "false": 0.0, "0.0": 0.0, "0": 0.0}.get(str(x).lower()))
+    said = pd.to_numeric(said, errors="coerce")
+    return said.eq(1.0).where(said.notna(), old).astype(bool)
+
+
 def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None, pp_type=None):
     """Blend the model's P(over) with the market's fair price, then take the side whose
     blended probability beats the price you'd actually pay by the most.
+    pm = the consensus P(over) at this line (price_lines); without it, this row's own odds are the market.
     Goblin/demon lines are More-only and measured against their own break-even (pp_breakeven).
     Returns (side, blended prob of that side, edge vs the price, odds used, market P(over), blended P(over))."""
     w = blend_w() if w is None else w
-    pm = market_over(over_odds, under_odds, dfs) if pm is None else pm  # pick'em: pass the sportsbook-implied P(over)
+    pm = market_over(over_odds, under_odds, dfs) if pm is None else pm
     pf = w * po + (1 - w) * pm
     if dfs and str(pp_type or "").lower() in ALT_TYPES:
         be = pp_breakeven(pp_type)
         return "OVER", pf, pf - be, be_to_american(be), pm, pf
-    if dfs:
-        over_odds = under_odds = DFS_ODDS
+    if dfs:   # both sides cost the same 54.2% (the app compares with that number too)
+        over = pf >= 0.5
+        return ("OVER", pf, pf - DFS_BREAKEVEN, DFS_ODDS, pm, pf) if over else ("UNDER", 1 - pf, 1 - pf - DFS_BREAKEVEN, DFS_ODDS, pm, pf)
     oo = -110 if over_odds is None or pd.isna(over_odds) else float(over_odds)
     uo = -110 if under_odds is None or pd.isna(under_odds) else float(under_odds)
     e_over, e_under = pf - american_to_prob(oo), (1 - pf) - american_to_prob(uo)
@@ -127,33 +385,52 @@ def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None, p
     return "UNDER", 1 - pf, e_under, uo, pm, pf
 
 
-def fit_blend(graded, min_picks=300):
-    """Learn the model weight from real graded sportsbook picks (log loss on whether the over hit).
-    Pick'em rows are left out (their market price is a flat 50/50, which says nothing).
-    Only kicks in once there are enough picks to trust it; w is kept between 0.15 and 0.85."""
-    import json
-    need = {"p_over", "actual", "line", "result"}
+def blend_rows(graded) -> pd.DataFrame:
+    """What the blend weight is learned from: decided lines a sportsbook priced, one row per player+stat+date (the
+    PrizePicks copy of a sportsbook line says nothing new), with po = model, pm = market, y = went over, and
+    cluster = the player-game."""
+    need = {"p_over", "actual", "line", "result", "player", "stat", "game_date"}
     if graded is None or not need <= set(graded.columns):
+        return pd.DataFrame()
+    g = graded[graded["result"].isin(["win", "loss"])].copy()
+    dfs = g["dfs"].fillna(False).astype(bool) if "dfs" in g else pd.Series(False, index=g.index)
+    col = lambda c: pd.to_numeric(g[c], errors="coerce") if c in g else pd.Series(np.nan, index=g.index)  # noqa: E731
+    odds = pd.Series([market_over(_num(o), _num(u)) for o, u in zip(col("over_odds"), col("under_odds"))], index=g.index)
+    priced = (dfs & col("ref_line").notna()) | (~dfs & (col("over_odds").notna() | col("under_odds").notna()))
+    g["po"], g["pm"], g["dfs"] = col("p_over"), col("p_market").fillna(odds.where(~dfs)), dfs
+    alt = g["pp_type"].fillna("").isin(ALT_TYPES) if "pp_type" in g else False
+    g = g[priced & ~(col("nb") < 1) & ~alt].dropna(subset=["po", "pm", "actual"])
+    g["y"] = (g["actual"].astype(float) > g["line"].astype(float)).astype(float)
+    g["cluster"] = g["game_date"].astype(str) + "|" + g["player"].map(name_key)
+    return g.sort_values("dfs", kind="stable").drop_duplicates(["cluster", "stat"])
+
+
+def fit_blend(graded):
+    """Learn the model's weight from graded lines: the w in [0, cap] with the best log loss, pulled toward BLEND_PRIOR.
+      * Props of one player-game rise and fall together (points, PRA, P+R ...), so a player-game counts as ONE
+        observation however many of his lines were graded.
+      * The prior is a normal around 5%: a few hundred player-games barely move it, a season does.
+      * blend_cap keeps it small until there is a lot of data. No floor: 0 is allowed.
+    Returns w (also written to blend.json), None when nothing usable is graded yet."""
+    g = blend_rows(graded)
+    if not len(g):
         return None
-    g = graded[graded["result"].isin(["win", "loss"])].dropna(subset=["p_over", "actual"])
-    if "dfs" in g:
-        g = g[~g["dfs"].fillna(False).astype(bool)]
-    oo = g["over_odds"] if "over_odds" in g else pd.Series(np.nan, index=g.index)
-    uo = g["under_odds"] if "under_odds" in g else pd.Series(np.nan, index=g.index)
-    g = g[oo.notna() | uo.notna()]
-    if len(g) < min_picks:
-        return None
-    pm = np.array([market_over(a, b) for a, b in zip(oo[g.index], uo[g.index])])
-    y = (g["actual"].values > g["line"].values).astype(float)
-    best = None
-    for w in np.linspace(0.15, 0.85, 15):
-        p = np.clip(w * g["p_over"].values + (1 - w) * pm, 1e-4, 1 - 1e-4)
-        ll = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
-        if best is None or ll < best[1]:
-            best = (float(w), float(ll))
-    BLEND_FILE.write_text(json.dumps({"w": best[0], "logloss": best[1], "n": int(len(g)),
-                                      "fitted": pd.Timestamp.now().strftime("%Y-%m-%d")}))
-    return best[0]
+    y, po, pm = (g[c].to_numpy(float) for c in ("y", "po", "pm"))
+    weight = 1 / g.groupby("cluster")["y"].transform("size").to_numpy(float)
+    n = int(g["cluster"].nunique())
+    ws = np.arange(0, blend_cap(n) + 1e-9, 0.005)
+
+    def ll(w):   # total log likelihood, one vote per player-game
+        p = np.clip(w * po + (1 - w) * pm, 1e-4, 1 - 1e-4)
+        return float((weight * (y * np.log(p) + (1 - y) * np.log(1 - p))).sum())
+    w = round(float(max(ws, key=lambda w: ll(w) - (w - BLEND_PRIOR) ** 2 / (2 * BLEND_PRIOR_SD ** 2))), 3)
+    free = np.arange(0, 1.0001, 0.005)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    BLEND_FILE.write_text(json.dumps(dict(v=2, w=w, prior=BLEND_PRIOR, cap=blend_cap(n), clusters=n, n=int(len(g)),
+                                          w_data=round(float(max(free, key=ll)), 3),   # what the data alone would pick
+                                          logloss=round(-ll(w) / n, 5), logloss_market=round(-ll(0) / n, 5),
+                                          fitted=pd.Timestamp.now().strftime("%Y-%m-%d"))))
+    return w
 
 
 def clear_day(date):
@@ -174,7 +451,7 @@ PICK_KEY = ["game_date", "player", "stat", "dfs", "pp_type"]   # one pick per ke
 def _prep_rows(rows: pd.DataFrame) -> pd.DataFrame:
     """Normalize a run's pick rows: logged_at stamp, dfs/pp_type columns, one goblin and one demon per player+stat."""
     rows = rows.copy()
-    rows["logged_at"] = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
+    rows["logged_at"] = stamp_et()
     if "dfs" not in rows:
         rows["dfs"] = False
     rows["dfs"] = rows["dfs"].fillna(False).astype(bool)
@@ -212,27 +489,51 @@ def log_picks(rows: pd.DataFrame):
     return rows
 
 
-def name_key(name) -> str:
-    """Loose player-name key for matching injury reports to logged picks (accents, punctuation, Jr./III)."""
-    import re
-    import unicodedata
-    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()
-    s = re.sub(r"[^a-z0-9 ]", "", s)
-    return " ".join(w for w in s.split() if w not in ("jr", "sr", "ii", "iii", "iv"))
-
-
 def day_picks(date) -> pd.DataFrame:
     """Picks already logged for this game date."""
     old = _read_picks()
     return old[old["game_date"] == str(pd.to_datetime(date).date())].reset_index(drop=True)
 
 
+def official_card(date, most=12) -> list:
+    """The slate's locked picks for the app, straight from the pick log: plays first (every one of them counts in the
+    record, so both copies of a play show), then the best leans (edge from 0, at least one book, once per player+stat).
+    Plays are NOT ordered by edge: past the bar a bigger edge hasn't won more. PrizePicks first, then the most books.
+    Goblins and demons have their own record and are left out, and so is anything too good to be true."""
+    d = day_picks(date)
+    if not len(d):
+        return []
+    d = d[~d["pp_type"].isin(ALT_TYPES)].copy()
+    e = pd.to_numeric(d["edge"], errors="coerce")
+    d["isplay"], d["nb"] = play_mask(d), pd.to_numeric(d["nb"], errors="coerce") if "nb" in d else np.nan
+    d["k"], d["two"] = d["player"].map(name_key), d["nb"].fillna(MIN_BOOKS) >= MIN_BOOKS
+    odd = [too_good(p, s) for p, s in zip(d["pc"], d["pick"])] if "pc" in d else False
+    plays = d[d["isplay"]].sort_values(["dfs", "nb"], ascending=False, kind="stable")
+    leans = d[~d["isplay"] & (e >= 0) & (e < PLAY_EDGE) & ~(d["nb"] < 1) & ~pd.Series(odd, index=d.index)]
+    leans = leans.sort_values(["two", "edge", "dfs"], ascending=False, kind="stable")   # one book's opinion last
+    leans = leans[~(leans["k"] + leans["stat"]).isin(plays["k"] + plays["stat"])].drop_duplicates(["k", "stat"])
+    return [dict(player=str(r.player), stat=str(r.stat), line=float(r.line), pick=str(r.pick), prob=float(r.pick_prob), edge=float(r.edge),
+                 pp=bool(r.dfs), nb=None if pd.isna(r.nb) else int(r.nb), at=str(r.logged_at)[11:16])
+            for r in pd.concat([plays, leans]).head(most).itertuples()]
+
+
 def key_of(r) -> tuple:
-    """The dedupe key of a pick row (dict / Series / namedtuple)."""
-    g = (lambda c: r[c]) if isinstance(r, (dict, pd.Series)) else (lambda c: getattr(r, c))
+    """The dedupe key of a pick row (dict / Series / namedtuple). Loose on the name: NBA.com's Jokić and ESPN's Jokic
+    are one pick."""
+    g = _getter(r)
     t = g("pp_type")
     t = "" if t is None or (isinstance(t, float) and np.isnan(t)) else str(t)
-    return (str(pd.to_datetime(g("game_date")).date()), str(g("player")), str(g("stat")), bool(g("dfs")), t)
+    return (str(pd.to_datetime(g("game_date")).date()), name_key(g("player")), str(g("stat")), bool(g("dfs")), t)
+
+
+def is_later(at, r) -> bool:
+    """Is a price pulled at `at` really a later one than pick r's own (and than the close it already has)? Rows from
+    before the pull time was stored go by the minute they were logged. Reading the same saved lines again is not."""
+    if not isinstance(at, str):
+        return False
+    g = _getter(r)
+    seen = [x for x in (g("pulled_at") if isinstance(g("pulled_at"), str) else g("logged_at"), g("close_at")) if isinstance(x, str)]
+    return all(at > x for x in seen)
 
 
 def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close: dict | None = None) -> dict:
@@ -242,14 +543,17 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
         (remove = {player name: reason}; matched loosely with name_key),
       * add picks for keys (game_date, player, stat, dfs, pp_type) not logged yet - lines posted later -
         at their current price,
-      * record the latest market price for a locked pick (close = {key: (p_market_close, close_line)}),
-        which is what CLV is measured against. Nothing else about a logged pick ever changes.
+      * record the latest market price for a locked pick: close = {key_of(pick): dict(p = consensus P(over) at the LOCKED
+        line, nb = books in it, line = the line now, at = when that price was pulled)}. It is what CLV is measured
+        against, so it must come from a later pull than the pick's own price (is_later). Nothing else about a logged
+        pick ever changes.
+    main.log_day decides which games may still be touched (nothing after tip-off).
     A newly logged pick's p_market_open / pick_open are its own logged price and side, so CLV is measured
     from the price we locked in (see add_clv).
     Returns dict(added, removed, kept, closed) - added/removed are DataFrames."""
     d = str(pd.to_datetime(date).date())
     old = _read_picks()
-    for c in ("p_market_close", "close_line", "close_at"):
+    for c in ("p_market_close", "close_line", "close_at", "close_nb"):
         if c not in old:
             old[c] = np.nan
     old["close_at"] = old["close_at"].astype(object)
@@ -266,8 +570,9 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
     if rows is not None and len(rows):
         new = _prep_rows(rows)
         new = new[~new["player"].map(name_key).isin(rm_keys)]
-        new = new[[key_of(r) not in have for r in new.to_dict("records")]]
-        new = new.drop_duplicates(PICK_KEY, keep="last")
+        keys = [key_of(r) for r in new.to_dict("records")]
+        last = {k: i for i, k in enumerate(keys)}
+        new = new[[k not in have and last[k] == i for i, k in enumerate(keys)]]
         if len(new):
             new = new.copy()
             if "p_market" in new:
@@ -277,14 +582,12 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
             added = new
     # (c) closing prices for locked picks (never their line / odds / probabilities / side)
     closed = 0
-    if close:
-        stamp = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
-        for i, r in enumerate(old.to_dict("records")):
-            k = key_of(r)
-            if k in close and close[k] is not None and close[k][0] is not None:
-                p, ln = close[k]
-                old.at[i, "p_market_close"], old.at[i, "close_line"], old.at[i, "close_at"] = round(float(p), 3), ln, stamp
-                closed += 1
+    for i, r in enumerate(old.to_dict("records")) if close else ():
+        c = close.get(key_of(r))
+        if c and _num(c["p"]) is not None and is_later(c["at"], r):
+            old.at[i, "p_market_close"], old.at[i, "close_line"] = round(float(c["p"]), 3), float(c["line"])
+            old.at[i, "close_at"], old.at[i, "close_nb"] = c["at"], int(c["nb"])
+            closed += 1
     out = pd.concat([old, added], ignore_index=True) if len(added) else old
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out.to_csv(PICKS, index=False)
@@ -322,9 +625,13 @@ def grade_picks(players: pd.DataFrame, scoring_fpts=None):
     act = actuals(players)
     if scoring_fpts is not None:
         act["FPTS"] = scoring_fpts.values
-    long = act.melt(id_vars=["game_date", "player"], value_vars=[c for c in TARGETS if c in act],
+    # by loose name: NBA.com writes Jokić, ESPN's fill Jokic, and a pick that misses its box score stays pending for good.
+    # One box score per player and night (the one with minutes), so a pick can't be graded twice.
+    act["k"], picks["k"] = act["player"].map(name_key), picks["player"].map(name_key)
+    act = (act.sort_values("MIN", kind="stable") if "MIN" in act else act).drop_duplicates(["game_date", "k"], keep="last")
+    long = act.melt(id_vars=["game_date", "k"], value_vars=[c for c in TARGETS if c in act],
                     var_name="stat", value_name="actual")
-    g = picks.merge(long, on=["game_date", "player", "stat"], how="left")
+    g = picks.merge(long, on=["game_date", "k", "stat"], how="left").drop(columns="k")
     done = g["actual"].notna()
     g["result"] = np.where(~done, "pending",
                   np.where(g["actual"] == g["line"], "push",
@@ -425,8 +732,7 @@ def tune_plays(graded):
     if "pp_type" in g:
         g = g[~g["pp_type"].fillna("").astype(str).isin(ALT_TYPES)]
     if "edge" in g:
-        e = pd.to_numeric(g["edge"], errors="coerce")
-        g = g[(e >= PLAY_EDGE) & (e <= 0.15)]
+        g = g[play_mask(g)].copy()
     g["be"] = g["pick_odds"].map(_be_of) if "pick_odds" in g else 0.5238
     g["won"] = (g["result"] == "win").astype(float)
     return g
@@ -486,7 +792,6 @@ def tune(graded):
 
 
 def write_tuning(graded):
-    import json
     t = tune(graded)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     TUNE_FILE.write_text(json.dumps(t, indent=1))
@@ -498,7 +803,6 @@ def write_tuning(graded):
 
 
 def load_tuning():
-    import json
     try:
         return json.loads(TUNE_FILE.read_text())
     except Exception:  # noqa: BLE001
@@ -510,11 +814,11 @@ CLV_EPS = 0.005  # a market move under half a percentage point counts as "no mov
 
 def add_clv(g):
     """Closing-line value: did the sportsbooks' price move toward our pick after we logged it?
-    Both prices are the market's fair P(over) at the pick's own (locked) line.
+    Both prices are the market's fair P(over) at the pick's own (locked) line: consensus against consensus.
       open  = p_market_open: the market price when the pick was logged (the locked noon card);
               picks logged before that column existed use their logged p_market once they have a close
-      close = p_market_close: the latest price a later run saw for that line (6 pm scratch check, reruns);
-              older logs have no close column - their p_market was the 6 pm price
+      close = p_market_close: the price at that line from the latest later pull (merge_day). No later pull = no CLV,
+              not a CLV of 0. Rows from before Dec 23 (no nb) keep the numbers they were graded with
       clv      = move toward the pick's side, in implied probability (+0.03 = books moved 3 points our way)
       clv_beat = 1 moved our way, 0 moved against, empty = no move / no later price
     The side is the one we logged (pick_open) when known, so a pick that would flip after the move
@@ -528,7 +832,8 @@ def add_clv(g):
     opn, close = pd.to_numeric(g["p_market_open"], errors="coerce"), pm
     if "p_market_close" in g:
         pc = pd.to_numeric(g["p_market_close"], errors="coerce")
-        close = pc.fillna(pm)
+        old = pd.to_numeric(g["nb"], errors="coerce").isna() if "nb" in g else pd.Series(True, index=g.index)
+        close = pc.fillna(pm.where(old))
         opn = opn.where(opn.notna() | pc.isna(), pm)   # locked before p_market_open was stored: its logged price
     mv = close - opn
     g["clv"] = np.where(side == "OVER", mv, -mv).round(4)
@@ -550,7 +855,8 @@ def summarize(g):
                     model_expected_pct=round(100 * dec["pick_prob"].mean(), 1) if n else np.nan,
                     units=round(x["units"].sum(), 2),
                     roi_pct=round(100 * x["units"].sum() / max(n, 1), 1))
-    rows = [block(g, "ALL")]
+    alt = g["pp_type"].fillna("").isin(ALT_TYPES) if "pp_type" in g else pd.Series(False, index=g.index)
+    rows = [block(g[play_mask(g) & ~alt], "PLAYS"), block(g, "ALL LINES")]   # the record = plays, as in the app
     rows += [block(x, f"stat: {s}") for s, x in g.groupby("stat")]
     bins = pd.cut(g["pick_prob"], [0, .55, .60, .65, 1.0], labels=["50-55%", "55-60%", "60-65%", "65%+"])
     rows += [block(x, f"confidence: {b}") for b, x in g.groupby(bins, observed=True)]
@@ -586,10 +892,10 @@ def report_html(summary: pd.DataFrame, graded: pd.DataFrame | None, proj: pd.Dat
         body = "".join("<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in r) + "</tr>"
                        for r in df.itertuples(index=False))
         return f"<div class='s'><table><tr>{head}</tr>{body}</table></div>"
-    top = summary.iloc[0] if summary is not None and len(summary) else None
-    hero = ("<p class='m'>No graded picks yet.</p>" if top is None else
+    top = summary.iloc[0] if summary is not None and len(summary) and summary.iloc[0]["picks"] else None   # PLAYS
+    hero = ("<p class='m'>No graded plays yet.</p>" if top is None else
             f"<div class='h'><div><b>{top.wins}-{top.losses}-{top.pushes}</b><span>record</span></div>"
-            f"<div><b>{top.win_pct}%</b><span>win rate (need 52.4% at -110)</span></div>"
+            f"<div><b>{top.win_pct}%</b><span>win rate (a PrizePicks pick needs 54.2%)</span></div>"
             f"<div><b class='{'g' if top.units >= 0 else 'r'}'>{top.units:+.2f}u</b><span>units ({top.roi_pct}% ROI)</span></div></div>")
     recent = None
     if graded is not None and len(graded):

@@ -330,4 +330,11 @@ def update(seasons: list[str], with_snapshots: bool = True) -> None:
 
 def load(name: str) -> pd.DataFrame | None:
     p = DATA_DIR / f"{name}.csv.gz"
-    return pd.read_csv(p) if p.exists() else None
+    if not p.exists():
+        return None
+    # ids and sources mix numbers and text ("22400001", "E401910169"): read them as text, all in one pass
+    cols = pd.read_csv(p, nrows=0).columns
+    df = pd.read_csv(p, low_memory=False, dtype={c: str for c in ("GAME_ID", "SOURCE") if c in cols})
+    if "GAME_ID" in df:
+        df["GAME_ID"] = df["GAME_ID"].str.zfill(10)
+    return df

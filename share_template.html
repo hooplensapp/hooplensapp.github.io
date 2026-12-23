@@ -1,55 +1,51 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Hoop Lens share card</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- make_share.py puts the fonts folder next to this page -->
 <style>
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;src:url(fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url(fonts/inter-600.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:800;src:url(fonts/inter-800.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0}
-:root{--g:#46f59a;--r:#ff5b78;--tx:#eef4ff;--mu:#9aa6c4;--d:"Archivo",Inter,sans-serif;--grad:linear-gradient(100deg,#3cf0ff,#6fb4ff 50%,#a15eff)}
-body{width:1080px;height:var(--h);overflow:hidden;color:var(--tx);font-family:Inter,sans-serif;position:relative;
- background:linear-gradient(180deg,#070a18 0%,#0c1230 38%,#24124a 70%,#3a1662 100%)}
-/* night-court scene: horizon glow, court arcs, big lens mark (no players, no team marks) */
-.scene{position:absolute;inset:0;pointer-events:none}
-.glow{position:absolute;left:50%;bottom:calc(var(--h)*.16);width:1500px;height:520px;transform:translateX(-50%);border-radius:50%;
- background:radial-gradient(closest-side,rgba(161,94,255,.55),rgba(111,180,255,.18) 55%,transparent)}
-.court{position:absolute;left:0;right:0;bottom:0;width:1080px}
-.mark{position:absolute;width:var(--mk);height:var(--mk);right:calc(var(--mk)*-.3);top:var(--mt);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 108 108%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%233cf0ff%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%236fa8ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a15eff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill=%22none%22 stroke=%22%233cf0ff%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M23 31V23h8M77 23h8v8M85 77v8h-8M31 85h-8v-8%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22url(%23g)%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2254%22 cy=%2254%22 r=%2225%22 stroke-width=%224.4%22/%3E%3Cpath d=%22M54 30v48M30 54h48M39 34c8 9 8 31 0 40M69 34c-8 9-8 31 0 40%22 stroke-width=%223%22/%3E%3C/g%3E%3Ccircle cx=%2254%22 cy=%2254%22 r=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E") center/contain no-repeat;
- opacity:.55;filter:drop-shadow(0 0 60px rgba(60,240,255,.35)) drop-shadow(0 0 120px rgba(161,94,255,.35));transform:rotate(-8deg)}
-.stars{position:absolute;inset:0;background-image:radial-gradient(1.6px 1.6px at 12% 8%,#fff8,transparent),radial-gradient(1.4px 1.4px at 34% 15%,#fff6,transparent),radial-gradient(1.8px 1.8px at 58% 6%,#fff7,transparent),radial-gradient(1.2px 1.2px at 80% 20%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 28%,#fff4,transparent),radial-gradient(1.3px 1.3px at 70% 32%,#fff4,transparent)}
-.wrap{position:absolute;inset:0;padding:var(--pad) 64px calc(var(--pad)*.7);display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:18px}
-.logo{width:74px;height:74px;border-radius:20px;background:url("__LOGO__") center/cover;box-shadow:0 0 30px rgba(60,240,255,.35)}
-.brand{font:800 40px/1 var(--d);letter-spacing:5px}.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:8px}
-.sub{font:600 22px var(--d);letter-spacing:3px;color:var(--mu);margin-top:8px}
-.stk{display:inline-block;background:#f4f7ff;color:#0a0f24;border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.15)}
-.hl{align-self:flex-start;white-space:nowrap;margin-top:var(--gap);padding:18px 34px 20px;font:800 var(--h1)/1.02 var(--d);transform:rotate(-2.2deg);letter-spacing:-.5px}
-.pill{align-self:flex-start;margin:calc(var(--gap)*.55) 0 0 26px;padding:12px 22px;border-radius:14px;background:rgba(8,11,26,.86);font:700 27px var(--d);color:#e6ecff}
-.pill b{color:var(--g)}
-.rows{display:flex;flex-direction:column;gap:var(--rg);margin-top:var(--gap)}
-.row{background:rgba(7,10,24,.84);border:2px solid rgba(255,255,255,.07);border-radius:24px;padding:var(--rp) 30px;backdrop-filter:blur(6px);position:relative}
-.row::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:7px;border-radius:7px;background:var(--col);box-shadow:0 0 18px var(--col)}
-.r1{display:flex;align-items:center;gap:18px}
-.tag{font:800 22px var(--d);letter-spacing:1px;padding:7px 12px;border-radius:10px;color:#07101c;background:var(--col)}
-.nm{font:800 var(--nf)/1.05 var(--d);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.5px}
-.nm span{color:var(--mu);font-weight:700;font-size:.62em;margin-left:10px;letter-spacing:.5px}
-.pc{font:800 var(--pf)/1 var(--d);color:var(--col);text-shadow:0 0 22px var(--col)}
-.r2{display:flex;align-items:baseline;gap:14px;margin-top:8px;font:700 var(--lf) var(--d)}
-.r2 .ln{color:#fff}.r2 .st{color:var(--mu);font-size:.8em;letter-spacing:1px}.r2 .ed{margin-left:auto;font-size:.72em;color:#bfe6ff;letter-spacing:1px}
-.ex{font:500 var(--ef)/1.35 Inter,sans-serif;color:#cfd8ee;margin-top:10px}
-.none{font:700 40px var(--d);padding:40px 30px}.none small{display:block;font:500 26px Inter;color:var(--mu);margin-top:10px}
-.key{align-self:flex-start;margin-top:calc(var(--gap)*.5);padding:9px 18px;border-radius:12px;background:rgba(8,11,26,.8);font:600 21px Inter;color:#cfd8ee}
-.spacer{flex:1}
-.cta{align-self:center;padding:18px 34px;font:800 var(--cf)/1 var(--d);transform:rotate(1.6deg);letter-spacing:-.3px}
-.foot{display:flex;justify-content:space-between;align-items:center;margin-top:calc(var(--gap)*.7);font:700 26px var(--d)}
-.foot .rec b{color:var(--g)}.foot .url{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.disc{font:500 18px Inter;color:#b9c2dc;margin-top:12px;text-align:center}
-body:not(.story) .ex{display:none}
+/* cyan = the sportsbooks, violet = PrizePicks, on every Hoop Lens graphic */
+:root{--g:#46f59a;--r:#ff5b78;--tx:#eef4ff;--mu:#a8b5d2;--cy:#3cf0ff;--vi:#a15eff;--vit:#bd93ff;--y:#ffd166;--d:"Archivo Black",Archivo,Inter,sans-serif}
+body{width:1080px;height:var(--h);overflow:hidden;color:var(--tx);font:600 32px/1.35 Inter,sans-serif;position:relative;
+ background:radial-gradient(1100px 760px at 50% 24%,#14244a 0,rgba(12,18,48,0) 70%),linear-gradient(180deg,#070a18 0%,#0b1030 44%,#1d1146 76%,#331459 100%)}
+.court{position:absolute;left:0;bottom:0;width:1080px;height:calc(var(--h)*.235);opacity:.85}
+.wrap{position:absolute;inset:0;padding:var(--pt) 56px var(--pb);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:18px}.top img{width:var(--lg);height:var(--lg)}
+.brand{font:400 32px/1 var(--d);letter-spacing:.16em}.date{margin-left:auto;font-size:30px;color:#d3ddf4}
+.stk{display:inline-block;background:#f4f7ff;color:#0a0f24;border-radius:22px;box-shadow:0 16px 36px rgba(0,0,0,.42);font-family:var(--d);font-weight:400;white-space:nowrap}
+.hl{align-self:flex-start;margin-top:var(--g1);padding:16px 34px 20px;font-size:var(--h1);line-height:1;transform:rotate(-2deg);letter-spacing:-.025em}
+.sub{margin-top:calc(var(--g1)*.62);font-size:34px;line-height:1.3;color:#d3ddf4}.sub b{color:var(--tx);font-weight:800}
+.rows{display:flex;flex-direction:column;gap:var(--rg);margin-top:var(--g2)}
+.row{background:rgba(7,11,26,.9);border-radius:28px;padding:var(--rp) 36px}
+.r1{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.nm{font:400 var(--nf)/1.06 var(--d);letter-spacing:-.02em;white-space:nowrap}
+.pk{display:flex;align-items:center;gap:16px;margin-top:14px;font-size:var(--sf);color:#d3ddf4;white-space:nowrap}
+.tag{font:400 var(--tf)/1 var(--d);letter-spacing:-.01em;padding:.26em .42em .3em;border-radius:12px;color:#07101c;background:var(--col)}
+.tag.no{background:none;color:var(--tx);box-shadow:inset 0 0 0 3px #4d5f8c}
+.pc{text-align:right;white-space:nowrap;font-size:var(--nd);color:var(--mu);line-height:1.2}.pc b{display:block;font:400 var(--pf)/1 var(--d);letter-spacing:-.03em;color:var(--tx);margin-bottom:6px}
+.sc{display:block;width:100%;margin-top:var(--sm)}
+.ev{margin-top:var(--em);font-size:var(--ef);line-height:1.38;color:#d3ddf4}.ev b{color:var(--tx);font-weight:800}
+.bars{display:flex;align-items:flex-end;gap:12px;height:var(--bh);position:relative;margin-top:30px}.bars i{flex:1;border-radius:9px 9px 4px 4px;min-height:6px}.bars u{position:absolute;left:0;right:0;height:0;border-top:4px dashed var(--vit)}
+.vals{display:flex;gap:12px;margin-top:8px}.vals b{flex:1;text-align:center;font-size:27px;font-weight:600}.cap{margin-top:12px;font-size:27px;line-height:1.3;color:var(--mu)}
+.sp{flex:1}
+.fun{display:grid;gap:14px;margin-top:var(--g2)}.fun div{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:26px}.fun b{font:400 var(--fn)/1 var(--d);letter-spacing:-.03em;text-align:right}
+.fun span{position:relative;padding:var(--fp) 0 var(--fp) 20px;font-size:var(--fs);line-height:1.25}.fun span::before{content:"";position:absolute;left:0;top:0;bottom:0;border-radius:10px;width:var(--w);background:linear-gradient(90deg,#1d3a72,#22305f)}.fun span em{position:relative;font-style:normal}
+.lab{font-size:30px;color:var(--mu);margin-bottom:10px}
+.cta{align-self:center;padding:15px 32px 18px;font-size:var(--cf);line-height:1;transform:rotate(1.4deg);letter-spacing:-.02em}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:var(--fm);font-size:30px}.foot b{font-weight:800}
+.disc{font-size:23px;font-weight:400;line-height:1.4;color:#c6d0ea;margin-top:14px}
 </style></head><body><div class="wrap" id="w"></div>
 <script>
 {
 const D=/*DATA*/null;
-const f=new URLSearchParams(location.search).get('f')||'story', story=f==='story';
+const f=new URLSearchParams(location.search).get('f')||'story',story=f==='story';
 document.body.classList.toggle('story',story);
-const V=story?{h:1920,pad:84,h1:80,gap:46,rg:24,rp:26,nf:50,pf:62,lf:40,ef:26,cf:50,mk:620,mt:120}:{h:1350,pad:56,h1:72,gap:30,rg:16,rp:18,nf:42,pf:52,lf:34,ef:22,cf:42,mk:470,mt:70};
-for(const k in V)document.documentElement.style.setProperty('--'+k,V[k]+'px');
+const TC=/*TC*/{},LOGO="__LOGO__",$=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- chances: the same maths as the app ---------- */
 function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
 /* whole-number line: landing on it is a push (voided), so use P(over | no push) */
 function pOver(s,mu,L,mins,raw){const po=pOver0(s,mu,L,mins,raw);if(D.disp[s].kind!=='nb'||Math.abs(L-Math.round(L))>1e-9)return po;const ge=pOver0(s,mu,L-.5,mins,raw);return po/Math.max(1e-9,po+(1-ge))}
@@ -57,68 +53,117 @@ function pOver0(s,mu,L,mins,raw){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind
  if(d.pa!=null&&!raw){const q=Math.min(1-1e-4,Math.max(1e-4,r));r=1/(1+Math.exp(-(d.pa*Math.log(q/(1-q))+d.pb)))}return r}
  const sd=d.a+d.b*mu;return .5*(1-erf((L-mu)/(sd*Math.SQRT2)))}
 const imp=o=>o==null?.5238:(o>0?100/(o+100):-o/(-o+100));
-const W=D.blend??.35;
-function mkt(b){if(b.dfs)return .5;const io=b.over!=null?imp(b.over):null,iu=b.under!=null?imp(b.under):null;return io!=null&&iu!=null?io/(io+iu):io!=null?io-.024:iu!=null?1-(iu-.024):.5}
-function mktPP(b,s,mins){if(b.rl==null)return .5;const pr=mkt({over:b.ro,under:b.ru});if(b.rl===b.line)return pr;let lo=.05,hi=400;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pOver(s,m,b.rl,mins,1)<pr)lo=m;else hi=m}return pOver(s,(lo+hi)/2,b.line,mins,1)}
-function pick(p,s,b){const po=pOver(s,p.proj[s],b.line,p.proj.MIN),pf=W*po+(1-W)*(b.dfs?mktPP(b,s,p.proj.MIN):mkt(b)),be=b.dfs?.542:null,eo=pf-(be??imp(b.over)),eu=(1-pf)-(be??imp(b.under));return eo>=eu?{side:'OVER',prob:pf,edge:eo}:{side:'UNDER',prob:1-pf,edge:eu}}
-const TC=/*TC*/{};
-const odd=o=>o==null?'':(o>0?'+':'')+o;
+const W=D.blend??.05,CAP=D.max_edge??.15,TU=D.tuning||{},PLAY=Math.max(.03,TU.min_edge||.03),BE=(D.ppbe||{}).standard||.542;
+function mkt(b){const io=b.over!=null?imp(b.over):null,iu=b.under!=null?imp(b.under):null;return io!=null&&iu!=null?io/(io+iu):io!=null?io-.024:iu!=null?1-(iu-.024):.5}
+/* one sportsbook's fair chance of OVER at line L: its price with the cut taken out, moved from its own line to L */
+function fairAt(line,over,under,s,L,mins){const pr=mkt({over,under});if(line===L)return pr;let lo=.05,hi=400;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pOver(s,m,line,mins,1)<pr)lo=m;else hi=m}return pOver(s,(lo+hi)/2,L,mins,1)}
+const mkP=(p,s,b)=>b.pc!=null?b.pc:b.dfs?(b.rl==null?.5:fairAt(b.rl,b.ro,b.ru,s,b.line,p.proj.MIN)):mkt(b);
+function pick(p,s,b){const po=pOver(s,p.proj[s],b.line,p.proj.MIN),pf=W*po+(1-W)*mkP(p,s,b),be=b.dfs?BE:null,eo=pf-(be??imp(b.over)),eu=(1-pf)-(be??imp(b.under));return eo>=eu?{side:'OVER',prob:pf,edge:eo}:{side:'UNDER',prob:1-pf,edge:eu}}
+
+/* ---------- what the sportsbooks say about a line ---------- */
+const quotes=b=>b.bk&&b.bk.length?b.bk:b.rl!=null?[[b.rb||'',b.rl,b.ro,b.ru]]:b.dfs===false&&(b.over!=null||b.under!=null)?[[b.book||'',b.line,b.over,b.under]]:[];
+const nBooks=b=>b.nb??quotes(b).length;
+function mainLine(b){const c={};quotes(b).forEach(q=>c[q[1]]=(c[q[1]]||0)+1);const k=Object.keys(c);return k.length?+k.sort((x,y)=>c[y]-c[x]||Math.abs(x-(b.fl??b.rl??x))-Math.abs(y-(b.fl??b.rl??y)))[0]:null}
+/* how many two-sided books put this side above 50% at our line */
+function lean(p,s,b,side,L){const q=quotes(b).filter(x=>x[2]!=null&&x[3]!=null),n=q.filter(x=>{const v=fairAt(x[1],x[2],x[3],s,L,p.proj.MIN);return side==='OVER'?v>.5:v<.5}).length;return{n,of:q.length}}
+
+/* ---------- which picks ---------- */
+const norm=s=>String(s||'').normalize('NFKD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').split(' ').filter(w=>w&&!/^(jr|sr|ii|iii|iv)$/.test(w)).join(' ');
+const P=D.players||[],who=new Map(P.map(p=>[norm(p.name),p]));
+const isGood=(k,b,s)=>k.edge>=PLAY&&k.edge<=CAP&&(V4||b.nb!=null?nBooks(b)>=2:true)&&((TU.stats||{})[s]||{}).status!=='muted';
+/* the official record (tracker_picks.csv): what these cards must match. PrizePicks first, then in the board's order (a bigger edge hasn't won more).
+   card null = nothing logged for this slate, so there is nothing to post, whatever the board shows */
+const V4='card' in D;
+function official(){return (D.card||[]).filter(c=>c.edge>=.03&&c.edge<=CAP&&(c.nb==null||c.nb>=2)).map(c=>{
+  const p=who.get(norm(c.player))||{name:c.player,proj:{},games:[],ctx:{}},cur=((c.pp?p.pp:p.book)||{})[c.stat],b=cur&&cur.line===c.line?{...cur,dfs:!!c.pp}:{line:c.line,dfs:!!c.pp,nb:c.nb};
+  return{p,s:c.stat,b:{...b,nb:c.nb??b.nb},k:{side:c.pick,prob:c.prob,edge:c.edge},at:c.at}}).sort((a,b)=>b.b.dfs-a.b.dfs)}
+/* a payload from before the official card existed: work the picks out here, one per player */
+function worked(){const o=[];for(const [mode,dfs] of [['pp',true],['book',false]]){if(o.length>=3)break;
+  for(const p of P){if(!(p.proj.MIN>=18))continue;for(const s in p[mode]||{}){const b={...p[mode][s],dfs};if(b.type)continue;const k=pick(p,s,b);if(isGood(k,b,s))o.push({p,s,b,k})}}}
+ const seen=new Set();return o.sort((a,b)=>b.b.dfs-a.b.dfs||b.k.edge-a.k.edge).filter(x=>!seen.has(x.p.id)&&seen.add(x.p.id))}
+const plays=V4?official():worked(),top=plays.slice(0,3),n=plays.length;
+/* every standard PrizePicks line we could hold against a sportsbook price */
+const cmp=[];for(const p of P)for(const s in p.pp||{}){const b={...p.pp[s],dfs:true};if(b.type||(b.pc==null&&b.rl==null))continue;cmp.push({p,s,b,k:pick(p,s,b)})}
+const checked=cmp.length,differ=cmp.filter(x=>{const m=mainLine(x.b);return m!=null&&m!==x.b.line}).length,near=cmp.filter(x=>x.k.edge>=0&&x.k.edge<=CAP).length;
+const mode=n?'picks':checked?'none':'waiting',odd=mode==='none'&&cmp.some(x=>x.p.proj.MIN>=18&&isGood(x.k,x.b,x.s));   /* the board likes one now, but none was logged: don't guess why */
+/* the best line we did not pick, and the plain reason */
+const best=mode==='none'?cmp.filter(x=>x.p.proj.MIN>=18&&x.k.edge<=CAP&&!isGood(x.k,x.b,x.s)).sort((a,b)=>b.k.edge-a.k.edge)[0]:null;
+const p1=v=>(v*100).toFixed(1)+'%';
+const reason=x=>x.k.edge>=PLAY&&nBooks(x.b)<2?'Only one sportsbook had a price on it. We need two.':x.k.edge>=PLAY?"This stat hasn't been hitting for us, so it's on hold.":x.k.edge>=0?`We put it at ${p1(x.k.prob)}. Our bar is ${p1(BE+PLAY)}, so it's a pass.`:`We put it at ${p1(x.k.prob)}. It needs ${p1(BE)} to break even.`;
+
+/* ---------- words ---------- */
 const LAB={PTS:'PTS',REB:'REB',AST:'AST',PRA:'PRA',PR:'P+R',PA:'P+A',RA:'R+A',FG3M:'3PM',STL:'STL',BLK:'BLK',STOCKS:'STL+BLK',TOV:'TOV',FPTS:'FPTS'};
-function why(p,s,L,side){const c=p.ctx,o=[],dv=c.dvp[s]??c.dvp.FPTS,over=side!=='UNDER';
- const a=p.games.slice(-10).filter(x=>x[s]!=null),hr=a.length?a.filter(x=>x[s]>L).length/a.length:null;
- if(hr!=null){const n=Math.round((over?hr:1-hr)*10);if(n>=7)o.push(`${over?'Over':'Under'} in ${n}/10`)}
- if(dv!=null&&Math.abs(dv)>=5&&(dv>0)===over)o.push(`${dv>0?'Soft':'Tough'} D vs ${p.pos} ${dv>0?'+':''}${dv}%`);
- if(c.miss>=18&&over)o.push(`${c.miss} min open`);
- if(c.total>=234&&over)o.push(`High total ${c.total}`);if(c.total&&c.total<=214&&!over)o.push(`Low total ${c.total}`);
- if(c.spread!=null&&Math.abs(c.spread)>=10&&!over)o.push('Blowout risk');if(c.b2b&&!over)o.push('Back-to-back');
- return o.slice(0,2)}
-/* plain-English reason for a pick, built only from the data on the card */
-function explain(p,s,L,side,b){const over=side!=='UNDER',c=p.ctx||{},mu=p.proj[s];
- const LB={PTS:'points',REB:'rebounds',AST:'assists',PRA:'pts+reb+ast',PR:'pts+reb',PA:'pts+ast',RA:'reb+ast',FG3M:'threes',STL:'steals',BLK:'blocks',STOCKS:'steals+blocks',TOV:'turnovers'},lab=LB[s]||s;
- const nm=(p.name.split(' ').filter(w=>!/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w)).slice(-1)[0])||p.name,POS={G:'guards',F:'forwards',C:'centers'}[p.pos]||'his position';
- const out=[],risk=[];
- if(mu!=null)out.push(`We project ${nm} for ${mu.toFixed(1)} ${lab}, ${Math.abs(mu-L).toFixed(1)} ${mu>L?'over':'under'} the ${L} line.`);
- const g=(p.games||[]).filter(x=>x[s]!=null).slice(-10);if(g.length>=5){const h=g.filter(x=>over?x[s]>L:x[s]<L).length;if(h>=6)out.push(`He's gone ${over?'over':'under'} ${L} in ${h} of his last ${g.length}.`);else if(h<=3)risk.push(`he's only gone ${over?'over':'under'} ${L} in ${h} of his last ${g.length}`)}
- if(b&&b.dfs&&b.rl!=null&&b.rl!==b.line){const gp=Math.round((over?b.rl-b.line:b.line-b.rl)*10)/10;if(gp>0)out.push(`Sportsbooks have him at ${b.rl}, ${gp} ${gp===1?'point':'points'} ${over?'higher':'lower'} than PrizePicks.`);else risk.push(`sportsbooks are at ${b.rl}`)}
- const wo=p.wo&&p.wo.m?p.wo.m.find(m=>m.out):null;
- if(over&&wo)out.push(`${wo.n} is out tonight, which frees up minutes and shots.`);else if(over&&c.missf>=15)out.push(`About ${Math.round(c.missf)} minutes are open on his team tonight.`);else if(!over&&(wo||c.missf>=15))risk.push('teammates are out, which could mean more minutes');
- const dv=c.dvp?(c.dvp[s]??c.dvp.FPTS):null;if(dv!=null&&Math.abs(dv)>=5){if((dv>0)===over)out.push(`${p.opp} ${dv>0?'gives up':'allows'} ${Math.abs(dv)}% ${dv>0?'more':'fewer'} than average to ${POS}.`);else risk.push(`${p.opp} is ${dv>0?'soft':'tough'} on ${POS}`)}
- if(over&&c.total>=234)out.push(`The game total is high (${c.total}).`);
- if(!over&&c.spread!=null&&Math.abs(c.spread)>=10)out.push('A blowout could cut his minutes.');
- if(!over&&c.b2b)out.push("It's the second night of a back-to-back.");
- let t=out.slice(0,3).join(' ');if(risk.length)t+=` Watch out: ${risk[0]}.`;return t}
-let picks=[];
-// self-tuning (output/tuning.json): stats that haven't beaten the break-even after enough plays, and plays under a
-// raised minimum edge, never make the Top 3 (so not the video or Discord either - both read top3.json from here)
-const TU=D.tuning||{},TS=TU.stats||{},ME=TU.min_edge||.03,GB=TU.gap_boost||0;
-const okT=(s,k)=>(TS[s]||{}).status!=='muted'&&(ME<=.03||k.edge>=ME);
-const gapOf=(b,k)=>b.dfs&&b.rl!=null?(k.side==='OVER'?b.rl-b.line:b.line-b.rl):0;
-// PrizePicks first (that's the audience); sportsbook lines only if there aren't 3 PrizePicks plays
-for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.pp||{})){const b=p.pp[s];if(b.type)continue;const k=pick(p,s,b);if(k.edge<=.15&&okT(s,k))picks.push({p,s,b,k})}}
-if(picks.filter(x=>x.k.edge>=.03).length<3)for(const p of D.players){if(p.proj.MIN<18)continue;for(const s in (p.book||{})){const b=p.book[s];const k=pick(p,s,b);if(k.edge<=.15&&okT(s,k))picks.push({p,s,b,k})}}
-const rk=x=>x.k.edge+x.k.prob*.02+(GB&&gapOf(x.b,x.k)>0?GB*Math.min(3,gapOf(x.b,x.k)):0);picks.sort((a,b)=>rk(b)-rk(a));const seen=new Set(),top=[];for(const x of picks){if(seen.has(x.p.id))continue;seen.add(x.p.id);top.push(x);if(top.length===3)break}
-const R=(D.record&&D.record.picks)||[],g=R.filter(x=>x.result==='win'||x.result==='loss'),w=g.filter(x=>x.result==='win').length,u=R.reduce((a,x)=>a+(+x.units||0),0);
-const ring=(pr,col)=>{const r=60,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 150 150" ><circle cx="75" cy="75" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${r}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C*pr} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="76" text-anchor="middle" fill="#eef3ff" font-family="Archivo" font-weight="700" font-size="38">${Math.round(pr*100)}%</text><text x="75" y="104" text-anchor="middle" fill="#8590b0" font-family="Archivo" font-size="18" letter-spacing="2">MODEL</text></svg>`};
-const court=`<svg class="court" viewBox="0 0 1080 520" preserveAspectRatio="none"><defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb4ff" stop-opacity=".0"/><stop offset=".35" stop-color="#8a7fff" stop-opacity=".55"/><stop offset="1" stop-color="#3cf0ff" stop-opacity=".7"/></linearGradient></defs>
-<rect x="0" y="120" width="1080" height="400" fill="#120a2c" opacity=".55"/><g fill="none" stroke="url(#cl)" stroke-width="4"><path d="M-40 520 L330 150 L750 150 L1120 520"/><path d="M540 150 V520"/><ellipse cx="540" cy="300" rx="190" ry="60"/><path d="M380 150 Q540 250 700 150"/><path d="M60 520 Q540 330 1020 520"/></g><path d="M0 120 H1080" stroke="#a15eff" stroke-width="3" opacity=".6"/></svg>`;
-document.getElementById('w').insertAdjacentHTML('beforebegin',`<div class="scene"><div class="stars"></div><div class="glow"></div>${court}<div class="mark"></div></div>`);
-const recTxt=g.length>=20?`Record <b>${w}-${g.length-w}</b> · ${u>=0?'+':''}${u.toFixed(1)}u`:'Tracked · graded · public';
-document.getElementById('w').innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="sub">${esc(D.slate||'')}</div></div></div>
-<div class="stk hl">Today's daily picks 🔒</div>
-<div class="pill">${top.length?`Locked at the ${(()=>{const t=(D.lines_at||'').split(' ')[1];if(!t)return 'posted';let[h,m]=t.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap})()} price · <b>${top.length} pick${top.length>1?'s':''}</b>`:'Model checked every line'}</div>
-<div class="rows">${top.map((x,i)=>{const {p,s,b,k}=x,col=k.side==='OVER'?'#46f59a':'#ff5b78',sd=b.dfs?(k.side==='OVER'?'MORE':'LESS'):(k.side==='OVER'?'OVER':'UNDER');
- return `<div class="row" style="--col:${col}"><div class="r1"><span class="tag">${sd}</span><div class="nm"${p.name.length>19?' style="font-size:calc(var(--nf)*.82)"':''}>${esc(p.name)}</div><div class="pc">${Math.round(k.prob*100)}%</div></div>
- <div class="r2"><span class="ln">${b.line}</span><span class="st">${esc(LAB[s]||s)} · ${esc(p.team)} ${p.home?'vs':'@'} ${esc(p.opp)}</span>${k.edge>0?`<span class="ed">EDGE +${(k.edge*100).toFixed(0)}%</span>`:''}</div>
- <div class="ex">${esc(explain(p,s,b.line,k.side,b))}</div></div>`}).join('')||`<div class="row" style="--col:#8a7fff"><div class="none">No pick clears the bar today<small>We only post when the model finds a real edge.</small></div></div>`}</div>
-<div class="key">% = model's chance to hit · PrizePicks break-even is 54.2%</div>
-<div class="spacer"></div>
-<div class="stk cta">Follow for the daily picks 👀</div>
-<div class="foot"><div class="rec">${recTxt}</div><div class="url">${esc(D.site||'hooplensapp.github.io')}</div></div>
-<div class="disc">Model estimates, not guarantees. 21+. Gambling problem? Call 1-800-GAMBLER.</div>`;
-// what this card shows, as data: make_share.py saves it as top3.json for the daily video and the Discord post
-document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',plays:top.map(({p,s,b,k})=>({id:p.id,player:p.name,team:p.team,opp:p.opp,home:!!p.home,
- stat:s,label:LAB[s]||s,line:b.line,side:b.dfs?(k.side==='OVER'?'MORE':'LESS'):k.side,dfs:!!b.dfs,book:b.book||'',odds:b.dfs?null:(k.side==='OVER'?b.over:b.under),
- prob:Math.round(k.prob*1000)/1000,edge:Math.round(k.edge*1000)/1000,why:explain(p,s,b.line,k.side,b)}))});
-document.body.dataset.ready=1;
+const LONG={PTS:'points',REB:'rebounds',AST:'assists',PRA:'pts + reb + ast',PR:'points + rebounds',PA:'points + assists',RA:'rebounds + assists',FG3M:'threes',STL:'steals',BLK:'blocks',STOCKS:'steals + blocks',TOV:'turnovers',FPTS:'fantasy points'};
+const num=v=>+(+v).toFixed(1),word=(x,low)=>{const w=x.b.dfs?(x.k.side==='OVER'?'More':'Less'):(x.k.side==='OVER'?'Over':'Under');return low?w.toLowerCase():w};
+const vs=p=>p.opp?`${p.team} ${p.home?'vs':'@'} ${p.opp}`:p.team||'';
+const l10=x=>{const g=(x.p.games||[]).filter(y=>y[x.s]!=null).slice(-10);return{g,n:g.length,h:g.filter(y=>x.k.side==='OVER'?y[x.s]>x.b.line:y[x.s]<x.b.line).length}};
+/* short, checkable reasons: the sportsbooks first, then the games, then the biggest worry */
+function facts(x){const {p,s,b,k}=x,over=k.side==='OVER',L=b.line,o=[],m=mainLine(b),q=lean(p,s,b,k.side,L),w=word(x),c=p.ctx||{},g=l10(x),gap=m==null?0:num(over?m-L:L-m);
+ const pp=b.dfs?'PrizePicks':'this line';
+ if(q.of>=2)o.push(['books',`${q.n===q.of?'All '+q.of:q.n+' of '+q.of} sportsbooks lean ${w}.`]);else if(nBooks(b)>=2)o.push(['books',`${nBooks(b)} sportsbooks checked.`]);
+ if(gap>0)o.push(['gap',`Sportsbooks are at ${m}, ${gap} ${over?'higher':'lower'} than ${pp}.`]);else if(m!=null&&gap===0&&b.dfs)o.push(['gap',`Same number at the sportsbooks, but their odds favor ${w}.`]);
+ if(g.n>=5&&g.h/g.n>=.6)o.push(['form',`${over?'Over':'Under'} ${L} in ${g.h} of the last ${g.n} games.`]);
+ const risk=g.n>=5&&g.h/g.n<=.4?`only ${g.h} of the last ${g.n} games went ${over?'over':'under'} ${L}`:!over&&((p.wo&&p.wo.m||[]).some(t=>t.out)||c.missf>=15)?'a teammate is out, which could mean more minutes':over&&c.b2b?'second night of a back-to-back':null;
+ if(risk)o.push(['risk',`Watch out: ${risk}.`]);return o}
+const why=x=>facts(x).map(y=>y[1]).join(' ');
+const brief=x=>{const q=lean(x.p,x.s,x.b,x.k.side,x.b.line),g=l10(x),o=[];if(q.of>=2)o.push(`<b>${q.n===q.of?'All '+q.of:q.n+' of '+q.of} books lean ${word(x)}.</b>`);else if(nBooks(x.b)>=2)o.push(`<b>${nBooks(x.b)} books checked.</b>`);if(g.n>=5&&g.h/g.n>=.5)o.push(`${x.k.side==='OVER'?'Over':'Under'} in ${g.h} of the last ${g.n}.`);return o.join(' ')};
+
+/* ---------- the line scale: two marks on a ruler, brackets round the gap ---------- */
+let gid=0;
+function scale(a,b,{w=896,span,step=1,unit=''}={}){const H=110,ax=46,g=Math.abs(a.v-b.v),room=m=>44+10+m.t.length*15.5+String(m.n??m.v).length*23,half=Math.max(span?span/2:2.25,g/2/Math.max(.08,1-Math.max(room(a),room(b))/(w/2))),mid=(a.v+b.v)/2,x=v=>w/2+(v-mid)/half*w/2,id='g'+(++gid);
+ const l=a.v<=b.v?a:b,r=l===a?b:a,xl=x(l.v),xr=x(r.v),fine=step/10,t=[];
+ for(let i=Math.ceil((mid-half)/fine);i<=Math.floor((mid+half)/fine);i++){const M=i%10===0,h=i%5===0;t.push(`<line x1="${x(i*fine).toFixed(1)}" x2="${x(i*fine).toFixed(1)}" y1="${ax}" y2="${ax+(M?26:h?18:10)}" stroke="${M?'#93a5cd':'#4a5c88'}" stroke-width="${M?3:2}"/>`);
+  if(M&&x(i*fine)>30&&x(i*fine)<w-30)t.push(`<text x="${x(i*fine).toFixed(1)}" y="${ax+58}" text-anchor="middle" fill="#8fa0c6" font-size="23">${num(i*fine)}${unit}</text>`)}
+ const k=(cx,cy,sx,sy)=>`<path d="M${cx} ${cy+sy*22}V${cy+sy*8}q0 ${-sy*8} ${sx*8} ${-sy*8}h${sx*14}"/>`,bt=ax-36,bb=ax+34,p=26;
+ const lb=(m,xx,an)=>`<text x="${xx}" y="${ax-16}" text-anchor="${an}" fill="${m.c}" font-size="28">${m.t} <tspan font-family="Archivo Black" font-weight="400" font-size="36" letter-spacing="-1">${m.n??m.v}</tspan></text>`;
+ return `<svg class="sc" viewBox="0 0 ${w} ${H}" font-family="Inter" font-weight="600"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${xl}" x2="${xr+.01}" y1="0" y2="0"><stop offset="0" stop-color="${l.c}"/><stop offset="1" stop-color="${r.c}"/></linearGradient></defs>
+${t.join('')}<rect x="${xl}" y="${ax-3}" width="${Math.max(0,xr-xl)}" height="6" fill="url(#${id})"/><rect x="${xl-2.5}" y="${ax-20}" width="5" height="44" rx="2.5" fill="${l.c}"/><rect x="${xr-2.5}" y="${ax-20}" width="5" height="44" rx="2.5" fill="${r.c}"/>
+<g fill="none" stroke="#eef4ff" stroke-width="5" stroke-linecap="round">${k(xl-p,bt,1,1)}${k(xr+p,bt,-1,1)}${k(xl-p,bb,1,-1)}${k(xr+p,bb,-1,-1)}</g>${lb(l,xl-p-18,'end')}${lb(r,xr+p+18,'start')}</svg>`}
+/* different numbers: show the two lines. Same number: show the chance against what the pick needs. */
+function look(x,w){const m=mainLine(x.b),L=x.b.line;
+ if(m!=null&&m!==L&&x.b.dfs)return scale({v:m,t:'Sportsbooks',c:'#3cf0ff'},{v:L,t:'PrizePicks',c:'#bd93ff'},{w});
+ const need=Math.round((x.k.prob-x.k.edge)*100),c=Math.round(x.k.prob*100);return scale({v:need,t:'Needs',n:need+'%',c:'#a8b5d2'},{v:c,t:'Our estimate',n:c+'%',c:x.k.side==='OVER'?'#46f59a':'#ff5b78'},{w,span:Math.max(22,Math.abs(c-need)*2.6),step:5,unit:'%'})}
+
+/* ---------- the page ---------- */
+const col=x=>x.k.side==='OVER'?'var(--g)':'var(--r)',pct=v=>Math.round(v*100)+'%';
+const head=(x,cls='')=>`<div class="r1"><div style="min-width:0"><div class="nm fit">${esc(x.p.name)}</div><div class="pk"><span class="tag ${cls}">${word(x)} ${x.b.line}</span><span>${LONG[x.s]||esc(x.s)}</span></div></div><div class="pc"><b>${pct(x.k.prob)}</b>needs ${pct(x.k.prob-x.k.edge)}</div></div>`;
+function bars(x){const g=l10(x).g;if(g.length<5)return '';const L=x.b.line,mx=Math.max(L*1.15,...g.map(y=>y[x.s])),over=x.k.side==='OVER';
+ return `<div class="bars">${g.map(y=>{const v=y[x.s],hit=over?v>L:v<L;return `<i style="height:${Math.max(2,v/mx*100)}%;background:${v===L?'#56688f':hit?'#2fbf7d':'#6d4568'}"></i>`}).join('')}<u style="bottom:${L/mx*100}%"></u></div><div class="vals">${g.map(y=>`<b>${num(y[x.s])}</b>`).join('')}</div><div class="cap">Last ${g.length} games against ${L}. Green would have hit.</div>`}
+const rec=(D.record&&D.record.picks||[]).filter(x=>['win','loss','push'].includes(x.result)),cnt=(a,r)=>a.filter(x=>x.result===r).length,wl=a=>`${cnt(a,'win')}-${cnt(a,'loss')}${cnt(a,'push')?'-'+cnt(a,'push'):''}`;
+const since=rec.map(x=>x.date).sort()[0],day=(d,o={month:'short',day:'numeric'})=>new Date(d+'T12:00:00').toLocaleDateString('en-US',o),lastDay=rec.map(x=>x.date).sort().pop();
+const big=mode==='none'?0:top.length;   /* how much room one pick gets */
+const V={...(story?{h:1920,pt:92,pb:52,h1:124,g1:48,g2:42,cf:46,fm:40,lg:72}:{h:1350,pt:46,pb:36,h1:88,g1:24,g2:24,cf:36,fm:22,lg:62}),
+ ...(story?{0:{g2:52,nf:66,sf:38,tf:46,pf:90,nd:32,sm:30,em:24,ef:38,rp:40,fn:78,fs:37,fp:19},1:{rp:42,nf:84,sf:38,tf:52,pf:116,nd:35,sm:36,em:26,ef:37,bh:190},2:{rg:26,rp:34,nf:66,sf:38,tf:48,pf:92,nd:32,sm:28,em:22,ef:35},3:{h1:108,g1:38,g2:34,rg:18,rp:24,nf:54,sf:33,tf:40,pf:74,nd:27,sm:14,em:6,ef:31}}
+  :{0:{nf:48,sf:31,tf:35,pf:62,nd:25,sm:12,em:8,ef:31,rp:22,fn:46,fs:31,fp:11},1:{rp:28,nf:66,sf:34,tf:42,pf:92,nd:29,sm:22,em:14,ef:31,bh:96},2:{rg:20,rp:26,nf:54,sf:33,tf:40,pf:76,nd:27,sm:18,em:14,ef:30},3:{pt:34,pb:28,lg:56,h1:72,g1:18,g2:18,rg:13,rp:15,nf:43,sf:28,tf:32,pf:60,nd:23,sm:6,em:0,ef:27,fm:16}})[big]};
+for(const k in V)document.documentElement.style.setProperty('--'+k,typeof V[k]==='number'?V[k]+'px':V[k]);
+const court=`<svg class="court" viewBox="0 0 1080 450" preserveAspectRatio="none"><defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a15eff" stop-opacity="0"/><stop offset=".4" stop-color="#8a7fff" stop-opacity=".34"/><stop offset="1" stop-color="#3cf0ff" stop-opacity=".5"/></linearGradient></defs><rect y="60" width="1080" height="390" fill="#0f0826" opacity=".5"/><g fill="none" stroke="url(#cl)" stroke-width="3"><path d="M-60 450 L350 60 L730 60 L1140 450M540 60V450M60 450Q540 250 1020 450"/><ellipse cx="540" cy="230" rx="200" ry="56"/></g><path d="M0 60H1080" stroke="#a15eff" stroke-width="2" opacity=".5"/></svg>`;
+const title={picks:`${n} pick${n>1?'s':''} today`,none:'No picks today',waiting:"Lines aren't in yet"}[mode];
+const games=(D.meta||{}).matchups||0;
+const sub={picks:n>3?`<b>${checked||'All'}</b> PrizePicks lines checked. Here are 3 of the ${n}.`:checked?`<b>${checked}</b> PrizePicks line${checked>1?'s':''} checked against the sportsbooks`:'Checked against the sportsbooks',none:odd?'We checked every line we could. None made the list.':'We checked every line we could. Nothing cleared the bar.',waiting:`Next up: ${games} game${games===1?'':'s'} on ${esc(D.slate||'')}. We post picks once PrizePicks and the sportsbooks have lines up.`}[mode];
+const E=(x,m)=>{const a=facts(x),keep=a.filter(y=>y[0]!=='gap'||mainLine(x.b)===x.b.line||m>2),r=keep.filter(y=>y[0]!=='risk').slice(0,m).concat(m>2?keep.filter(y=>y[0]==='risk'):[]);return r.map(y=>y[0]==='books'?`<b>${esc(y[1])}</b>`:esc(y[1])).join(' ')};
+let body='';
+if(mode==='picks')body=`<div class="rows">${top.map(x=>`<div class="row" style="--col:${col(x)}">${head(x)}${look(x,[0,760,800,story?896:930][big])}<div class="ev">${big<3?E(x,big===1?3:2):brief(x)}</div>${big===1?bars(x):''}</div>`).join('')}</div>`;
+if(mode==='none')body=`<div class="fun">${[[checked,'lines checked'],[differ,"didn't match the sportsbooks"],[near,'beat the break-even'],[0,odd?'made the list':'cleared our bar']].map(([v,t],i)=>`<div><b>${v}</b><span style="--w:${i===3?0:Math.max(1.2,v/checked*100)}%"><em>${t}</em></span></div>`).join('')}</div>
+${best?`<div class="row" style="margin-top:var(--g2);--col:var(--mu)"><div class="lab">The closest one</div>${head(best,'no')}${look(best,story?820:896)}<div class="ev"><b>${esc(reason(best))}</b></div></div>`:''}`;
+if(mode==='waiting')body=lastDay?`<div class="row" style="margin-top:var(--g2);padding:44px 40px"><div class="lab">Last graded picks, ${day(lastDay)}</div><div style="font:400 ${story?170:130}px/1 var(--d);letter-spacing:-.04em">${wl(rec.filter(x=>x.date===lastDay))}</div></div>`:'';
+const cta={picks:n>1?'Follow to see how they do':'Follow to see how it does',none:"We'd rather post nothing than force one",waiting:'Follow for the next picks'}[mode];
+$('#w').insertAdjacentHTML('beforebegin',court);
+$('#w').innerHTML=`<div class="top"><img src="${LOGO}" alt=""><div class="brand">HOOP LENS</div><div class="date">${esc(D.slate||'')}</div></div>
+<div class="stk hl fit">${title}</div><div class="sub">${sub}</div>${body}<div class="sp"></div>
+${story||big<2?`<div class="stk cta fit">${cta}</div>`:''}
+<div class="foot"><span>${rec.length?`Record since ${day(since)}: <b>${wl(rec)}</b>`:'Every pick gets graded in public'}</span><span>${esc(D.site||'hooplensapp.github.io')}</span></div>
+<div class="disc">Percentages are our estimates, not guarantees. 21+. Not affiliated with PrizePicks. Gambling problem? Call 1-800-GAMBLER.</div>`;
+
+/* what this card shows, as data: make_share.py saves it as top3.json for the video, the captions and the Discord post */
+const books=b=>quotes(b).map(q=>[q[0],q[1]]);
+const out=x=>{const q=lean(x.p,x.s,x.b,x.k.side,x.b.line),g=l10(x);return{id:x.p.id,player:x.p.name,team:x.p.team||'',opp:x.p.opp||'',home:!!x.p.home,stat:x.s,label:LAB[x.s]||x.s,long:LONG[x.s]||x.s,line:x.b.line,side:x.b.dfs?word(x).toUpperCase():x.k.side,dfs:!!x.b.dfs,book:x.b.book||'',
+ odds:x.b.dfs?null:(x.k.side==='OVER'?x.b.over:x.b.under)??null,prob:Math.round(x.k.prob*1e4)/1e4,edge:Math.round(x.k.edge*1e4)/1e4,nb:nBooks(x.b)||null,book_line:mainLine(x.b),books:books(x.b),lean:q.of>=2?[q.n,q.of]:null,last10:g.n>=5?[g.h,g.n]:null,games:g.g.map(y=>y[x.s]),
+ tip:(D.tips||{})[x.p.team]||null,at:x.at||null,why:why(x)}};
+document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',mode,total:n,checked,differ,near,games,lines_at:D.lines_at||'',last_tip:Object.values(D.tips||{}).sort().pop()||null,official:V4,bar:Math.round((BE+PLAY)*1e4)/1e4,need:BE,
+ plays:top.map(out),closest:best?{...out(best),reason:reason(best)}:null,record:{w:cnt(rec,'win'),l:cnt(rec,'loss'),p:cnt(rec,'push'),since:since||null}});
+/* long names and headlines shrink to fit instead of being cut off */
+const go=()=>{document.querySelectorAll('.fit').forEach(e=>{const box=e.classList.contains('nm')?e.parentElement.clientWidth:968;let z=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>box&&z>24){z-=1;e.style.fontSize=z+'px'}
+  if(e.classList.contains('stk'))while(e.offsetWidth>box&&z>24){z-=1;e.style.fontSize=z+'px'}});const w=$('#w'),r=w.querySelector('.rows')||w.querySelector('.row');for(let z=1;r&&w.scrollHeight>V.h&&z>.6;z-=.02)r.style.zoom=z;document.body.dataset.over=w.scrollHeight>V.h?1:'';document.body.dataset.ready=1};
+Promise.race([Promise.all(['400 40px "Archivo Black"','400 40px Inter','600 40px Inter','800 40px Inter'].map(x=>document.fonts.load(x))),new Promise(r=>setTimeout(r,4000))]).then(go,go);
 }
 </script></body></html>

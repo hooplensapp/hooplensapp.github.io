@@ -12,10 +12,9 @@ import re
 import time
 
 import pandas as pd
-import requests
 
 from config import DATA_DIR
-from espn import API, HEAD, TEAM
+from espn import API, HEAD, TEAM, Boards
 from fetch import load
 
 OUT = DATA_DIR / "shots.csv.gz"
@@ -55,24 +54,27 @@ def parse(js) -> list[dict]:
     return rows
 
 
-def update(max_games=200):
+def update(max_games=200, web=None):
     old = pd.read_csv(OUT, dtype={"eid": str}) if OUT.exists() else pd.DataFrame(columns=COLS)
     done = set(old["eid"].astype(str))
-    pl = load("player_logs")
-    if pl is None:
+    tl = load("team_logs")
+    if tl is None:
         raise SystemExit("No base data yet.")
-    d = pd.to_datetime(pl["GAME_DATE"])
-    start = d[pl["SEASON_ID"].astype(str) == str(pl["SEASON_ID"].astype(str).max())].min() if "SEASON_ID" in pl else d.max() - pd.Timedelta(days=60)
-    today = pd.Timestamp.now(tz="America/New_York").normalize().tz_localize(None)
-    s, new, n = requests.Session(), [], 0
-    for day in reversed(pd.date_range(start, today)):  # newest first, so tonight's research is never the part that's missing
+    d = pd.to_datetime(tl["GAME_DATE"])
+    if "SEASON_ID" in tl:
+        cur = tl["SEASON_ID"].astype(str) == tl["SEASON_ID"].astype(str).max()
+    else:
+        cur = d >= d.max() - pd.Timedelta(days=60)
+    # only days with a game whose shots we don't have (asking for every day of the season took most of this step's time)
+    got = set(old["date"].astype(str) + "|" + old["team"].astype(str))
+    day = d[cur].dt.strftime("%Y-%m-%d")
+    need = sorted(set(day[~(day + "|" + tl["TEAM_ABBREVIATION"][cur]).isin(got)]), reverse=True)
+    boards, new, n = Boards(web), [], 0
+    s = boards.web
+    for day in need:  # newest first, so tonight's research is never the part that's missing
         if n >= max_games:
             break
-        try:
-            sb = s.get(f"{API}/scoreboard", params={"dates": day.strftime("%Y%m%d")}, headers=HEAD, timeout=20).json()
-        except Exception as e:  # noqa: BLE001
-            print("  scoreboard failed", day.date(), e); continue
-        for ev in sb.get("events", []):
+        for ev in (boards.day(day) or {}).get("events", []):
             if str(ev["id"]) in done or not ev.get("status", {}).get("type", {}).get("completed"):
                 continue
             try:
