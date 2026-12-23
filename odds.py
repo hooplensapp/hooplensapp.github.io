@@ -15,7 +15,7 @@ import pandas as pd
 import requests
 
 from config import ROOT
-from tracker import book_code, main_line, market_over, name_key, payout, same_player
+from tracker import book_code, main_line, market_over, name_key, payout, quotes_of, same_player
 
 API = "https://api.the-odds-api.com/v4/sports/basketball_nba"
 MARKETS = {"player_points": "PTS", "player_rebounds": "REB", "player_assists": "AST",
@@ -222,7 +222,10 @@ def parse_event(js: dict, books: list[str]) -> list[dict]:
 LINE_COLS = ["player", "stat", "line", "over_odds", "under_odds", "book", "dfs",
              "ref_line", "ref_over", "ref_under", "ref_book", "pp_type", "event_id",
              "open_line", "open_over", "open_under",
-             "over_book", "under_book", "books_json", "commence"]
+             "over_book", "under_book", "books_json", "commence",
+             "open_books",    # books_json as first pulled (set once a later pull refreshes the player+stat)
+             "pulled_at",     # Eastern time this line was pulled ...
+             "books_at"]      # ... and the sportsbook quotes on the row (a goblin's books can be newer than its line)
 
 
 def fetch_props(date: pd.Timestamp, stats=DEFAULT_MARKETS, books=DEFAULT_BOOKS) -> pd.DataFrame:
@@ -310,70 +313,64 @@ def _nan(v):
     return v is None or (isinstance(v, float) and v != v)
 
 
+def plan_of(df: pd.DataFrame) -> dict:
+    """The (game, market) pairs a pull brought back, as {event_id: [market_key, ...]} (what merge_moves replaces)."""
+    plan = {}
+    for r in df.itertuples():
+        alt = bool(r.dfs) and r.pp_type not in (None, "standard")
+        mk = SHORT.get(r.stat, "") + ("_alternate" if alt else "")
+        if not _nan(r.event_id) and mk in {**MARKETS, **ALT_MARKETS} and mk not in plan.setdefault(str(r.event_id), []):
+            plan[str(r.event_id)].append(mk)
+    return {e: sorted(mks) for e, mks in plan.items()}
+
+
+def _records(df: pd.DataFrame) -> list[dict]:
+    """Lines-file rows as plain dicts with every LINE_COLS field, blanks as None (an all-blank CSV column comes back
+    as floats, and pandas refuses to write text into it)."""
+    out = []
+    for r in df.to_dict("records"):
+        r = {c: None if _nan(r.get(c)) else r[c] for c in LINE_COLS}
+        r["dfs"] = bool(r["dfs"])
+        r["pp_type"] = (r["pp_type"] or "standard") if r["dfs"] else None
+        out.append(r)
+    return out
+
+
 def merge_moves(old: pd.DataFrame, new: pd.DataFrame, plan: dict) -> tuple[pd.DataFrame, dict]:
-    """Fold the 6 pm re-pull into the noon lines file.
-      * Rows in re-pulled (game, stat) pairs take the latest line/prices (and PrizePicks rows the latest
-        sportsbook ref_*). Lines no longer posted are kept as they were.
-      * open_line/open_over/open_under keep the FIRST sportsbook price we saw for each player+stat
-        (the ~11:47 am pull), so movement = latest vs open. A second re-pull never overwrites the opening price.
+    """Fold a later pull into the day's lines file.
+      * Rows in re-pulled (game, stat) pairs take the latest line, prices and pulled_at. Every PrizePicks row of that
+        player+stat takes the latest sportsbook quotes (ref_*, books_json, books_at), also a goblin/demon rung that
+        wasn't re-pulled itself. Lines no longer posted are kept as they were.
+      * open_line/open_over/open_under/open_books keep the FIRST sportsbook price we saw for each player+stat, so
+        movement = latest vs open. A second re-pull never overwrites the opening price.
     Older lines files without the new columns are fine (missing columns are added empty)."""
-    old = old.copy()
-    for c in LINE_COLS:
-        if c not in old:
-            old[c] = None
-    old["dfs"] = old["dfs"].fillna(False).astype(bool)
-    old["pp_type"] = [("standard" if d else None) if _nan(t) else t for t, d in zip(old["pp_type"], old["dfs"])]
-    stat_of = {mk: s for mk, s in {**MARKETS, **ALT_MARKETS}.items()}
+    stat_of = {**MARKETS, **ALT_MARKETS}
     pulled = {(str(e), stat_of[mk], mk in ALT_MARKETS) for e, mks in plan.items() for mk in mks}
-    pulled_main = {(e, s) for e, s, a in pulled if not a}
-    pulled_alt = {(e, s) for e, s, a in pulled if a}
+    key = lambda r: (name_key(r["player"]), r["stat"])  # noqa: E731
+    alt = lambda r: r["dfs"] and r["pp_type"] != "standard"  # noqa: E731
+    planned = lambda r: (str(r["event_id"]), r["stat"], alt(r)) in pulled  # noqa: E731
+    # what a newer row replaces: one book line, one standard PrizePicks line, each goblin/demon rung
+    slot = lambda r: (*key(r), r["dfs"], r["pp_type"] or "", float(r["line"]) if alt(r) else None)  # noqa: E731
+    was, fresh = _records(old), [r for r in _records(new) if planned(r)]  # a response can carry extra markets
 
-    # opening sportsbook price per player+stat (an earlier re-pull's open_* wins)
     opening = {}
-    for r in old[~old["dfs"]].itertuples():
-        if not _nan(r.open_line):
-            opening[(r.player, r.stat)] = (r.open_line, r.open_over, r.open_under)
-        else:
-            opening[(r.player, r.stat)] = (r.line, r.over_odds, r.under_odds)
-
-    eid = old["event_id"].astype(str)
-    is_main = (~old["dfs"]) | (old["pp_type"] == "standard")
-    in_main = [(e, s) in pulled_main for e, s in zip(eid, old["stat"])]
-    in_alt = [(e, s) in pulled_alt for e, s in zip(eid, old["stat"])]
-    replace = pd.Series([(m and im) or (not m and ia) for m, im, ia in zip(is_main, in_main, in_alt)], index=old.index)
-
-    def slot(player, stat, dfs, t, line):  # what a newer row replaces: one book line, one standard PP line, each alt rung
-        return (player, stat, bool(dfs), t or "", float(line) if dfs and t not in (None, "standard") else None)
-    new = new.copy()
-    if len(new):  # only rows that belong to what we planned (a response can carry extra markets)
-        new["dfs"] = new["dfs"].fillna(False).astype(bool)
-        ne = new["event_id"].astype(str)
-        is_m = (~new["dfs"]) | (new["pp_type"] == "standard")
-        new = new[[((e, s) in pulled_main) if m else ((e, s) in pulled_alt) for e, s, m in zip(ne, new["stat"], is_m)]]
-    nk = {slot(*x) for x in zip(new["player"], new["stat"], new["dfs"], new["pp_type"], new["line"])} if len(new) else set()
-    keep_old, gone = [], 0
-    for i, r in old.iterrows():
-        if not replace[i]:
-            keep_old.append(i)
-        elif slot(r.player, r.stat, r.dfs, r.pp_type, r.line) not in nk:
-            keep_old.append(i); gone += 1   # no longer posted: keep the noon row as it was
-    out = pd.concat([old.loc[keep_old], new], ignore_index=True)
-
-    # latest sportsbook line per player+stat -> PrizePicks refs (old alt rows too, when only the main market was re-pulled)
-    latest = {(r.player, r.stat): r for r in new[~new["dfs"]].itertuples()} if len(new) else {}
-    for i, r in out.iterrows():
-        k = (r.player, r.stat)
-        if k not in latest:
-            continue
-        if r.dfs:
-            b = latest[k]
-            out.at[i, "ref_line"], out.at[i, "ref_over"], out.at[i, "ref_under"], out.at[i, "ref_book"] = b.line, b.over_odds, b.under_odds, b.book
-        if k in opening and _nan(r.open_line):
-            out.at[i, "open_line"], out.at[i, "open_over"], out.at[i, "open_under"] = opening[k]
-    moved = 0
-    for k, b in latest.items():
-        if k in opening:
-            o = opening[k]
-            if float(o[0]) != float(b.line) or o[1] != b.over_odds or o[2] != b.under_odds:
-                moved += 1
-    return out[LINE_COLS], dict(pairs=sum(len(v) for v in plan.values()), rows=len(new), moved=moved, gone=gone)
+    for r in was:
+        if not r["dfs"]:
+            opening[key(r)] = ((r["open_line"], r["open_over"], r["open_under"], r["open_books"]) if r["open_line"] is not None
+                               else (r["line"], r["over_odds"], r["under_odds"], json.dumps(quotes_of(r), separators=(",", ":"))))
+    slots = {slot(r) for r in fresh}
+    kept = [r for r in was if not planned(r) or slot(r) not in slots]
+    gone = sum(map(planned, kept))      # re-pulled but no longer posted: the earlier row stays as it was
+    latest = {key(r): r for r in fresh if not r["dfs"]}
+    for r in kept:
+        b = latest.get(key(r)) if r["dfs"] else None
+        if b:
+            _, ln, ov, un = next((q for q in quotes_of(b) if q[1] == b["line"]), (None, b["line"], b["over_odds"], b["under_odds"]))
+            r.update(ref_line=ln, ref_over=ov, ref_under=un, ref_book=b["book"], books_json=b["books_json"], books_at=b["books_at"])
+    for r in kept + fresh:
+        if key(r) in latest and key(r) in opening and r["open_line"] is None:
+            r["open_line"], r["open_over"], r["open_under"], r["open_books"] = opening[key(r)]
+    moved = sum(k in opening and (float(opening[k][0]), opening[k][1], opening[k][2]) != (float(b["line"]), b["over_odds"], b["under_odds"])
+                for k, b in latest.items())
+    return (pd.DataFrame(kept + fresh, columns=LINE_COLS),
+            dict(pairs=sum(len(v) for v in plan.values()), rows=len(fresh), moved=int(moved), gone=int(gone)))

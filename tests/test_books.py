@@ -152,6 +152,72 @@ def test_quotes_survive_the_csv_and_old_files_still_read():
     assert tracker.quotes_of(dict(line=9.5, over_odds=-120, under_odds=None, book="FanDuel", dfs=False)) == [("FD", 9.5, -120, None)]
 
 
+def stamped(d, at):
+    d = d.copy()
+    d["pulled_at"] = d["books_at"] = at
+    return d
+
+
+def csv(d):   # what a later run really sees: the saved file, not the frame in memory
+    return pd.read_csv(io.StringIO(d.to_csv(index=False)))
+
+
+def noon_and_six():
+    noon = pd.concat([
+        rows(event({"prizepicks": {"Jalen Brunson": [(26.5, -137, -137)]}, "prizepicks:alt": {"Jalen Brunson": [(21.5, -137, None)]},
+                    "draftkings": {"Jalen Brunson": [(27.5, -110, -110)]}, "fanduel": {"Jalen Brunson": [(27.5, -115, -105)]}})),
+        rows(event({"draftkings": {"Trae Young": [(24.5, -110, -110)]}}, eid="e2"))], ignore_index=True)
+    six = rows(event({"prizepicks": {"Jalen Brunson": [(27.5, -137, -137)]}, "draftkings": {"Jalen Brunson": [(28.5, -120, 100)]},
+                      "fanduel": {"Jalen Brunson": [(28.5, -112, -112)]}, "betmgm": {"Jalen Brunson": [(28.5, -110, -110)]}}))
+    return csv(stamped(noon, "2026-12-23 14:30")), stamped(six, "2026-12-23 18:05")
+
+
+def test_repull_refreshes_every_book_and_keeps_the_first_price():
+    old, new = noon_and_six()
+    m, info = odds.merge_moves(old, new, {"e1": ["player_points"]})
+    b, pp = one(m, False), m[m.dfs & (m.player == "Jalen Brunson")].set_index("pp_type")
+    assert b.line == 28.5 and [q[0] for q in tracker.quotes_of(b)] == ["DK", "FD", "MGM"]
+    assert b.open_line == 27.5 and json.loads(b.open_books) == [["DK", 27.5, -110, -110], ["FD", 27.5, -115, -105]]
+    assert b.pulled_at == "2026-12-23 18:05"
+    s, g = pp.loc["standard"], pp.loc["goblin"]
+    assert s.line == 27.5 and s.ref_line == 28.5 and s.pulled_at == "2026-12-23 18:05" and s.open_line == 27.5
+    # the goblin itself wasn't re-pulled: its line is still the 2:30 one, but the books behind it are the 6:05 ones
+    assert g.line == 21.5 and g.pulled_at == "2026-12-23 14:30" and g.books_at == "2026-12-23 18:05"
+    assert (g.ref_line, g.ref_over, g.ref_under, g.ref_book) == (28.5, -120, 100, "DraftKings")      # one book's own quote
+    assert tracker.quotes_of(g) == tracker.quotes_of(b)
+    # the other game: untouched, and it still knows when it was pulled
+    t = one(m, False, "Trae Young")
+    assert t.line == 24.5 and t.pulled_at == "2026-12-23 14:30" and pd.isna(t.open_line) and t.commence == TIP
+    assert info["moved"] == 1 and info["rows"] == 2 and info["gone"] == 0
+
+
+def test_repull_links_a_player_the_books_spell_differently_now():
+    old, new = noon_and_six()
+    new["player"] = "Jalen Brunson Jr."
+    m, _ = odds.merge_moves(old, new, {"e1": ["player_points"]})
+    x = m[m.event_id == "e1"]
+    assert len(x) == 3 and (x.open_line == 27.5).all() and (x.ref_line.dropna() == 28.5).all()
+
+
+def test_a_second_full_pull_keeps_started_games_and_the_first_price():
+    old, new = noon_and_six()            # the second pull came back without e2: that game has tipped off
+    plan = odds.plan_of(new)
+    assert plan == {"e1": ["player_points"]}
+    m, _ = odds.merge_moves(old, new, plan)
+    assert set(m.player) == {"Jalen Brunson", "Trae Young"} and one(m, False).open_line == 27.5
+    alt = rows(event({"prizepicks:alt": {"Jalen Brunson": [(21.5, -137, None)]}, "draftkings": {"Jalen Brunson": [(27.5, -110, -110)]}}))
+    assert odds.plan_of(alt) == {"e1": ["player_points", "player_points_alternate"]}
+
+
+def test_repull_into_a_file_from_before_every_book_was_kept():
+    old, new = noon_and_six()
+    legacy = old[[c for c in old if c not in ("books_json", "commence", "over_book", "under_book", "open_books", "pulled_at", "books_at")]]
+    m, _ = odds.merge_moves(csv(legacy), new, {"e1": ["player_points"]})
+    b = one(m, False)
+    assert b.line == 28.5 and json.loads(b.open_books) == [["DK", 27.5, -110, -105]]       # all that file knew
+    assert pd.isna(one(m, False, "Trae Young").pulled_at)
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in list(globals().items()):
