@@ -110,7 +110,7 @@ def picks_message(top: dict):
     embed = {"title": f"Daily picks · {when}", "url": f"{URL}/app/", "color": PURPLE,
              "description": "\n\n".join(lines) + f"\n\nFull board, player research and the graded record: {URL}/app/",
              "image": {"url": "attachment://story.png"},
-             "footer": {"text": (f"Locked at the {at} ET price. " if at else "") + FOOT}}
+             "footer": {"text": (f"Logged at the {at} ET price. " if at else "") + FOOT}}
     return embed, "story.png"
 
 

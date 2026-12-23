@@ -71,12 +71,12 @@ function lean(p,s,b,side,L){const q=quotes(b).filter(x=>x[2]!=null&&x[3]!=null),
 const norm=s=>String(s||'').normalize('NFKD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').split(' ').filter(w=>w&&!/^(jr|sr|ii|iii|iv)$/.test(w)).join(' ');
 const P=D.players||[],who=new Map(P.map(p=>[norm(p.name),p]));
 const isGood=(k,b,s)=>k.edge>=PLAY&&k.edge<=CAP&&(V4||b.nb!=null?nBooks(b)>=2:true)&&((TU.stats||{})[s]||{}).status!=='muted';
-/* the official record (tracker_picks.csv): what these cards must match. PrizePicks first, then by cushion.
+/* the official record (tracker_picks.csv): what these cards must match. PrizePicks first, then in the board's order (a bigger edge hasn't won more).
    card null = nothing logged for this slate, so there is nothing to post, whatever the board shows */
 const V4='card' in D;
 function official(){return (D.card||[]).filter(c=>c.edge>=.03&&c.edge<=CAP&&(c.nb==null||c.nb>=2)).map(c=>{
   const p=who.get(norm(c.player))||{name:c.player,proj:{},games:[],ctx:{}},cur=((c.pp?p.pp:p.book)||{})[c.stat],b=cur&&cur.line===c.line?{...cur,dfs:!!c.pp}:{line:c.line,dfs:!!c.pp,nb:c.nb};
-  return{p,s:c.stat,b:{...b,nb:c.nb??b.nb},k:{side:c.pick,prob:c.prob,edge:c.edge},at:c.at}}).sort((a,b)=>b.b.dfs-a.b.dfs||b.k.edge-a.k.edge)}
+  return{p,s:c.stat,b:{...b,nb:c.nb??b.nb},k:{side:c.pick,prob:c.prob,edge:c.edge},at:c.at}}).sort((a,b)=>b.b.dfs-a.b.dfs)}
 /* a payload from before the official card existed: work the picks out here, one per player */
 function worked(){const o=[];for(const [mode,dfs] of [['pp',true],['book',false]]){if(o.length>=3)break;
   for(const p of P){if(!(p.proj.MIN>=18))continue;for(const s in p[mode]||{}){const b={...p[mode][s],dfs};if(b.type)continue;const k=pick(p,s,b);if(isGood(k,b,s))o.push({p,s,b,k})}}}
@@ -139,7 +139,7 @@ for(const k in V)document.documentElement.style.setProperty('--'+k,typeof V[k]==
 const court=`<svg class="court" viewBox="0 0 1080 450" preserveAspectRatio="none"><defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a15eff" stop-opacity="0"/><stop offset=".4" stop-color="#8a7fff" stop-opacity=".34"/><stop offset="1" stop-color="#3cf0ff" stop-opacity=".5"/></linearGradient></defs><rect y="60" width="1080" height="390" fill="#0f0826" opacity=".5"/><g fill="none" stroke="url(#cl)" stroke-width="3"><path d="M-60 450 L350 60 L730 60 L1140 450M540 60V450M60 450Q540 250 1020 450"/><ellipse cx="540" cy="230" rx="200" ry="56"/></g><path d="M0 60H1080" stroke="#a15eff" stroke-width="2" opacity=".5"/></svg>`;
 const title={picks:`${n} pick${n>1?'s':''} today`,none:'No picks today',waiting:"Lines aren't in yet"}[mode];
 const games=(D.meta||{}).matchups||0;
-const sub={picks:n>3?`<b>${checked||'All'}</b> PrizePicks lines checked. Here are the top 3 of ${n}.`:checked?`<b>${checked}</b> PrizePicks line${checked>1?'s':''} checked against the sportsbooks`:'Checked against the sportsbooks',none:odd?'We checked every line we could. None made the list.':'We checked every line we could. Nothing cleared the bar.',waiting:`Next up: ${games} game${games===1?'':'s'} on ${esc(D.slate||'')}. We post picks once PrizePicks and the sportsbooks have lines up.`}[mode];
+const sub={picks:n>3?`<b>${checked||'All'}</b> PrizePicks lines checked. Here are 3 of the ${n}.`:checked?`<b>${checked}</b> PrizePicks line${checked>1?'s':''} checked against the sportsbooks`:'Checked against the sportsbooks',none:odd?'We checked every line we could. None made the list.':'We checked every line we could. Nothing cleared the bar.',waiting:`Next up: ${games} game${games===1?'':'s'} on ${esc(D.slate||'')}. We post picks once PrizePicks and the sportsbooks have lines up.`}[mode];
 const E=(x,m)=>{const a=facts(x),keep=a.filter(y=>y[0]!=='gap'||mainLine(x.b)===x.b.line||m>2),r=keep.filter(y=>y[0]!=='risk').slice(0,m).concat(m>2?keep.filter(y=>y[0]==='risk'):[]);return r.map(y=>y[0]==='books'?`<b>${esc(y[1])}</b>`:esc(y[1])).join(' ')};
 let body='';
 if(mode==='picks')body=`<div class="rows">${top.map(x=>`<div class="row" style="--col:${col(x)}">${head(x)}${look(x,[0,760,800,story?896:930][big])}<div class="ev">${big<3?E(x,big===1?3:2):brief(x)}</div>${big===1?bars(x):''}</div>`).join('')}</div>`;
