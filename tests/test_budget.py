@@ -163,6 +163,37 @@ def test_started_games_are_not_paid_for():
         assert "started" in str(e)
 
 
+def test_an_answer_we_cannot_read_does_not_lose_the_games_already_paid_for():
+    schedule({25: 3})
+    a, b, c = (ev(i, "2026-12-25T22:00:00Z") for i in "abc")
+    for odd in (dict(id="b", bookmakers=None), dict(id="b", bookmakers=[dict(key="draftkings", markets=None)]), ["?"]):
+        d, _ = pull([a[0], b[0], c[0]], {"a": a[1], "b": odd, "c": c[1]})
+        assert set(d.event_id) == {"a", "c"}
+
+
+def test_asking_too_fast_is_not_being_out_of_credits():
+    """429 = too many requests a second. Read as 'credits used up' it cost the whole day's pull."""
+    def answer(code, body):
+        r = requests.Response(); r.status_code, r._content = code, body.encode()
+        return r
+    real, naps = (odds.requests.get, odds.time.sleep), []
+    busy, fine = answer(429, '{"error_code": "EXCEEDED_FREQ_LIMIT"}'), answer(200, "[]")
+    try:
+        odds.time.sleep = naps.append
+        queue = [busy, fine]
+        odds.requests.get = lambda *a, **k: queue.pop(0)
+        assert odds._get("u", {})[0] == [] and naps == [2]
+        for r, kind, says in ((busy, requests.HTTPError, "429"), (answer(401, '{"error_code": "OUT_OF_USAGE_CREDITS"}'), SystemExit, "credits are used up")):
+            odds.requests.get = lambda *a, r=r, **k: r
+            try:
+                odds._get("u", {})
+                raise AssertionError("should stop")
+            except kind as e:
+                assert says in str(e)
+    finally:
+        odds.requests.get, odds.time.sleep = real
+
+
 def test_one_bad_answer_does_not_lose_the_pull():
     schedule({25: 3})
     a, b, c = (ev(i, "2026-12-25T22:00:00Z") for i in "abc")

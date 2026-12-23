@@ -232,7 +232,8 @@ def gather(now, repo, token, get=fetch, nap=time.sleep):
         done = {"bad": True}
     slate = dict(done.get("slates") or {})
     today = now.astimezone(ET).date()
-    for d in (str(today + timedelta(days=n)) for n in (-1, 0, 1)):
+    # yesterday to tomorrow every time; the two nights before only when we've never heard of them (the first run)
+    for d in [d for n in (-3, -2, -1, 0, 1) if (d := str(today + timedelta(days=n))) and (n >= -1 or d not in slate)]:
         try:
             g = espn_games(json.loads(get(SCORES + d.replace("-", ""), {"User-Agent": UA})))
         except Exception as e:  # noqa: BLE001

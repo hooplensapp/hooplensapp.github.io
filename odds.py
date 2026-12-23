@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 
 import pandas as pd
 import requests
@@ -69,15 +70,19 @@ def api_key() -> str:
 
 
 def _get(url, params):
-    try:
-        r = requests.get(url, params=params, timeout=30)
-    except requests.RequestException as e:   # its own message holds the URL, and the URL holds the key
-        raise requests.ConnectionError(f"The Odds API can't be reached ({type(e).__name__})") from None
+    for wait in (2, 5, 0):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+        except requests.RequestException as e:   # its own message holds the URL, and the URL holds the key
+            raise requests.ConnectionError(f"The Odds API can't be reached ({type(e).__name__})") from None
+        if r.status_code != 429 or not wait:
+            break
+        time.sleep(wait)    # asked too fast (free): not the same as out of credits, which would end the day's pulls
     txt = r.text.lower() if r.status_code >= 400 else ""
     if r.status_code in (400, 401, 403) and "bookmaker" in txt:   # it doesn't know, or won't sell us, a book on the list
         return None, r.headers
-    if r.status_code in (401, 429):
-        if "quota" in txt or "credits" in txt or "usage" in txt or r.status_code == 429:
+    if r.status_code == 401 or "out_of_usage" in txt:
+        if "quota" in txt or "credits" in txt or "usage" in txt:
             raise SystemExit("The Odds API says this month's credits are used up - skipping the pull "
                              "(projections only until the 1st).")
         raise SystemExit("The Odds API rejected the key (401). Check odds_key.txt.")
@@ -171,7 +176,10 @@ def _odds_for(events, markets_of, books, key):
             print(f"  one game skipped: {err}")
             continue
         left = hdr.get("x-requests-remaining", left)
-        rows += parse_event(js, books) if js else []
+        try:
+            rows += parse_event(js, books) if js else []
+        except Exception as err:  # noqa: BLE001 - one odd answer must not lose the games already paid for
+            print(f"  one game's answer couldn't be read: {type(err).__name__} {err}")
     df = pd.DataFrame(rows, columns=LINE_COLS)
     df["pulled_at"] = df["books_at"] = stamp_et()
     if len(df):
