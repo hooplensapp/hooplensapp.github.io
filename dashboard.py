@@ -228,6 +228,7 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
                 tuning=load_tuning())
 
 
+TOO_GOOD = 0.60   # the books' own chance on our side from which a line is "check the news", not a pick (HOT in the app)
 MAX_EDGE = 0.15   # an edge above this is a "check the news" flag, not a pick (same cap as load_record and the app)
 
 
@@ -253,6 +254,8 @@ def card_picks(date):
             print("tracker.official_card failed, reading the log instead:", e)
     num = lambda c: pd.to_numeric(d[c], errors="coerce") if c in d else pd.Series(np.nan, index=d.index)  # noqa: E731
     d = d.assign(edge=num("edge"), pick_prob=num("pick_prob"), line=num("line"), nb=num("nb"))
+    side = np.where(d["pick"] == "OVER", num("p_market"), 1 - num("p_market"))
+    d = d[d["nb"].isna() | ~(side >= TOO_GOOD)]   # rows from before Dec 23 (no nb) keep the rule they were logged under
     d = d[(d["edge"] >= tracker.PLAY_EDGE) & (d["edge"] <= MAX_EDGE) & (d["nb"].isna() | (d["nb"] >= 2)) & ~d["pp_type"].isin(tracker.ALT_TYPES)]
     d = d.sort_values(["dfs", "edge"], ascending=False)
     at = pd.to_datetime(d["logged_at"], errors="coerce").dt.strftime("%H:%M") if "logged_at" in d else pd.Series(None, index=d.index)

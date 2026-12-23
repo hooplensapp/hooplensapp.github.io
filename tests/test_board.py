@@ -99,10 +99,10 @@ def test_app_reaches_the_same_pick_as_the_tracker():
     disp = json.loads((HERE / "fixtures" / "disp.json").read_text())
     rows, want = [], []
     from model import prob_over
-    for s, mu, line, mins, pc, nb in (("RA", 7.6, 8.5, 28.0, .40, 8), ("RA", 7.6, 8.5, 28.0, .40, 1), ("PTS", 14.8, 14.5, 25.1, .568, 6),
-                                      ("AST", 4.4, 4.0, 30.0, .60, 3), ("FG3M", 1.2, 1.5, 33.0, .5, 0), ("FPTS", 30.0, 28.5, 33.0, .5, 5)):
+    for s, mu, line, mins, pc, nb in (("RA", 7.6, 8.5, 28.0, .41, 8), ("RA", 7.6, 8.5, 28.0, .41, 1), ("PTS", 14.8, 14.5, 25.1, .568, 6),
+                                      ("AST", 4.4, 4.0, 30.0, .595, 3), ("FG3M", 1.2, 1.5, 33.0, .5, 0), ("FPTS", 30.0, 28.5, 33.0, .5, 5), ("RA", 7.6, 9.5, 28.0, .39, 8)):
         side, prob, edge, *_ = tracker.make_pick(float(prob_over(disp[s], mu, line, mins)), dfs=True, w=.15, pm=pc)
-        play = bool(tracker.PLAY_EDGE <= edge <= dashboard.MAX_EDGE and nb >= 2)
+        play = bool(tracker.PLAY_EDGE <= edge <= dashboard.MAX_EDGE and nb >= 2 and max(pc, 1 - pc) < dashboard.TOO_GOOD)
         want.append([side, round(prob, 5), round(edge, 5), play])
         rows.append(dict(s=s, mu=mu, L=line, mins=mins, b=dict(line=line, dfs=True, pc=pc if nb else None, nb=nb)))
     code = ("const D={disp:IN.disp,blend:.15,ppbe:{standard:.542}},S={mode:'dfs'},CAP=.15;" + cut("function erf(x)", "/* ---------- rows: every line")
@@ -112,7 +112,7 @@ def test_app_reaches_the_same_pick_as_the_tracker():
     got = js(code, dict(disp=disp, rows=rows))
     for g, w in zip(got, want):
         assert g[0] == w[0] and g[3] == w[3] and abs(g[1] - w[1]) < 2e-5 and abs(g[2] - w[2]) < 2e-5, (g, w)
-    assert [w[3] for w in want] == [True, False, False, True, False, False]
+    assert [w[3] for w in want] == [True, False, False, True, False, False, False]   # the last one is too good to be true
 
 
 @pytest.fixture

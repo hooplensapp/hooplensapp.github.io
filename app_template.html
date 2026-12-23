@@ -366,6 +366,7 @@ nav.tabs button{font-size:12px;gap:4px}
 .gl{border:1px solid var(--ln);border-radius:18px;background:var(--s1);overflow:hidden;margin-bottom:12px}
 .gr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:12px;align-items:center;padding:14px}.gr+.gr{border-top:1px solid var(--ln)}.gr .nmb::after{border-radius:0}
 .gm{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.gb{font-size:13.5px;color:var(--tx)}
+.gh{padding:14px;border-top:1px solid var(--ln);background:rgba(255,200,87,.07);color:var(--soft);font-size:13.5px;line-height:1.45}.gh:first-child{border-top:0}.gh b{display:block;color:var(--y);font:700 15px var(--d);margin-bottom:3px}.gh+.gr{border-top:1px solid var(--ln)}
 .gc{text-align:right;white-space:nowrap}.gc b{display:block;font:800 22px/1 var(--d);color:var(--mu)}.gc.ok b{color:var(--tx)}.gc span{display:block;font-size:12px;color:var(--mu);margin-top:4px}
 /* filter + guide */
 .fgrp h3{font:700 13px var(--d);color:var(--mu);margin:0 0 8px}.fos.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.fos.g3 .fo,.fos.g2 .fo{min-height:48px;justify-content:center}.fo span{font-size:13px}.seg.mini button{min-height:44px}.fmore summary{min-height:44px;display:flex;align-items:center;gap:6px;padding:0}
@@ -440,10 +441,11 @@ const short=s=>s==='FG3M'?'3PM':s;
 const T=D.tuning||{},TS=T.stats||{};
 const stState=s=>(TS[s]||{}).status,isMuted=s=>stState(s)==='muted';
 const bgap=(b,side)=>b&&b.dfs&&!b.type&&b.rl!=null&&b.line!=null?Math.round((side==='OVER'?b.rl-b.line:b.line-b.rl)*10)/10:null;  // books' line vs PrizePicks', + = on our side
-const eff=r=>r.b&&!hasMkt(r.b)?Math.min(r.k.edge,-.0001):thin(r.b)?Math.min(r.k.edge,PLAY-.0001):r.k.edge;  // the edge a line may rank on: no sportsbook = a Pass, one sportsbook = a Lean at most
+const eff=r=>r.b&&!hasMkt(r.b)?Math.min(r.k.edge,-.0001):tooGood(r.k,r.b)?Math.min(r.k.edge,0):thin(r.b)?Math.min(r.k.edge,PLAY-.0001):r.k.edge;  // the edge a line may rank on: no sportsbook = a Pass, one sportsbook = a Lean at most, too good to be true = after the Leans
 const rankRow=r=>{const g=bgap(r.b,r.k.side);return rankKey({edge:eff(r),prob:r.k.prob})+(T.gap_boost&&g>0?T.gap_boost*Math.min(3,g):0)-(isMuted(r.s||S.stat)?10:0)-(T.min_edge>PLAY&&r.k.edge<T.min_edge?5:0)};
 const bkn=n=>({DraftKings:'DK',FanDuel:'FD','Hard Rock Bet':'Hard Rock',BetMGM:'MGM',PrizePicks:'PrizePicks'})[n]||n;
-const BOOKN={DK:'DraftKings',FD:'FanDuel',MGM:'BetMGM',CZR:'Caesars',TSB:'theScore Bet',FAN:'Fanatics',HR:'Hard Rock Bet',BR:'BetRivers',BOV:'Bovada'},bookName=c=>BOOKN[c]||c;
+const BOOKN={DK:'DraftKings',FD:'FanDuel',MGM:'BetMGM',CZR:'Caesars',TSB:'theScore Bet',FAN:'Fanatics',HR:'Hard Rock Bet',BR:'BetRivers',BOV:'Bovada',BOL:'BetOnline',PIN:'Pinnacle',NOV:'Novig'},bookName=c=>BOOKN[c]||c;
+const fairOnly=c=>/^(BOL|PIN|NOV)$/.test(c);   // sharp books used for the fair price only: never offered as a place to bet
 /* ---------- clock: which night is this board for, and what has started ----------
  Tip-offs (D.tips) are UTC and shown in the reader's own time. The slate date and "Lines from ..." are Eastern.
  ?at=2026-12-22T18:00-05:00 shows the board as it looks at that moment (to check it, or to film an old one). */
@@ -482,6 +484,9 @@ const mktPP=(b,s,mins)=>b.rl==null?.5:shiftP(s,b.rl,mkt({over:b.ro,under:b.ru}),
    fl = their fair line, bk = each book's quote. Older files have one book, read with the maths above. */
 const nBooks=b=>!b?null:b.nb!=null?+b.nb:Array.isArray(b.bk)?b.bk.length:null;   // null = an older file that doesn't say
 const thin=b=>{const n=nBooks(b);return n!=null&&n<2};                            // one book's opinion is a Lean at most
+/* a standard line the books put at 60%+ is usually stale or missing news, not a gift: in our test on past lines gaps that big won about half the time */
+const HOT=.6,HOTWHY='In our test on past lines, gaps this big won only about half the time.';
+const tooGood=(k,b)=>!!b&&!b.type&&k.market!=null&&k.market>=HOT&&(b.dfs||k.edge>=PLAY);   // a 62% favorite at a sportsbook is only odd if it also looks like value
 const hasMkt=b=>!!b&&(b.pc!=null||(b.dfs?b.rl!=null:b.over!=null||b.under!=null));
 const fair=(b,s,mins)=>b.pc!=null?b.pc:b.dfs?mktPP(b,s,mins):mkt(b);
 function pick(p,s,L,m){const mins=p.proj.MIN,po=pOver(s,p.proj[s],L,mins),b0=src(p,s,m),b=b0&&b0.line===L?b0:null;
@@ -503,7 +508,7 @@ function mvChip(b,side){const m=b&&b.mv;if(!m||Math.abs(m.dp)<.01)return null;co
 /* ---------- the official picks: what was logged before tip-off and gets graded (payload `card`) ----------
  The list, the headline count and the record all come from the log. Only when there is no log yet are the picks worked out here. */
 const isPlay=e=>e.edge>=PLAY&&e.edge<=CAP&&(e.nb==null||e.nb>=2);   // tracker.play_mask, the rule the record counts by
-const good=r=>r.k.edge>=PLAY&&r.k.edge<=CAP&&hasMkt(r.b)&&!thin(r.b);
+const good=r=>r.k.edge>=PLAY&&r.k.edge<=CAP&&hasMkt(r.b)&&!thin(r.b)&&!tooGood(r.k,r.b);
 let OFF=null;
 function official(){if(OFF)return OFF;
  if(Array.isArray(D.card)){const by=new Map(D.players.map(p=>[p.name,p]));
@@ -516,6 +521,7 @@ const logged=()=>Array.isArray(D.card),inCard=r=>official().some(o=>o.name===r.p
 function drift(o){const {p,s,m,L,side,b}=o;if(!o.logged||!p||started(p))return '';
  if(!b)return m==='dfs'?'PrizePicks isn\'t showing this line right now.':'No sportsbook is showing this line right now.';
  const k=pick(p,s,b.line,m),pr=k.side===side?k.prob:1-k.prob,e=k.side===side?k.edge:pr-(b.dfs?BE0:imp(side==='OVER'?b.over:b.under)),v=e>=PLAY&&!thin(b)?'':e>=0?'a Lean':'a Pass';
+ if(tooGood(k,b))return `${b.line!==L?`Line is now ${b.line}`:'The numbers have moved'}. It looks off, so check the news first.`;
  return b.line!==L?`Line is now ${b.line}${v?`, ${v} at that number`:', still a good pick'}.`:v?`The numbers have moved since. It's ${v} now.`:''}
 const pct=v=>Math.round(v*100)+'%',odd=o=>o==null?'':(o>0?'+':'')+o;
 const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
@@ -541,6 +547,7 @@ const needOf=k=>k.be??(k.prob-k.edge);
 // one verdict a beginner gets at a glance: [label, class, longer reason]
 function verdict(r){const k=r.k,st=r.s||S.stat,e=k.edge;
  if(r.b&&r.b.dfs&&!hasMkt(r.b))return ['Pass','x','No sportsbook line to check it against'];
+ if(tooGood(k,r.b))return ['Check news','w','Looks too good. '+HOTWHY];
  if(e>CAP)return ['Check news','w','The line looks way off, which usually means news we haven\'t seen'];
  if(e>=PLAY)return thin(r.b)?['Lean','l','Only one sportsbook has this line']:isMuted(st)||(T.min_edge>PLAY&&k.edge<T.min_edge)?['Lean','l','Beats the break-even, but this stat hasn\'t been winning for us']:['Good pick','g','Beats the break-even by a clear margin'];
  return e>=0?['Lean','l','Only just beats the break-even']:['Pass','x','Doesn\'t beat the break-even']}
@@ -550,7 +557,7 @@ const booksTxt=n=>n==null?'Sportsbooks':n===1?'1 sportsbook':`${n} sportsbooks`;
 function plainChips(r){const {p,k,L,b}=r,s=r.s||S.stat,c=p.ctx||{},over=k.side!=='UNDER',alt=b&&b.type,pos=[],neg=[],neu=[],v=verdict(r),n=nBooks(b);
  const add=(t,good)=>(good?pos:neg).push([t,good]);
  if(p.status)neg.push([`${p.status}, check before you play`,false]);
- if(v[1]==='w')neg.push(['Line looks off, check the news',false]);
+ if(v[1]==='w')neg.unshift(['Looks too good, check the news',false]);
  if(b&&b.dfs&&!hasMkt(b))neu.push(['No sportsbook line to compare','mk']);else if(n===1)neg.push(['Only one sportsbook has this line',false]);
  if(b&&b.dfs&&!alt&&b.rl!=null&&n!==1){if(b.rl!==b.line)add(`${booksTxt(n)} say ${b.rl}`,(over?b.rl-b.line:b.line-b.rl)>0);
   else if(k.market!=null&&Math.abs(k.market-.5)>=.03)add(k.market>.5?'Sportsbooks lean this way':'Sportsbooks lean the other way',k.market>.5)}
@@ -567,7 +574,7 @@ function plainChips(r){const {p,k,L,b}=r,s=r.s||S.stat,c=p.ctx||{},over=k.side!=
  const lg=b&&!alt&&D.logged?D.logged[`${p.name}|${s}|${b.dfs?'pp':'book'}`]:null;if(lg&&lg.line!==L)neu.push([`Was ${lg.line} earlier`,'mk']);
  if(v[1]==='g'&&r.m&&!alt&&logged()&&!inCard(r))neu.push(['Not in the logged picks','mk']);
  const out=(neg.length?[pos[0],neg[0]].filter(Boolean):pos.slice(0,2)).slice(0,neu.length?1:2).concat(neu.slice(0,neg.length||pos.length?1:2));
- if(b&&!b.dfs){const o=over?b.over:b.under,bk=over?b.obk:b.ubk;if(o!=null)out.unshift([`${odd(o)} at ${bk?bookName(bk):b.book}`,'mk'])}   // the best price and who has it
+ if(b&&!b.dfs){const o=over?b.over:b.under,bk=over?b.obk:b.ubk;if(o!=null&&!fairOnly(bk))out.unshift([`${odd(o)} at ${bk?bookName(bk):b.book}`,'mk'])}   // the best price and who has it
  return out}
 /* plain-English reason for a pick, built only from the data on the card. The price comes first: that is where the edge is */
 function explain(p,s,L,side,b){const over=side!=='UNDER',c=p.ctx||{},mu=p.proj[s],out=[],risk=[],n=nBooks(b),r1=x=>Math.round(x*10)/10;
@@ -576,7 +583,7 @@ function explain(p,s,L,side,b){const over=side!=='UNDER',c=p.ctx||{},mu=p.proj[s
   if(gp>0)out.push(`${who} ${one?'has':'have'} this at ${b.rl}, ${gp} ${over?'higher':'lower'}.`);
   else if(gp<0)risk.push(`${one?who:who[0].toLowerCase()+who.slice(1)} ${one?'is':'are'} at ${b.rl}`);
   else if(b.line===L&&(over?f:1-f)>=.53)out.push(`${who} ${one?'has':'have'} the same line and ${one?'prices':'price'} ${over?'More':'Less'} as the likelier side.`)}
- else if(b&&!b.dfs){const o=over?b.over:b.under,bk=over?b.obk:b.ubk;if(o!=null)out.push(`${odd(o)} at ${bk?bookName(bk):b.book} is ${n>1?`the best price of ${n} sportsbooks`:'the price'}.`)}
+ else if(b&&!b.dfs){const o=over?b.over:b.under,bk=over?b.obk:b.ubk;if(o!=null&&!fairOnly(bk))out.push(`${odd(o)} at ${bk?bookName(bk):b.book} is ${n>1?`the best price of ${n} sportsbooks`:'the price'}.`)}
  if(mu!=null){if((mu>L)===over)out.push(`Our projection is ${mu.toFixed(1)}.`);else risk.push(`our own projection is ${mu.toFixed(1)}`)}
  const g=(p.games||[]).filter(x=>x[s]!=null).slice(-10);if(g.length>=5){const h=g.filter(x=>over?x[s]>L:x[s]<L).length;if(h>=6)out.push(`${over?'Over':'Under'} ${L} in ${h} of the last ${g.length}.`);else if(h<=3)risk.push(`${over?'over':'under'} ${L} in only ${h} of the last ${g.length}`)}
  const wo=p.wo&&p.wo.m?p.wo.m.find(m=>m.out):null;
@@ -610,11 +617,13 @@ function openHow(){sheetKind='how';store.set('hello',1);const be=pct(BE0),alt=al
  $('#sheetin').innerHTML=`<div class="grab"></div><div class="ph"><div><h2>How it works</h2></div><button class="x" id="sx" aria-label="Close" style="margin-left:auto">×</button></div>
  <dl class="how"><dt>The pick</dt><dd>More or Less, and the line to take it at. That is the whole bet.</dd>
  <dt>Chance to hit</dt><dd>${W>=.005?`Mostly what the sportsbooks' own prices say about that exact line, with ${pct(W)} of the weight on our projection.`:`What the sportsbooks' own prices say about that exact line. Our projection is there for context.`} A normal PrizePicks pick needs <b>${be}</b> to break even.</dd>
- <dt><span class="vd g">Good pick</span></dt><dd>${pct(BE0+PLAY)} or better, with at least two sportsbooks behind the price.</dd>
+ <dt><span class="vd g">Good pick</span></dt><dd>From ${pct(BE0+PLAY)} up to ${pct(HOT)} on a PrizePicks line, with at least two sportsbooks behind the price.</dd>
  <dt><span class="vd l">Lean</span></dt><dd>Just over what it needs, or only one sportsbook has the line. Worth a look, not a strong play.</dd>
  <dt><span class="vd x">Pass</span></dt><dd>Under what it needs. On most nights most lines are a Pass.</dd>
+ <dt><span class="vd w">Check news</span></dt><dd>Looks too good. ${HOTWHY} It can mean news one side hasn't priced in yet.</dd>
  <dt>Daily picks</dt><dd>Good picks are logged before tip-off at the line and chance shown, then graded against the box score. Wins and losses both stay in Record.</dd>
  <dt>Line gaps</dt><dd>PrizePicks lines that are off from what the sportsbooks say. This is where most of our picks come from.</dd>
+ <dt>How good is this, really?</dt><dd>On three seasons of past points lines, picks at our bar won <b>54.8%</b> (likely range 52% to 58%) when the prices said 58.4%. Break-even is 54.2%. So any edge is small and not proven. That test compared sportsbooks with each other, not PrizePicks.</dd>
  ${alt?`<dt>Goblins and demons</dt><dd>Easier or harder lines that pay differently, so each has its own number to beat. Find them under Filter.</dd>`:''}</dl>
  <p class="disc">Estimates, not guarantees. 21+. Not affiliated with PrizePicks. Gambling problem? Call 1-800-GAMBLER.</p>`;
  $('#sx').onclick=closeSheet;openPane()}
@@ -676,9 +685,9 @@ function dailyRow(o){const {p,s,m,L,side,b}=o,d=drift(o),st=p&&started(p),k=side
  ${p?`<p class="dw">${esc(explain(p,s,L,side,b))}</p>`:''}${d?`<p class="dd">${esc(d)}</p>`:''}</div></article>`}
 function dailyHTML(off){if(MODES[0][0]==='proj'||!D.players.length)return '';
  off=[...off].sort((a,b)=>C.ph!=='past'&&!!a.p&&!!b.p?started(a.p)-started(b.p):0);
- const past=C.ph==='past',at=[...new Set(off.map(o=>o.at).filter(Boolean))].map(hmET),n=off.length,vis=S.pro?(S.allp?n:5):FREE,more=n-Math.min(n,vis),gaps=gapRows().filter(r=>r.ch>=BE0).length;
+ const past=C.ph==='past',at=[...new Set(off.map(o=>o.at).filter(Boolean))].map(hmET),n=off.length,vis=S.pro?(S.allp?n:5):FREE,more=n-Math.min(n,vis),gaps=gapRows().filter(r=>r.ch>=BE0&&!r.hot).length;
  const title=past?`Picks from ${C.day}`:'Daily picks';
- if(!n)return `<section class="daily none" aria-labelledby="dpt"><h2 id="dpt">${title}</h2><p class="dw">${past?'No line cleared the bar that day, so nothing went on the record.':`A PrizePicks pick needs a ${pct(BE0+PLAY)} chance or better, with at least two sportsbooks behind the price. ${logged()&&poolRows().some(good)?`Nothing got there when ${C.word==='tonight'||C.word==='today'?C.word+'\'s':'these'} lines were logged. The numbers have moved since, but later changes don't go on the record.`:`Nothing gets there ${C.word}, so nothing goes on the record.`}`}</p>${!past&&gaps?`<button class="btn" data-go="gaps" type="button">See ${gaps} line gap${gaps===1?'':'s'}</button>`:''}</section>`;
+ if(!n)return `<section class="daily none" aria-labelledby="dpt"><h2 id="dpt">${title}</h2><p class="dw">${past?'No line cleared the bar that day, so nothing went on the record.':`A PrizePicks pick needs at least a ${pct(BE0+PLAY)} chance, with at least two sportsbooks behind the price. ${logged()&&poolRows().some(good)?`Nothing got there when ${C.word==='tonight'||C.word==='today'?C.word+'\'s':'these'} lines were logged. The numbers have moved since, but later changes don't go on the record.`:`Nothing gets there ${C.word}, so nothing goes on the record.`}`}</p>${!past&&gaps?`<button class="btn" data-go="gaps" type="button">See ${gaps} line gap${gaps===1?'':'s'}</button>`:''}</section>`;
  return `<section class="daily" aria-labelledby="dpt"><h2 id="dpt">${title}</h2><p class="dsub">${at.length?`Logged ${at.length>2?`between ${at[0]} and ${at[at.length-1]}`:at.join(' and ')}. `:''}${past?'Results are in Record.':off[0].logged?'Graded in Record, win or lose.':'Logged before tip-off and graded in Record, win or lose.'}</p>
  ${off.slice(0,vis).map((o,i)=>(o.m!=='dfs'&&off[0].m==='dfs'&&(!i||off[i-1].m==='dfs')&&!C.on?'<h3 class="dg">At sportsbooks</h3>':'')+dailyRow(o)).join('')}
  ${more?`<button class="btn dmore" type="button" ${S.pro?'data-allp':'data-pro'}>${S.pro?`Show ${more} more`:`${more} more with Pro`}</button>`:''}
@@ -746,20 +755,20 @@ function drawList(){const box=$('#list');if(!box)return;const qt=qTokens(S.q),hi
  <div id="lo"></div>${rest.length?lockHTML(rest,boardCard,rest.length,qt.length?`match${rest.length>1?'es':''}`:`line${rest.length>1?'s':''} ${C.word}`):''}${others.length?`<div class="sec">No line ${C.word}<span>projection only</span></div>${others.map(otherCard).join('')}`:''}`;
  const mark=open.length&&gone.length&&C.ph!=='past'?gone[0]:null;feed($('#lo'),open.concat(gone),r=>(r===mark?'<div class="sec">Already started</div>':'')+boardCard(r))}
 /* ---------- line gaps: PrizePicks lines that are off from the sportsbooks. Prices only: our model has no say here ---------- */
-function gapRows(){return RC.gaps||(RC.gaps=rowsOf('dfs').filter(r=>hasMkt(r.b)).map(r=>{const o=fair(r.b,r.s,r.p.proj.MIN),side=o>=.5?'OVER':'UNDER';return {p:r.p,s:r.s,b:r.b,L:r.L,m:'dfs',side,ch:Math.max(o,1-o)}}).sort((a,b)=>thin(a.b)-thin(b.b)||b.ch-a.ch))}
+function gapRows(){return RC.gaps||(RC.gaps=rowsOf('dfs').filter(r=>hasMkt(r.b)).map(r=>{const o=fair(r.b,r.s,r.p.proj.MIN),side=o>=.5?'OVER':'UNDER';const ch=Math.max(o,1-o);return {p:r.p,s:r.s,b:r.b,L:r.L,m:'dfs',side,ch,hot:ch>=HOT}}).sort((a,b)=>a.hot-b.hot||thin(a.b)-thin(b.b)||b.ch-a.ch))}
 const booksAt=b=>{const n=nBooks(b),ln=b.rl??b.fl;return n==null?`${b.rb||'Books'}: ${ln}`:n===1?`${b.bk?bookName(b.bk[0][0]):b.rb||'One book'}: ${ln} (only book)`:`Books: ${ln} (${n} books)`};
 function gapRow(r){const {p,s,b,L,side,ch}=r,st=started(p),k=side==='OVER'?'o':'u',c=callTxt(side,L,s,'dfs');
  return `<article class="gr${st?' st':''}" data-open="${p.id}" data-st="${s}" data-src="dfs"><div class="gm"><button class="nmb" type="button" aria-label="${esc(p.name)}, ${esc(c)}, fair chance ${pct(ch)}">${esc(p.name)}</button><span class="pvc ${k}">${sideW(side,'dfs')} ${L} <small>${esc(LAB[s]||s)}</small></span><span class="gb">${esc(booksAt(b))}${b.rl===L?`, leaning ${side==='OVER'?'More':'Less'}`:''}</span><span class="sub">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${tipTxt(p)?`<span class="tt">${tipTxt(p)}</span>`:''}</span></div>
  <div class="gc${ch>=BE0?' ok':''}"><b>${pct(ch)}</b><span>needs ${pct(BE0)}</span></div>${st?'<span></span>':addHTML(p,s,L,side,'dfs')}</article>`}
-function gaps(){const past=C.ph==='past',all=gapRows(),live=all.filter(r=>past||!started(r.p)),top=live.filter(r=>r.ch>=BE0),few=top.length?top:live.slice(0,5),G=D.gap_rec,has=MODES[0][0]==='dfs';
+function gaps(){const past=C.ph==='past',all=gapRows(),live=all.filter(r=>past||!started(r.p)),ok=live.filter(r=>!r.hot),hot=live.filter(r=>r.hot),top=ok.filter(r=>r.ch>=BE0),few=(top.length?top:ok.slice(0,5)).concat(hot),G=D.gap_rec,has=MODES[0][0]==='dfs';
  const h=!has||!all.length?`No line gaps ${past?'to show':'yet'}`:past?`Line gaps from ${C.day}`:top.length?`<em>${top.length}</em> line gap${top.length===1?'':'s'} ${C.word}`:C.done?'Tonight\'s games have started':`No real line gaps ${C.word}`;
- const free=S.pro?few:few.slice(0,FREE),rest=few.slice(free.length);
+ const free=S.pro?few:few.slice(0,FREE),rest=few.slice(free.length),hotNote=`<div class="gh"><b>Too big to trust</b>${HOTWHY} Check the news before you touch these.</div>`;
  app.innerHTML=`<section class="hd"><h1>${h}</h1><p>${!has||!all.length?'Gaps show up here once PrizePicks and the sportsbooks have both posted their lines.':`Where PrizePicks is off from the sportsbooks. The % is the chance the books' own prices give that side.`}</p></section>
- ${has&&all.length?`<p class="gnote">A gap is a reason to look, not a guarantee, and lines move. ${past?'':'Check the number in your app first. '}${G&&G.n?`Since ${nice(G.since).replace(/^\w+ /,'')}, ${G.w} of ${G.n} have hit (${pct(G.w/G.n)}). They need ${pct(BE0)}.`:''}</p>`:''}
- ${few.length&&!top.length?`<p class="cap">Nothing reaches ${pct(BE0)}. These are the closest.</p>`:''}
+ ${has&&all.length?`<p class="gnote">A gap is a reason to look, not a guarantee, and lines move. A bigger gap isn't a better pick. ${past?'':'Check the number in your app first. '}${G&&G.n?`Since ${nice(G.since).replace(/^\w+ /,'')}, ${G.w} of ${G.n} have hit (${pct(G.w/G.n)}). They need ${pct(BE0)}.`:''}</p>`:''}
+ ${ok.length&&!top.length?`<p class="cap">Nothing reaches ${pct(BE0)}. These are the closest.</p>`:''}
  ${free.length?'<div class="gl" id="gl"></div>':''}${rest.length?lockHTML(rest,gapRow,rest.length,`line gap${rest.length>1?'s':''} ${past?'':C.word}`).replace('class="locked"','class="locked gl"'):''}
  <p class="disc">21+. Estimates from sportsbook prices, not guarantees. Not affiliated with PrizePicks or any sportsbook. Gambling problem? Call 1-800-GAMBLER.</p>`;
- if(free.length)feed($('#gl'),free,gapRow)}
+ if(free.length)feed($('#gl'),free,r=>(r===free.find(x=>x.hot)?hotNote:'')+gapRow(r))}
 /* one click handler for the board and the line gaps (rows are added while you scroll) */
 app.addEventListener('click',e=>{if(S.tab==='record')return;const t=e.target,q=s=>t.closest(s);let b;
  if(b=q('[data-fav]')){togFav(+b.dataset.fav);const id=b.dataset.fav;drawList();app.querySelectorAll(`[data-fav="${id}"]`).forEach(x=>{const on=isFav(+id);x.classList.toggle('on',on);x.textContent=on?'★':'☆';x.setAttribute('aria-pressed',on)});const f=!b.isConnected&&app.querySelector(`#list [data-fav="${id}"]`);if(f)f.focus({preventScroll:true});return}
