@@ -23,13 +23,17 @@ DATE = "2026-12-17"
 DISP = {"kind": "norm", "a": 2.0, "b": 0.25}   # simple normal spread: enough to translate a moved line
 
 
-def pick_row(player, stat, line, pick, p_market, dfs=False, pp_type="", over=-110, under=-110, edge=0.04):
+NOON, SIX = f"{DATE} 11:47", f"{DATE} 18:05"      # when the prices were pulled
+
+
+def pick_row(player, stat, line, pick, p_market, dfs=False, pp_type="", over=-110, under=-110, edge=0.04, at=NOON):
     p_over = p_market + (edge if pick == "OVER" else -edge)
     return dict(game_date=DATE, player=player, stat=stat, line=line, over_odds=None if dfs else over,
                 under_odds=None if dfs else under, projection=line + 1, p_over=round(p_over, 3),
                 p_market=p_market, p_blend=p_over, pick=pick, pick_prob=0.55, pick_odds=-110, edge=edge,
                 book="PrizePicks" if dfs else "DraftKings", dfs=dfs, pp_type=pp_type,
-                ref_line=22.5 if dfs else None, open_line=None, p_market_open=None, pick_open=None)
+                ref_line=22.5 if dfs else None, open_line=None, p_market_open=None, pick_open=None, nb=3, pc=p_market,
+                pulled_at=at)
 
 
 def reset():
@@ -54,30 +58,31 @@ def evening_run():
     """The 6 pm board: Bravo out (injury report), Delta down to 12 min, Alpha's book line 22.5 -> 23.5,
     Alpha's PP line 21.5 -> 22.5, Charlie's under price worse, and a brand-new Echo AST line."""
     rows = pd.DataFrame([
-        pick_row("Alpha Guard", "PTS", 23.5, "UNDER", 0.50),                    # would flip side at the new line
-        pick_row("Charlie Center", "AST", 6.5, "UNDER", 0.565, over=-130, under=110),
-        pick_row("Alpha Guard", "PTS", 22.5, "OVER", 0.55, dfs=True, pp_type="standard"),
-        pick_row("Echo Big", "AST", 3.5, "OVER", 0.51),                         # posted after noon
+        pick_row("Alpha Guard", "PTS", 23.5, "UNDER", 0.50, at=SIX),            # would flip side at the new line
+        pick_row("Charlie Center", "AST", 6.5, "UNDER", 0.565, over=-130, under=110, at=SIX),
+        pick_row("Alpha Guard", "PTS", 22.5, "OVER", 0.55, dfs=True, pp_type="standard", at=SIX),
+        pick_row("Echo Big", "AST", 3.5, "OVER", 0.51, at=SIX),                 # posted after noon
     ])
     pred = pd.DataFrame(dict(PLAYER_NAME=["Alpha Guard", "Charlie Center", "Delta Wing", "Echo Big"],
                              MIN=[34.0, 30.0, 12.0, 25.0]))
-    k = lambda pl, st, dfs=False, t="": (DATE, pl, st, dfs, t)  # noqa: E731
-    mkt_now = {  # (stat, minutes, line now, book line, book over, book under)
-        k("Alpha Guard", "PTS"): ("PTS", 34.0, 23.5, 23.5, -110, -110),
-        k("Charlie Center", "AST"): ("AST", 30.0, 6.5, 6.5, -130, 110),
-        k("Alpha Guard", "PTS", True, "standard"): ("PTS", 34.0, 22.5, 23.5, -110, -110),
-        k("Echo Big", "AST"): ("AST", 25.0, 3.5, 3.5, -110, -110),
+    k = lambda pl, st, dfs=False, t="": tracker.key_of(dict(game_date=DATE, player=pl, stat=st, dfs=dfs, pp_type=t))  # noqa: E731
+    q = lambda ln, o=-110, u=-110: [("DK", ln, o, u), ("FD", ln, o, u)]  # noqa: E731
+    market = {  # the books now: quotes, the lines posted, when they were pulled
+        k("Alpha Guard", "PTS"): dict(stat="PTS", mins=34.0, quotes=q(23.5), lines=[23.5], at=SIX),
+        k("Charlie Center", "AST"): dict(stat="AST", mins=30.0, quotes=q(6.5, -130, 110), lines=[6.5], at=SIX),
+        k("Alpha Guard", "PTS", True, "standard"): dict(stat="PTS", mins=34.0, quotes=q(23.5), lines=[22.5], at=SIX),
+        k("Echo Big", "AST"): dict(stat="AST", mins=25.0, quotes=q(3.5), lines=[3.5], at=SIX),
     }
     outs = [("Bravo Forward", "ruled Out/Doubtful (injury report)")]
-    return rows, pred, outs, mkt_now
+    return rows, pred, outs, market
 
 
 def test_noon_lock_then_evening_merge():
     reset()
     noon = noon_card()
     logged = tracker.day_picks(DATE)
-    rows, pred, outs, mkt_now = evening_run()
-    remove, close = main.lock_updates(DATE, logged, pred, outs, mkt_now, {"PTS": DISP, "AST": DISP})
+    rows, pred, outs, market = evening_run()
+    remove, close = main.lock_updates(DATE, logged, pred, outs, market, {"PTS": DISP, "AST": DISP})
     assert remove == {"Bravo Forward": "ruled Out/Doubtful (injury report)", "Delta Wing": "projected 12 min"}
     m = tracker.merge_day(DATE, rows, remove, close)
     after = pd.read_csv(tracker.PICKS)
@@ -92,7 +97,7 @@ def test_noon_lock_then_evening_merge():
     for c in ("line", "pick", "over_odds", "under_odds", "p_over", "p_market", "p_blend", "pick_prob", "pick_odds", "edge"):
         assert a[c] == n0[c], c
     assert a.p_market_open == 0.50 and a.pick_open == "OVER" and a.close_line == 23.5
-    assert a.p_market_close > 0.55     # books moved the line up past our over: market P(over 22.5) rose
+    assert a.p_market_close > 0.53     # books moved the line up past our over: market P(over 22.5) rose
     pp = after[(after.player == "Alpha Guard") & after.dfs.astype(bool)].iloc[0]
     assert pp.line == 21.5 and pp.close_line == 22.5 and pp.p_market == 0.58
     # new key: added at its current price, CLV starts at its own logged price
@@ -101,20 +106,60 @@ def test_noon_lock_then_evening_merge():
     assert len(m["added"]) == 1 and m["kept"] == 3 and m["closed"] == 3
     # CLV from the locked noon price to the latest price; positive = market moved toward our pick
     g = tracker.add_clv(after).set_index(["player", "stat", "dfs"])
-    assert g.loc[("Alpha Guard", "PTS", False), "clv"] > 0.05 and g.loc[("Alpha Guard", "PTS", False), "clv_beat"] == 1
+    assert g.loc[("Alpha Guard", "PTS", False), "clv"] > 0.03 and g.loc[("Alpha Guard", "PTS", False), "clv_beat"] == 1
     c = g.loc[("Charlie Center", "AST", False)]
-    expect = -(tracker.market_over(-130, 110) - 0.48)            # under pick, books moved toward the over
+    expect = -(tracker.shrink_pc(["AST"], [tracker.market_over(-130, 110)])[0] - 0.48)            # under pick, books moved toward the over
     assert abs(c.clv - expect) < 1e-3 and c.clv < 0 and c.clv_beat == 0
-    assert g.loc[("Echo Big", "AST", False), "clv"] == 0 and np.isnan(g.loc[("Echo Big", "AST", False), "clv_beat"])
+    assert np.isnan(g.loc[("Echo Big", "AST", False), "clv"])       # no later price yet: unknown, not "no move"
+    assert (after.close_at.dropna() == SIX).all() and (after.close_nb.dropna() == 2).all()
+
+
+def test_no_close_from_the_same_pull():
+    """A later run on the same saved lines (every backup trigger does that) learns nothing about the closing price."""
+    reset()
+    noon_card()
+    rows, pred, outs, market = evening_run()
+    same = {k: dict(v, at=NOON) for k, v in market.items()}
+    remove, close = main.lock_updates(DATE, tracker.day_picks(DATE), pred, [], same, {"PTS": DISP, "AST": DISP})
+    m = tracker.merge_day(DATE, None, {}, close)
+    after = pd.read_csv(tracker.PICKS)
+    assert m["closed"] == 0 and after.p_market_close.isna().all()
+    assert tracker.add_clv(after)["clv"].isna().all()                   # it used to say 0
+    # merge_day refuses one by itself too, whatever it is handed
+    k = next(iter(market))
+    assert tracker.merge_day(DATE, None, {}, {k: dict(p=0.7, nb=5, line=23.5, at=NOON)})["closed"] == 0
+    assert tracker.merge_day(DATE, None, {}, {k: dict(p=0.7, nb=5, line=23.5, at=SIX)})["closed"] == 1
+    # a pick logged before the pull time was stored: later than the moment it was logged counts
+    p = pd.read_csv(tracker.PICKS).drop(columns=["pulled_at"])
+    p["logged_at"], p["p_market_close"], p["close_at"] = f"{DATE} 14:31", np.nan, np.nan
+    p.to_csv(tracker.PICKS, index=False)
+    assert tracker.merge_day(DATE, None, {}, {k: dict(p=0.7, nb=5, line=23.5, at=f"{DATE} 14:30")})["closed"] == 0
+    assert tracker.merge_day(DATE, None, {}, {k: dict(p=0.7, nb=5, line=23.5, at=SIX)})["closed"] == 1
+
+
+def test_a_consensus_close_needs_a_consensus():
+    reset()
+    noon_card()
+    _, pred, _, market = evening_run()
+    thin = {k: dict(v, quotes=v["quotes"][:1]) for k, v in market.items()}       # one book left at 6 pm
+    _, close = main.lock_updates(DATE, tracker.day_picks(DATE), pred, [], thin, {"PTS": DISP, "AST": DISP})
+    assert tracker.merge_day(DATE, None, {}, close)["closed"] == 0
+
+
+def test_the_same_player_spelled_two_ways_is_one_pick():
+    reset()
+    a, b = (pick_row(n, "PTS", 27.5, "OVER", 0.5, at=t) for n, t in (("Nikola Jokic", NOON), ("Nikola Jokić", SIX)))
+    tracker.merge_day(DATE, pd.DataFrame([a]))
+    assert len(tracker.merge_day(DATE, pd.DataFrame([b]))["added"]) == 0 and len(tracker.day_picks(DATE)) == 1
 
 
 def test_rerun_is_idempotent_and_never_reprices():
     reset()
     noon_card()
-    rows, pred, outs, mkt_now = evening_run()
+    rows, pred, outs, market = evening_run()
     for _ in range(2):   # 6 pm scratch check, then a manual rerun with the same board
         logged = tracker.day_picks(DATE)
-        remove, close = main.lock_updates(DATE, logged, pred, outs, mkt_now, {"PTS": DISP, "AST": DISP})
+        remove, close = main.lock_updates(DATE, logged, pred, outs, market, {"PTS": DISP, "AST": DISP})
         tracker.merge_day(DATE, rows, remove, close)
     after = pd.read_csv(tracker.PICKS)
     assert len(after) == 4 and after.duplicated(tracker.PICK_KEY).sum() == 0

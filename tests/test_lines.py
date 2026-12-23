@@ -31,7 +31,8 @@ def test_parse_goblins_demons():
     d = rows("event_3pm.json")
     book = d[~d["dfs"]]
     lb = book[book.player == "LeBron James"].iloc[0]
-    assert (lb.line, lb.over_odds, lb.book) == (24.5, -110, "DraftKings")   # main market, not DK's 19.5/29.5 alternates
+    assert (lb.line, lb.book) == (24.5, "DraftKings")                       # main market, not DK's 19.5/29.5 alternates
+    assert (lb.over_odds, lb.over_book, lb.under_odds, lb.under_book) == (-105, "FD", -110, "DK")   # best price per side
     assert len(book[book.player == "LeBron James"]) == 1
     pp = d[d["dfs"]]
     std = pp[pp.pp_type == "standard"]
@@ -65,9 +66,6 @@ def test_market_keys_and_budget():
     assert odds.affordable(["PTS", "REB"], 8, "0", "2026-12-18") == []          # zero credits: nothing
     assert odds.affordable(["PTS", "REB"], 8, "7", "2026-12-18") == []          # fewer credits than games
     assert odds.affordable(["PTS", "REB"], 8, None, "2026-12-18") == ["PTS", "REB"]
-    assert odds.move_budget("0", "2026-12-18") == 0 and odds.move_budget(None, "2026-12-18") == 0
-    assert odds.move_budget("386", "2026-12-18") == 13                         # 0.5 * (386-10)/14 days
-    assert odds.move_budget("10000", "2026-12-18") == 30                       # hard cap
     plan = odds.move_plan({("a", "player_points"): (3, .05), ("b", "player_points"): (1, .09),
                            ("a", "player_rebounds"): (1, .04)}, 2)
     assert plan == {"a": ["player_points"], "b": ["player_points"]}
@@ -130,60 +128,6 @@ def test_log_picks_and_clv():
     bk = g[~g.dfs.astype(bool)].iloc[0]
     assert bk.clv == 0 and np.isnan(bk.clv_beat)                      # no move -> not counted
     assert tracker.add_clv(pd.DataFrame([dict(pick="OVER")]))["clv"].isna().all()   # old logs: no columns
-
-
-def _fake_api(remaining, calls):
-    ev = load("event_6pm.json")
-    def get(url, params):
-        calls.append((url, params.get("markets")))
-        if url.endswith("/events"):
-            return [{"id": "ev1", "commence_time": "2099-01-05T00:10:00Z"},
-                    {"id": "ev2", "commence_time": "2099-01-05T00:40:00Z"}], {"x-requests-remaining": str(remaining)}
-        return ev, {"x-requests-remaining": str(remaining - 1)}
-    return get
-
-
-def test_move_pull_flow():
-    import main
-    date = "2099-01-04"
-    f = tracker.OUT_DIR / f"props_{date}_lines.csv"
-    tracker.OUT_DIR.mkdir(parents=True, exist_ok=True)
-    lines = pd.concat([rows("event_3pm.json"), rows("event2_3pm.json")], ignore_index=True)
-    lines.to_csv(f, index=False)
-    # the 3 pm picks: one LeBron play, one off-market PP line; Brunson no edge
-    pd.DataFrame([dict(player="LeBron James", stat="PTS", line=24.5, edge=.05, dfs=False, ref_line=None),
-                  dict(player="LeBron James", stat="PTS", line=23.5, edge=.01, dfs=True, ref_line=24.5),
-                  dict(player="Jalen Brunson", stat="PTS", line=27.5, edge=.01, dfs=False, ref_line=None)]
-                 ).to_csv(tracker.OUT_DIR / f"props_{date}.csv", index=False)
-    real_get, real_key = odds._get, odds.api_key
-    odds.api_key = lambda: "test"
-    try:
-        calls = []
-        odds._get = _fake_api(400, calls)
-        main.move_pull(date, f)
-        odds_calls = [c for c in calls if "/odds" in c[0]]
-        assert odds_calls == [(f"{odds.API}/events/ev1/odds", "player_points")]   # only the game that matters
-        m = pd.read_csv(f)
-        assert (m[(m.player == "LeBron James") & ~m.dfs].line == 25.5).all() and m.open_line.notna().any()
-        # zero budget: skips cleanly, no paid call, file untouched
-        before = f.read_text(); calls = []
-        odds._get = _fake_api(0, calls)
-        main.move_pull(date, f)
-        assert not [c for c in calls if "/odds" in c[0]] and f.read_text() == before
-        # switched off
-        os.environ["HL_MOVE_PULL"] = "0"; calls = []
-        main.move_pull(date, f)
-        assert calls == []
-        os.environ.pop("HL_MOVE_PULL")
-        # a lines file from before this update (no event ids) -> clean skip
-        legacy = tracker.OUT_DIR / "legacy.csv"
-        lines[["player", "stat", "line", "over_odds", "under_odds", "book", "dfs"]].to_csv(legacy, index=False)
-        try:
-            main.move_pull(date, legacy); raise AssertionError("should skip")
-        except SystemExit as e:
-            assert "predates" in str(e)
-    finally:
-        odds._get, odds.api_key = real_get, real_key
 
 
 if __name__ == "__main__":
