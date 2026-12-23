@@ -19,6 +19,7 @@ HL_NOW=2026-12-18T15:50 (Eastern) pretends it's that time - for testing.
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import shutil
@@ -138,14 +139,40 @@ def film(kind: str, data: dict, out: Path, poster_at: float, chrome: str | None 
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def same_film(note: Path, video: Path, kind: str, data: dict, extra=None):
+    """(signature, True if this exact video is already there): site/share is cached between runs, so don't film it twice."""
+    sig = hashlib.sha1((json.dumps([kind, data, extra], sort_keys=True) + (HERE / "video_template.html").read_text(encoding="utf-8")).encode()).hexdigest()[:16]
+    try:
+        same = video.exists() and json.loads(note.read_text()).get("sig") == sig
+    except Exception:  # noqa: BLE001
+        same = False
+    if same:
+        print(f"{video.name} is already up to date")
+    return sig, same
+
+
+def drop_old(share: Path, date: str):
+    """A cached video from an earlier day must not pass for today's."""
+    try:
+        old = json.loads((share / "daily.json").read_text()).get("date") != date
+    except Exception:  # noqa: BLE001
+        old = True
+    for f in ("daily.mp4", "daily.jpg", "daily.json") if old else ():
+        (share / f).unlink(missing_ok=True)
+
+
 def make_daily(share: Path, chrome: str | None = None, now: datetime | None = None) -> Path:
     top = json.loads((share / "top3.json").read_text())
     if top.get("mode") not in ("picks", "none"):
         raise SystemExit("Daily video skipped: today's lines aren't in yet")
     if now is not None and top["mode"] == "picks":   # only picks people can still look at
         top["plays"] = [p for p in top["plays"] if upcoming(now, p.get("tip"))]
-    out = film("daily", top, share / "daily.mp4", 2.3, chrome)
-    (share / "daily.json").write_text(json.dumps({"date": top.get("date"), "made": now_et().isoformat(timespec="minutes"), "mode": top["mode"],
+    out, note = share / "daily.mp4", share / "daily.json"
+    sig, same = same_film(note, out, "daily", top)
+    if same:
+        return out
+    film("daily", top, out, 2.3, chrome)
+    note.write_text(json.dumps({"sig": sig, "date": top.get("date"), "made": now_et().isoformat(timespec="minutes"), "mode": top["mode"],
                                                   "plays": top["plays"]}, indent=1))
     return out
 
@@ -157,7 +184,13 @@ def make_recap(share: Path, chrome: str | None = None) -> Path:
     r = json.loads(f.read_text())
     if not r.get("rows"):
         raise SystemExit("Recap video skipped: recap.json has no picks in it")
-    return film("recap", r, share / "recap.mp4", .9, chrome, last=r["day"] == (now_et() - timedelta(days=1)).strftime("%Y-%m-%d"))
+    last = r["day"] == (now_et() - timedelta(days=1)).strftime("%Y-%m-%d")
+    out, note = share / "recap.mp4", share / "recap-video.json"
+    sig, same = same_film(note, out, "recap", r, last)
+    if not same:
+        film("recap", r, out, .9, chrome, last=last)
+        note.write_text(json.dumps({"sig": sig, "day": r["day"]}))
+    return out
 
 
 def carry_over(share: Path, slate: str) -> bool:
@@ -183,6 +216,7 @@ def auto(share: Path, chrome: str | None = None):
     except Exception:  # noqa: BLE001
         top = {}
     w = daily_window(now, top)
+    drop_old(share, top.get("date") or "")
     jobs = []
     if not top:
         print("Daily video skipped: no top3.json (share images didn't run)")
@@ -192,7 +226,8 @@ def auto(share: Path, chrome: str | None = None):
         print("Daily video skipped: today's lines aren't in yet")
     elif w == "locked":
         print("Daily video skipped: the games are starting")
-        carry_over(share, top["date"])
+        if not (share / "daily.mp4").exists():
+            carry_over(share, top["date"])
     else:
         jobs.append(("Daily", lambda: make_daily(share, chrome, now)))
     jobs.append(("Recap", lambda: make_recap(share, chrome)))   # today's video first: it's the one with a deadline

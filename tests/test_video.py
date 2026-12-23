@@ -2,7 +2,9 @@
 
     python3 tests/test_video.py
 """
+import json
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -42,6 +44,23 @@ def test_wrong_day_or_no_lines():
     assert mv.daily_window(at(15, d=21), top()) == "not-tonight"
     assert mv.daily_window(at(9), top("waiting")) == "early"
     assert mv.daily_window(at(15), {}) == "not-tonight"
+
+
+def test_yesterdays_video_is_dropped_and_todays_is_not_filmed_twice():
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        def put(date, sig=""):
+            for f in ("daily.mp4", "daily.jpg"):
+                (t / f).write_bytes(b"x")
+            (t / "daily.json").write_text(json.dumps(dict(date=date, sig=sig)))
+        put("2026-12-21")
+        mv.drop_old(t, "2026-12-22")
+        assert not (t / "daily.mp4").exists() and not (t / "daily.json").exists()
+        put("2026-12-22", mv.same_film(t / "daily.json", t / "daily.mp4", "daily", top())[0])
+        mv.drop_old(t, "2026-12-22")
+        assert (t / "daily.mp4").exists()
+        assert mv.same_film(t / "daily.json", t / "daily.mp4", "daily", top())[1]
+        assert not mv.same_film(t / "daily.json", t / "daily.mp4", "daily", top(tips=(NIGHT, NIGHT)))[1]
 
 
 if __name__ == "__main__":

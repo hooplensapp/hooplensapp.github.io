@@ -68,7 +68,7 @@ main{padding-top:26px}
 <li>Pick'em and sports betting aren't legal in every state. Check your state's rules before you play.</li></ul>
 
 <h2>What we store</h2>
-<p>There are no accounts, ads or analytics on this site. The app remembers a few things so you don't have to set them again: players you've starred, picks in your slip, how you like the board sorted, and whether Pro is on. They stay in this browser and aren't sent to us.</p>
+<p>There are no accounts, ads or analytics on this site. The app remembers a few things so you don't have to set them again: players you've starred, picks in your slip, slips you've saved, how you like the board set up, and whether Pro is on. They stay in this browser and aren't sent to us.</p>
 <div id="kept"><button class="btn o" id="see" type="button">Show what's stored on this device</button><div id="out" aria-live="polite"></div></div>
 <p>A few other companies are involved. GitHub hosts the site and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">logs visitors' IP addresses for security</a>. The app loads its fonts from Google, so Google sees your IP address too. The Pro waitlist runs on Whop, which has its own privacy policy.</p>
 <p class="mu sm" style="margin-top:34px">This page is plain information. It isn't legal, medical or financial advice.</p>
@@ -78,7 +78,7 @@ main{padding-top:26px}
 <p style="margin-top:10px"><b style="color:var(--tx);font-weight:600">21+. Gambling problem? Call <a href="tel:+18004262537">1-800-GAMBLER</a>.</b></p></div></footer>
 <script>
 {
-const N={favs:'Starred players',slip:'Picks in your slip',sort:'How the board is sorted',dir:'More or Less filter',minE:'Good picks only filter',pro:'Pro is on',boot:'Intro already shown (this visit)'};
+const N={favs:'Starred players',slip:'Picks in your slip',slips:'Slips you saved',sec:'Which sections you keep open',hello:'Welcome note already shown',sort:'How the board is sorted',dir:'More or Less filter',minE:'Good picks only filter',pro:'Pro is on',boot:'Intro already shown (this visit)'};
 const all=()=>{const o=[];try{for(const s of [localStorage,sessionStorage])for(let i=0;i<s.length;i++){const k=s.key(i);if(k.startsWith('hl_'))o.push([s,k])}}catch(e){}return o};
 const out=document.getElementById('out'),see=document.getElementById('see');
 function show(done){const a=all();see.hidden=true;
