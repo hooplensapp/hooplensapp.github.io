@@ -1,149 +1,240 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hoop Lens: AI NBA prop edges</title>
-<meta name="description" content="Hoop Lens prices every NBA player prop with a model built on 200+ factors (injuries, rest, travel, matchups, shot zones) and shows where the sportsbook and PrizePicks lines are off.">
-<meta property="og:title" content="Hoop Lens: AI NBA prop edges, every night"><meta property="og:image" content="share/feed.png">
-<meta name="theme-color" content="#060810"><link rel="icon" href="logo.svg"><link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Hoop Lens: check PrizePicks lines against the sportsbooks</title>
+<meta name="description" content="See where PrizePicks NBA lines differ from the sportsbooks, with the research behind each one and a public record that includes every loss. Free to use. 21+.">
+<link rel="canonical" href="https://hooplensapp.github.io/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hoop Lens">
+<meta property="og:url" content="https://hooplensapp.github.io/">
+<meta property="og:title" content="Know when a PrizePicks line is off">
+<meta property="og:description" content="Hoop Lens checks PrizePicks NBA lines against the sportsbooks, shows the research, and grades every pick in public. Losses included. 21+.">
+<meta property="og:image" content="https://hooplensapp.github.io/og.png"><meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A number line. The sportsbooks sit at 8.5, PrizePicks sits at 9.5, and focus brackets frame the gap between them.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Know when a PrizePicks line is off">
+<meta name="twitter:description" content="PrizePicks NBA lines checked against the sportsbooks. Every pick graded in public, losses included. 21+.">
+<meta name="twitter:image" content="https://hooplensapp.github.io/og.png">
+<meta name="theme-color" content="#060810"><meta name="color-scheme" content="dark">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hooplensapp.github.io/#site","name":"Hoop Lens","url":"https://hooplensapp.github.io/"},{"@type":"WebApplication","name":"Hoop Lens","url":"https://hooplensapp.github.io/app/","description":"Checks PrizePicks NBA player lines against sportsbook lines and publishes a graded record of its picks.","applicationCategory":"SportsApplication","operatingSystem":"Any","typicalAgeRange":"21-","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <style>
-:root{--bg:#060810;--tx:#eef4ff;--mu:#8b97b6;--ln:rgba(110,160,255,.14);--ac:#8a7fff;--ac2:#a15eff;--g:#46f59a;--r:#ff5b78;--d:"Archivo",Inter,system-ui,sans-serif;--grad:linear-gradient(120deg,#3cf0ff,#a15eff)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Inter";font-weight:400;src:url(fonts/inter-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Inter";font-weight:600;src:url(fonts/inter-600.woff2) format("woff2");font-display:swap}
+/* cyan always means the sportsbooks, violet always means PrizePicks: the logo's two colours, given a job */
+:root{--bg:#060810;--up:#0b1121;--ln:#1d2842;--tx:#eef4ff;--mu:#a8b5d2;--cy:#3cf0ff;--vi:#a15eff;--vit:#bd93ff;--g:#46f59a;--r:#ff6f88;--y:#ffd166;--d:"Archivo Black","Archivo",Inter,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;min-width:0}
-body{background:var(--bg);color:var(--tx);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 85% -10%,rgba(87,201,255,.22),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(138,127,255,.14),transparent 60%),
-linear-gradient(rgba(110,160,255,.05) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(110,160,255,.05) 1px,transparent 1px) 0 0/34px 34px}
-a{color:inherit}.wrap{max-width:1140px;margin:auto;padding:0 20px}
-.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:14px;font:700 15px var(--d);letter-spacing:1px;text-decoration:none;transition:transform .15s,box-shadow .2s}
-.btn:active{transform:scale(.97)}.btn.p{background:var(--grad);color:#060810;box-shadow:0 0 30px rgba(138,127,255,.35)}.btn.p:hover{box-shadow:0 0 44px rgba(138,127,255,.55)}
-.btn.s{border:1px solid rgba(138,127,255,.4);color:var(--ac);background:rgba(138,127,255,.06)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--cy);outline-offset:3px;border-radius:6px}
+.w{max-width:1120px;margin:auto;padding:0 20px}
+h1,h2{font-family:var(--d);font-weight:400;text-wrap:balance}
+h1{font-size:clamp(42px,6.6vw,80px);line-height:.98;letter-spacing:-.025em}
+h2{font-size:clamp(28px,3.7vw,42px);line-height:1.06;letter-spacing:-.018em;max-width:18em}
+h3{font-size:18px;font-weight:600;line-height:1.35}
+.mu{color:var(--mu)}.sm{font-size:15px;line-height:1.5}
+.skip{position:absolute;left:-999px;top:8px;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:9}.skip:focus{left:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:12px;background:var(--cy);color:#04121a;font-weight:600;text-decoration:none}
+.btn:hover{background:#8af6ff}.btn.o{background:none;color:var(--tx);box-shadow:inset 0 0 0 1.5px #3b4b70}.btn.o:hover{box-shadow:inset 0 0 0 1.5px var(--tx)}
+.lk{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:#4b5d86;text-underline-offset:5px;text-decoration-thickness:1.5px}.lk:hover{text-decoration-color:var(--tx)}
+.sec{padding:76px 0;border-top:1px solid var(--ln)}
+@media(min-width:900px){.w{padding:0 32px}.sec{padding:108px 0}}
+
+.nav{display:flex;align-items:center;height:68px}
+.brand{font:400 16px/1 var(--d);letter-spacing:.16em;text-decoration:none;display:flex;align-items:center;gap:11px;min-height:44px}
+.nav nav{margin-left:auto}.nav ul{list-style:none;display:flex;gap:4px;padding:0;align-items:center}.nav li a:not(.btn){display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;color:var(--mu);font-size:15px;font-weight:600}.nav li a:not(.btn):hover{color:var(--tx)}
+.nav .btn{min-height:44px;padding:0 16px;font-size:15px}
+@media(max-width:760px){.nav .t{display:none}}
+
+.hero{padding-top:34px;padding-bottom:60px}
+.top{display:grid;gap:20px}
+.lead{font-size:18px;color:#cdd8f0;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin-top:22px}
+@media(min-width:900px){.hero{padding-top:58px;padding-bottom:92px}.top{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:end}.lead{font-size:19px}}
+
+/* the line scale */
+.lens{margin-top:38px;padding:22px 20px 20px;border-radius:22px;background:radial-gradient(120% 150% at 62% 46%,#15264a 0,#0c1427 52%,#0a0f1d 100%);display:grid;gap:4px}
+.rd{min-height:132px}
+.vd{font:400 34px/1.05 var(--d);letter-spacing:-.02em;color:var(--mu)}.vd.g{color:var(--g)}.vd.l{color:var(--tx)}.vd.w{color:var(--y)}
+.rd p{margin-top:8px;max-width:30em;color:#d5def2;font-size:16px;line-height:1.5}
+.sc{position:relative;height:232px;margin:0 6px;touch-action:pan-y}
+.sc>*{position:absolute}
+.ax{left:0;top:92px;height:30px;width:100%;overflow:visible}
+.ax line{stroke:#50628e;stroke-width:1.5;vector-effect:non-scaling-stroke}.ax .M{stroke:#93a5cd;stroke-width:2}
+.nu{top:126px;transform:translateX(-50%);font-size:13px;color:#8fa0c6;font-weight:600}
+.mk{transform:translateX(-50%);text-align:center;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap}
+.mk b{display:block;font:400 29px/1.05 var(--d);letter-spacing:-.02em}
+.mk.bk{left:var(--b);top:10px;color:var(--cy)}.mk.pp{left:var(--p);bottom:-6px;color:var(--vit);pointer-events:none}
+.pin{width:3px;margin-left:-1.5px;border-radius:3px}.pin.bk{left:var(--b);top:72px;height:50px;background:var(--cy)}.pin.pp{left:var(--p);top:92px;height:56px;background:var(--vi);pointer-events:none}
+.gap{top:91px;height:4px;border-radius:4px;left:min(var(--b),var(--p));width:max(calc(var(--p) - var(--b)),calc(var(--b) - var(--p)));background:linear-gradient(var(--dir),var(--cy),var(--vi))}
+.fb{top:58px;height:65px;left:calc(min(var(--b),var(--p)) - 18px);width:calc(max(calc(var(--p) - var(--b)),calc(var(--b) - var(--p))) + 36px);pointer-events:none}
+.fb i{position:absolute;width:14px;height:14px;border:0 solid var(--tx)}
+.fb i:nth-child(1){left:0;top:0;border-width:3px 0 0 3px;border-top-left-radius:5px}.fb i:nth-child(2){right:0;top:0;border-width:3px 3px 0 0;border-top-right-radius:5px}
+.fb i:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px;border-bottom-left-radius:5px}.fb i:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0;border-bottom-right-radius:5px}
+/* the real slider sits on top: its thumb is the violet grip, inset so it lines up with the scale */
+.sc input{-webkit-appearance:none;appearance:none;left:calc(10% - 22px);width:calc(80% + 44px);top:132px;height:48px;margin:0;background:none;cursor:grab}
+.sc input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;border-radius:50%;background:var(--vi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M17 15l-7 7 7 7M27 15l7 7-7 7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;border:4px solid #0c1427}
+.sc input::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--vi);border:4px solid #0c1427}
+.sc input::-moz-range-track{background:none}.sc input:active{cursor:grabbing}
+.sc input:focus-visible{outline:none}.sc input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--cy);outline-offset:2px}.sc input:focus-visible::-moz-range-thumb{outline:3px solid var(--cy);outline-offset:2px}
+.an .mk.pp,.an .pin.pp,.an .gap,.an .fb{transition:left .28s cubic-bezier(.3,.8,.3,1),width .28s cubic-bezier(.3,.8,.3,1)}
+.sn{font-size:14px;color:var(--mu);margin-top:16px}
+@media(min-width:900px){.lens{grid-template-columns:330px minmax(0,1fr);column-gap:44px;align-items:center;padding:36px 44px 30px;margin-top:56px}.rd{min-height:0}.vd{font-size:46px}.sn{grid-column:1/-1;margin-top:14px}}
+
+/* app screens: a strip you swipe on a phone, side by side on a desktop */
+.shots{display:flex;gap:18px;margin:34px -20px 0;padding:0 20px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none}.shots::-webkit-scrollbar{display:none}
+.shots figure{flex:0 0 min(78vw,310px);scroll-snap-align:start}
+.shots img{width:100%;height:auto;aspect-ratio:390/780;object-fit:cover;object-position:top;border-radius:26px;background:var(--up);border:1px solid #26345a}
+.shots figcaption{margin-top:16px;color:var(--mu);font-size:15px;line-height:1.5}.shots figcaption b{display:block;color:var(--tx);font-size:17px;font-weight:600}
+@media(min-width:900px){.shots{margin:52px 0 0;padding:0;gap:52px;overflow:visible}.shots figure{flex:1 1 0;max-width:300px}}
+
+.steps{list-style:none;padding:0;margin-top:36px;display:grid;gap:30px}
+.steps li{position:relative;padding-left:26px;border-left:1.5px solid #33426a}
+.steps li::before{content:"";position:absolute;left:-1.5px;top:12px;width:15px;height:2.5px;border-radius:3px;background:var(--cy)}
+.steps p{color:var(--mu);margin-top:5px;max-width:34em}
+@media(min-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:54px}.steps li{padding:26px 36px 0 0;border-left:0;border-top:1.5px solid #33426a}.steps li::before{left:0;top:-1.5px;width:2.5px;height:17px}}
+
+.rec{display:grid;gap:34px;margin-top:30px;align-items:start}
+.wl{font:400 clamp(76px,17vw,136px)/.9 var(--d);letter-spacing:-.04em}
+.wl small{display:block;font:600 15px/1.4 Inter,sans-serif;letter-spacing:0;color:var(--mu);margin-bottom:14px}
+.say{margin-top:20px;max-width:30em}
+table{border-collapse:collapse;width:100%}th{font-weight:600;font-size:14px;color:var(--mu);text-align:left}td,th{padding:13px 0;border-bottom:1px solid var(--ln);vertical-align:top}
+.last td:nth-child(n+2),.last th:nth-child(n+2){text-align:right;padding-left:12px}.last td{font-size:16px;line-height:1.4}.last td span{display:block;color:var(--mu);font-size:14px}
+.hit,.miss,.push{font-weight:600;white-space:nowrap}.hit{color:var(--g)}.miss{color:var(--r)}.push{color:var(--mu)}
+@media(min-width:900px){.rec{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:72px;margin-top:46px}}
+
+.plan{margin-top:34px}.plan td,.plan th{padding:15px 0}.plan th:nth-child(n+2),.plan td:nth-child(n+2){text-align:center;width:88px}
+.plan thead th{color:var(--tx);font-size:16px;vertical-align:bottom}.plan thead b{display:block;font:400 27px/1.1 var(--d);letter-spacing:-.02em}.plan thead small{display:block;font-size:13px;font-weight:400;color:var(--mu)}
+.plan tbody th{font-weight:400;font-size:16px;line-height:1.4;color:var(--tx);padding-right:14px}.ok{width:20px;height:20px;display:inline-block;vertical-align:middle}.no{color:#8f9dc0;font-size:14px}
+@media(min-width:900px){.split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:72px;align-items:start}.split .plan,.split .faq{margin-top:0}.split .faq summary{min-height:70px}.plan th:nth-child(n+2),.plan td:nth-child(n+2){width:150px}.plan thead b{font-size:36px}.plan tbody th{font-size:17px}}
+
+.faq{margin-top:26px}.faq details{border-bottom:1px solid var(--ln)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:18px;align-items:center;min-height:62px;padding:12px 0;font-weight:600;font-size:18px;line-height:1.35}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:11px;height:11px;margin-right:4px;border:solid var(--mu);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}.faq details[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.faq p{color:#c4cfe8;padding:0 34px 20px 0}.faq p+p{margin-top:-8px}
+
+footer{border-top:1px solid var(--ln);padding:40px 0 56px;color:var(--mu);font-size:15px}
+footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:20px}footer li a{display:inline-flex;align-items:center;min-height:44px;color:var(--tx);text-decoration:none}footer li a:hover{text-decoration:underline;text-underline-offset:5px}
+footer p{max-width:44em}footer p+p{margin-top:12px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="w nav"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">HOOP LENS</a>
+<nav aria-label="Main"><ul><li class="t"><a href="#how">How it works</a></li><li class="t"><a href="#record">Record</a></li><li class="t"><a href="#plans">Free and Pro</a></li><li><a class="btn o" href="app/">Open the app</a></li></ul></nav></header>
 
-<style>
-nav{position:sticky;top:0;z-index:10;background:rgba(5,7,13,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
-nav .wrap{display:flex;align-items:center;gap:12px;height:64px}
-.logo{width:34px;height:34px;border-radius:10px;background:url(logo.svg) center/cover;box-shadow:0 0 18px rgba(138,127,255,.4)}
-.brand{font:700 18px var(--d);letter-spacing:3px}.brand b{margin-left:4px}
-nav .links{margin-left:auto;display:flex;gap:8px;align-items:center}nav .links a.t{color:var(--mu);text-decoration:none;font:600 14px var(--d);letter-spacing:1px;padding:8px 10px}
-@media(max-width:640px){nav .links a.t{display:none}}
-nav .btn{min-height:40px;padding:0 16px;font-size:13px}
-</style>
-<nav><div class="wrap"><div class="logo"></div><div class="brand">HOOP<b class="grad">LENS</b></div>
-<div class="links"><a class="t" href="#how">How it works</a><a class="t" href="#record">Record</a><a class="t" href="#pricing">Pricing</a><a class="btn s" href="app/">Open app</a></div></div></nav>
+<main id="main">
+<section class="hero w">
+<div class="top"><h1>Know when a PrizePicks line is off.</h1>
+<div><p class="lead">Hoop Lens checks PrizePicks NBA lines against the sportsbooks and shows you where they disagree. Most of the time the answer is pass, and it says so.</p>
+<div class="cta"><a class="btn" href="app/">Open the app</a><a class="lk" data-wait href="#plans">Join the Pro waitlist</a></div>
+<p class="mu sm" style="margin-top:14px">Free to use. 21+. Not affiliated with PrizePicks.</p></div></div>
 
-<style>
-.hero{padding:64px 0 40px}.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center}
-@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.phone{margin:auto}}
-.pill{display:inline-flex;align-items:center;gap:8px;font:700 12px var(--d);letter-spacing:2px;color:var(--ac);border:1px solid rgba(138,127,255,.3);background:rgba(138,127,255,.06);border-radius:999px;padding:7px 14px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.3}}
-h1{font:700 clamp(40px,7vw,68px)/1.02 var(--d);letter-spacing:-.5px;margin:20px 0 18px}
-.lead{font-size:18px;color:#c3cee6;max-width:540px}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px}
-.fine{color:var(--mu);font-size:13px}
-.stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:30px}.stats div b{display:block;font:700 30px var(--d)}.stats div span{color:var(--mu);font-size:13px}
-.phone{width:min(340px,86vw);aspect-ratio:9/19;border-radius:46px;padding:12px;background:linear-gradient(160deg,#1e2b47,#0b1121);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.6),0 0 80px rgba(138,127,255,.18);position:relative;animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px)}}
-.phone .scr{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#060810;display:grid;place-items:center}
-.phone img{width:100%;height:100%;object-fit:contain;display:block}
-.phone .notch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:14px;background:#000;z-index:2}
-</style>
-<section class="hero"><div class="wrap">
-<div><span class="pill"><i class="dot"></i><span id="live">MODEL ONLINE</span></span>
-<h1>The NBA prop board, <span class="grad">seen through a smarter lens.</span></h1>
-<p class="lead">Every night Hoop Lens prices each player prop with a model built on 200+ factors (injuries, rest, travel, matchups and shot zones), then shows you where the sportsbook and PrizePicks lines look off.</p>
-<div class="ctas"><a class="btn p" id="cta1" href="#pricing">Join the waitlist</a><a class="btn s" href="app/">Try the free app</a></div>
-<p class="fine">Free: the top 3 plays every night. Pro: the full board.</p>
-<div class="stats" id="stats"></div></div>
-<div class="phone"><div class="notch"></div><div class="scr"><img id="shot" src="share/story.png" alt="Tonight's top 3 plays from the Hoop Lens model"></div></div>
-</div></section>
+<div class="lens" role="group" aria-label="Try it: move the PrizePicks line">
+<div class="rd" id="rd"><div class="vd g" id="vd">Good pick</div><p id="why">Less than 9.5 rebounds should hit about 61% of the time. A PrizePicks pick needs at least 54%.</p></div>
+<div class="sc" id="sc" style="--b:50%;--p:70%;--dir:90deg">
+<svg class="ax" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true" id="ax"></svg>
+<div class="gap"></div><div class="pin bk"></div><div class="pin pp"></div>
+<div class="fb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="mk bk">Sportsbooks<b>8.5</b></div><div class="mk pp"><b id="pv">9.5</b>PrizePicks</div>
+<input type="range" id="pp" min="6.5" max="10.5" step="0.5" value="9.5" aria-label="PrizePicks line, rebounds"></div>
+<p class="sn">Sample player, made-up lines. Drag the PrizePicks line to see what the app would say.</p></div>
+</section>
 
-<style>
-section.s{padding:56px 0}.s h2{font:700 clamp(30px,4.6vw,44px)/1.08 var(--d);margin-bottom:12px}.s .sub{color:var(--mu);max-width:620px;margin-bottom:30px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
-.card{background:rgba(17,22,38,.62);border:1px solid var(--ln);border-radius:20px;padding:24px;backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.n{font:700 14px var(--d);letter-spacing:2px;color:var(--ac)}.card h3{font:700 22px var(--d);margin:8px 0 6px}.card p{color:#bcc8e2;font-size:15px}
-.flow{display:flex;align-items:center;gap:10px;margin:26px 0 0;flex-wrap:wrap}.flow span{font:700 13px var(--d);letter-spacing:1px;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:rgba(17,22,38,.6)}.flow i{font-style:normal;color:var(--ac)}
-</style>
-<section class="s" id="how"><div class="wrap">
-<h2>How it <span class="grad">works</span></h2><p class="sub">The same three steps run on their own every evening, before tip-off.</p>
-<div class="steps">
-<div class="card"><div class="n">01 · DATA</div><h3>Every game, every factor</h3><p>Three seasons of box scores, tonight's official injury report, rest and travel, opponent defense by position, pace, tracking data and shot zones.</p></div>
-<div class="card"><div class="n">02 · MODEL</div><h3>A forecast for every stat</h3><p>Separate machine-learning models for points, rebounds, assists, PRA, 3s, steals and blocks, each with a full probability range, not just one number.</p></div>
-<div class="card"><div class="n">03 · EDGE</div><h3>Lines vs the model</h3><p>Each sportsbook and PrizePicks line is compared to the model's probability. Only plays where the model clearly disagrees light up.</p></div></div>
-<div class="flow"><span>Box scores</span><i>→</i><span>Injuries</span><i>→</i><span>200+ factors</span><i>→</i><span>14 models</span><i>→</i><span>Over / under %</span><i>→</i><span>Edge vs the line</span></div>
-</div></section>
+<section class="sec" id="look"><div class="w"><h2>A plain answer for each line, and the research behind it</h2>
+<div class="shots" tabindex="0" role="group" aria-label="Screens from the app">
+<figure><img src="share/app-board.webp" width="390" height="780" loading="lazy" decoding="async" alt="The board: a list of player lines, each marked Good pick, Lean or Pass with its chance to hit"><figcaption><b>The board</b>Each line gets one verdict: Good pick, Lean or Pass.</figcaption></figure>
+<figure><img src="share/app-player.webp" width="390" height="780" loading="lazy" decoding="async" alt="A player page with recent games drawn against tonight's line"><figcaption><b>The player page</b>Hit rates, the matchup, games without a teammate, and a shot chart.</figcaption></figure>
+<figure><img src="share/app-record.webp" width="390" height="780" loading="lazy" decoding="async" alt="The record page: graded picks with hits and misses"><figcaption><b>The record</b>Each graded pick, hits and misses, with the final stat.</figcaption></figure>
+</div></div></section>
 
-<style>
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.f{padding:18px}.f b{font:700 16px var(--d);display:block;margin-bottom:4px}.f span{color:var(--mu);font-size:14px}
-</style>
-<section class="s"><div class="wrap"><h2>What the model <span class="grad">sees</span></h2><p class="sub">The things that move a stat line before the game even starts.</p>
-<div class="facts">
-<div class="card f"><b>Injuries</b><span>Who's out tonight, and who absorbs their minutes and shots.</span></div>
-<div class="card f"><b>Rest & schedule</b><span>Back-to-backs, 3 games in 4 nights, rest edge over the opponent.</span></div>
-<div class="card f"><b>Travel & altitude</b><span>Miles flown, time zones crossed, road games in Denver and Utah.</span></div>
-<div class="card f"><b>Defense vs position</b><span>How tonight's opponent guards guards, forwards and centers.</span></div>
-<div class="card f"><b>Pace & game script</b><span>Expected total, spread and blowout risk.</span></div>
-<div class="card f"><b>Shot zones</b><span>Where a player scores vs where the defense leaks.</span></div>
-<div class="card f"><b>Tracking</b><span>Rebound chances, potential assists, contested boards.</span></div>
-<div class="card f"><b>Form & role</b><span>Recent minutes, usage, home/away and opponent history.</span></div></div></div></section>
+<section class="sec" id="how"><div class="w"><h2>How a pick gets made</h2>
+<ol class="steps">
+<li><h3>1. Compare</h3><p>In the afternoon we load PrizePicks lines and the same lines from the sportsbooks we can see, then turn each book's odds into a fair chance.</p></li>
+<li><h3>2. Decide</h3><p>A Good pick needs at least two sportsbooks behind it and a clear cushion over the 54% a PrizePicks pick has to hit. Anything less is a Lean or a Pass.</p></li>
+<li><h3>3. Grade</h3><p>Picks are logged with a time stamp before tip-off. The next morning the box score decides, and the result goes on the record either way.</p></li>
+</ol><p style="margin-top:30px"><a class="lk" href="how-it-works.html">Read the full method and what we've tested</a></p></div></section>
 
-<style>
-.rec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:760px){.rec{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.rec .card b{display:block;font:700 34px var(--d)}.rec .card span{color:var(--mu);font-size:13px}
-.pos{color:var(--g);text-shadow:0 0 18px rgba(70,245,154,.35)}.neg{color:var(--r)}
-</style>
-<section class="s" id="record"><div class="wrap"><h2>The <span class="grad">record</span>, in public</h2>
-<p class="sub" id="recsub">Every pick is logged before tip-off and graded against the final box score. No deleting losses.</p>
-<div class="rec" id="rec"></div><p style="margin-top:18px"><a class="btn s" href="app/">See every graded pick →</a></p></div></section>
+<section class="sec" id="record"><div class="w"><h2>The record, losses included</h2>
+<div class="rec"><div><div class="wl"><small id="wls">Good picks graded so far</small><span id="wln">0-0</span></div>
+<p class="say" id="say">Each Good pick is logged before tip-off and graded on the final box score.</p>
+<p class="say mu">Where PrizePicks and the sportsbooks have disagreed, the sportsbooks' side has hit 54 times in 100. That's from 172 lines in December, about break-even, and too few to prove anything.</p>
+<p style="margin-top:16px"><a class="lk" href="app/#record">See each graded pick</a></p></div>
+<table class="last" id="last" hidden><thead><tr><th scope="col">Latest results</th><th scope="col">Final</th><th scope="col">Result</th></tr></thead><tbody></tbody></table></div></div></section>
 
-<style>
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px}@media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
-.plan h3{font:700 24px var(--d)}.plan .price{font:700 44px var(--d);margin:10px 0}.plan .price small{font:500 15px Inter;color:var(--mu)}
-.plan ul{list-style:none;padding:0;margin:14px 0 22px}.plan li{padding:8px 0;border-bottom:1px solid var(--ln);font-size:15px}.plan li::before{content:"✓  ";color:var(--ac);font-weight:700}
-.plan.pro{border-color:rgba(138,127,255,.45);box-shadow:0 0 50px rgba(138,127,255,.12)}
-.tag{font:700 11px var(--d);letter-spacing:2px;color:#060810;background:var(--grad);border-radius:6px;padding:4px 8px;margin-left:8px;vertical-align:4px}
-</style>
-<section class="s" id="pricing"><div class="wrap"><h2>Simple <span class="grad">pricing</span></h2><p class="sub">Start free. Go Pro when the record convinces you.</p>
-<div class="plans">
-<div class="card plan"><h3>Free</h3><div class="price">$0</div><ul><li>Top 3 plays every night</li><li>Model vs market on every pick</li><li>The full public record</li></ul><a class="btn s" href="app/" style="width:100%">Open the app</a></div>
-<div class="card plan pro"><h3>Pro<span class="tag">SOON</span></h3><div class="price">$4.99<small> / month</small></div><ul><li>Every play on the board</li><li>Sportsbook and PrizePicks edges</li><li>Full player pages and AI breakdowns</li><li>Nightly picks in the members' Discord</li></ul><a class="btn p" id="cta2" href="#" style="width:100%">Join the waitlist</a></div></div></div></section>
+<section class="sec" id="plans"><div class="w split"><h2>Free and Pro</h2>
+<div><table class="plan"><thead><tr><th scope="col"><span class="mu" style="font-weight:400;font-size:15px">What you get</span></th><th scope="col">Free<b>$0</b><small>&nbsp;</small></th><th scope="col">Pro<b>$4.99</b><small>a month, soon</small></th></tr></thead><tbody>
+<tr><th scope="row">Today's top picks, with the reasons</th><td data-y></td><td data-y></td></tr>
+<tr><th scope="row">The full graded record</th><td data-y></td><td data-y></td></tr>
+<tr><th scope="row">The whole board, PrizePicks and sportsbooks</th><td data-n></td><td data-y></td></tr>
+<tr><th scope="row">Every player page: matchups, splits, shot charts</th><td data-n></td><td data-y></td></tr>
+<tr><th scope="row">Picks in the members' Discord</th><td data-n></td><td data-y></td></tr></tbody></table>
+<p class="mu" style="margin-top:22px;max-width:36em">Pro isn't on sale yet. It opens once the record has enough graded picks to judge.</p>
+<div class="cta"><a class="btn" data-wait href="#plans">Join the Pro waitlist</a><a class="lk" href="app/">Open the free app</a></div></div></div></section>
 
-<style>
-.faq{max-width:820px}.faq details{border-bottom:1px solid var(--ln);padding:16px 0}.faq summary{cursor:pointer;font:700 17px var(--d);list-style:none}.faq summary::after{content:"+";float:right;color:var(--ac)}
-.faq details[open] summary::after{content:"–"}.faq p{color:#bcc8e2;margin-top:10px}
-footer{border-top:1px solid var(--ln);padding:32px 0 40px;color:var(--mu);font-size:13px;margin-top:30px}footer .row{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
-footer .soc{display:flex;gap:10px}
-</style>
-<section class="s"><div class="wrap faq"><h2>Questions</h2>
-<details><summary>Is this a guarantee?</summary><p>No. The model gives probabilities, not promises. Even a 60% play loses 4 times out of 10. That's why every pick is tracked in public.</p></details>
-<details><summary>What's an "edge"?</summary><p>The gap between the model's chance of a result and the chance the line implies. A 60% model call on a −110 line (which implies about 52%) is roughly an 8% edge.</p></details>
-<details><summary>When does Pro launch?</summary><p>Once the public record has enough graded picks to stand on. Join the waitlist and you'll hear first.</p></details>
-</div></section>
+<section class="sec" id="faq"><div class="w split"><h2>Questions</h2><div class="faq">
+<details><summary>Is this a guarantee?</summary><p>No. Every pick is an estimate. A 57% pick still misses 43 times in 100, and our estimates can be wrong too. Never put in money you can't afford to lose.</p></details>
+<details><summary>What's a line gap?</summary><p>The difference between PrizePicks' number and the sportsbooks' number for the same stat. If the sportsbooks say 8.5 rebounds and PrizePicks says 9.5, the gap is 1.</p><p>A gap is a clue, not a win. The sportsbooks can be wrong, and a late injury can move a line after we've read it.</p></details>
+<details><summary>Why so few picks?</summary><p>Because most lines match. On December 22, PrizePicks and the sportsbooks had the same number on 151 of the 215 lines we compared, and no gap was bigger than 1. Some days nothing clears the bar, and we post that too.</p></details>
+<details><summary>Is it legal where I live?</summary><p>It depends on your state, and the rules change. PrizePicks doesn't offer player picks everywhere, so check <a href="https://www.prizepicks.com/help-center/eligibility" target="_blank" rel="noopener nofollow">its own list of states</a> first. Hoop Lens only shows information. It doesn't take entries or hold money.</p></details>
+<details><summary>How old do I have to be?</summary><p>21 or older to use Hoop Lens, wherever you live. That's our own rule, and it's stricter than the minimum in some states.</p></details>
+<details><summary>Who are you affiliated with?</summary><p>No one. Hoop Lens isn't connected to or endorsed by PrizePicks, the NBA, its teams or any sportsbook, and there are no referral links on this site.</p></details>
+<details><summary>When does Pro launch?</summary><p>When the public record has enough graded picks to stand on. Join the waitlist and you'll hear first. Payments aren't live yet.</p></details>
+</div></div></section>
+</main>
 
-<footer><div class="wrap"><div class="row"><div><b style="color:var(--tx)">Hoop Lens</b> · Projections are estimates, not guarantees. For entertainment and information only. Not affiliated with PrizePicks or any sportsbook. Pick'em and sports betting aren't legal in every state, and age limits vary. Gambling problem? Call 1-800-GAMBLER.<br>Not affiliated with or endorsed by the NBA, its teams, sportsbooks or PrizePicks.</div>
-<div class="soc" id="soc"></div></div></div></footer>
+<footer><div class="w"><ul id="ft"><li><a href="app/">Open the app</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="responsible-play.html">Responsible play</a></li></ul>
+<p>Hoop Lens shows estimates, not guarantees, for information and entertainment only. It isn't affiliated with or endorsed by PrizePicks, the NBA, its teams or any sportsbook. Pick'em and sports betting aren't legal in every state, and age limits vary.</p>
+<p><b style="color:var(--tx);font-weight:600">21+. Gambling problem? Call <a href="tel:+18004262537">1-800-GAMBLER</a>.</b></p></div></footer>
 
 <script>
 {
-const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-Promise.all([get('data.json'),get('site.json')]).then(([D,S])=>{
- S=S||{};
- const wl=S.waitlist||'';['#cta1','#cta2'].forEach(id=>{const a=$(id);if(wl){a.href=wl;a.target='_blank';a.rel='noopener'}else{a.href='#pricing';if(id==='#cta2'){a.textContent='Waitlist opens soon';a.removeAttribute('href')}}});
- const soc=[['TikTok',S.tiktok],['Discord',S.discord],['Instagram',S.instagram],['X',S.x]].filter(x=>x[1]);
- $('#soc').innerHTML=soc.map(([n,u])=>`<a class="btn s" style="min-height:40px;padding:0 14px;font-size:12px" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('');
- if(!D)return;const M=D.meta||{};
- $('#live').textContent=`MODEL ONLINE · ${M.matchups??0} GAMES TONIGHT`;
- $('#stats').innerHTML=[[(M.games||0).toLocaleString(),'games in memory'],[M.factors||'200+','factors per player'],[M.lines||0,'lines priced tonight'],[M.out||0,'ruled out (injury report)']].map(([b,s])=>`<div><b class="grad">${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
- const P=((D.record||{}).picks||[]).filter(p=>['win','loss','push'].includes(p.result)),w=P.filter(p=>p.result==='win').length,l=P.filter(p=>p.result==='loss').length,u=P.reduce((a,p)=>a+(+p.units||0),0);
- const since=P.length?P.map(p=>p.date).sort()[0]:null,wp=w+l?w/(w+l):0;
- $('#rec').innerHTML=[['Graded picks',P.length,''],['Record',`${w}-${l}`,''],['Win rate',P.length?(wp*100).toFixed(1)+'%':'–',P.length?(wp>=.524?'pos':'neg'):''],['Units',P.length?(u>=0?'+':'')+u.toFixed(1):'–',P.length?(u>=0?'pos':'neg'):'']]
-  .map(([s,b,c])=>`<div class="card"><span>${esc(s)}</span><b class="${c}">${esc(b)}</b></div>`).join('');
- $('#recsub').textContent=P.length<20?`Tracking started${since?' '+since:''}. ${P.length} picks graded so far: every pick is logged before tip-off and graded against the final box score.`:`Since ${since}: every pick logged before tip-off and graded against the final box score. Break-even at −110 is 52.4%.`;
-});
-$('#shot').onerror=function(){this.replaceWith(Object.assign(document.createElement('div'),{textContent:'Tonight\'s Top 3 posts each evening',style:'color:#8b97b6;font:600 14px Archivo,sans-serif;padding:20px;text-align:center'}))};
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* the scale: chance of MORE at each PrizePicks line when the sportsbooks sit at 8.5, a coin flip there.
+   Worked out with the app's own rebound formula for a 26-32 minute player (a tie counts as neither). */
+const MORE={6.5:72,7:69,7.5:61,8:56,8.5:50,9:44,9.5:39,10:33,10.5:30},BE=54.2,X=v=>((v-6)/5*100)+'%';
+$('#ax').innerHTML=Array.from({length:51},(_,i)=>`<line x1="${i*20}" x2="${i*20}" y1="0" y2="${i%10?i%5?9:17:26}"${i%10?'':' class="M"'}/>`).join('');
+$('#sc').insertAdjacentHTML('beforeend',[6,7,8,9,10,11].map(n=>`<span class="nu" style="left:${X(n)}" aria-hidden="true">${n}</span>`).join(''));
+const inp=$('#pp');
+function show(){const v=+inp.value,m=MORE[v],up=m>=50,p=up?m:100-m,e=p-BE,side=up?'More':'Less',s=$('#sc').style;
+ s.setProperty('--b',X(8.5));s.setProperty('--p',X(v));s.setProperty('--dir',v<8.5?'270deg':'90deg');$('#pv').textContent=v;inp.setAttribute('aria-valuetext',v+' rebounds');
+ const [a,c,t]=v===8.5?['Pass','','Same number at the sportsbooks. Each side is a coin flip, and a PrizePicks pick needs at least 54%.']
+  :e>15?['Check the news','w','A gap this big usually means an injury or an old line. Look it up before you touch it.']
+  :e>=3?['Good pick','g',`${side} than ${v} rebounds should hit about ${p}% of the time. A PrizePicks pick needs at least 54%.`]
+  :['Lean','l',`${side} than ${v} rebounds is about ${p}%. That's just over the 54% a PrizePicks pick needs, so it's thin.`];
+ const d=$('#vd');d.textContent=a;d.className='vd '+c;$('#why').textContent=t}
+let mine=false;inp.addEventListener('input',()=>{mine=true;$('#rd').setAttribute('aria-live','polite');$('#sc').classList.remove('an');show()});
+['pointerdown','keydown'].forEach(e=>inp.addEventListener(e,()=>{mine=true}));
+/* one small demonstration when it first comes into view: the line drifts off, the verdict changes */
+if(!calm&&'IntersectionObserver' in window){inp.value=8.5;show();
+ new IntersectionObserver((en,ob)=>{if(!en[0].isIntersecting)return;ob.disconnect();$('#sc').classList.add('an');[9,9.5].forEach((v,i)=>setTimeout(()=>{if(!mine){inp.value=v;show()}},900+i*620))},{threshold:.45}).observe($('#sc'))}else show();
+
+const tick='<svg class="ok" viewBox="0 0 20 20" role="img" aria-label="Yes"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#46f59a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$$('[data-y]').forEach(e=>e.innerHTML=tick);$$('[data-n]').forEach(e=>e.innerHTML='<span class="no">No</span>');
+$$('.shots img').forEach(i=>i.addEventListener('error',()=>{i.closest('figure').remove();if(!$('.shots figure'))$('#look').remove()}));
+
+get('site.json').then(S=>{S=S||{};if(S.waitlist)$$('[data-wait]').forEach(a=>{a.href=S.waitlist;a.target='_blank';a.rel='noopener'});else $$('[data-wait]').forEach(a=>a.remove());
+ [['TikTok',S.tiktok],['Discord',S.discord],['Instagram',S.instagram],['X',S.x]].forEach(([n,u])=>{if(u)$('#ft').insertAdjacentHTML('beforeend',`<li><a href="${esc(u)}" target="_blank" rel="noopener">${n}</a></li>`)})});
+
+/* the record: summary.json is tiny; data.json (big) only if it's missing and the visitor gets this far */
+const LAB={PTS:'points',REB:'rebounds',AST:'assists',PRA:'pts+reb+ast',PR:'pts+reb',PA:'pts+ast',RA:'reb+ast',FG3M:'threes',STL:'steals',BLK:'blocks',STOCKS:'stl+blk',TOV:'turnovers'};
+const day=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?'':t.toLocaleDateString('en-US',{month:'long',day:'numeric'})};
+function draw(R){if(!R)return;const w=+R.wins||0,l=+R.losses||0,p=+R.pushes||0,n=w+l,since=R.since?day(R.since):'';
+ $('#wln').textContent=`${w}-${l}${p?'-'+p:''}`;$('#wls').textContent=`Good picks graded${since?' since '+since:' so far'}`;
+ const h=n?w/n:0,m=n?1.96*Math.sqrt(Math.max(h*(1-h),.2)/n):0,lo=Math.round(Math.max(0,h-m)*100),hi=Math.round(Math.min(1,h+m)*100),c=v=>Math.round(v*100);
+ $('#say').textContent=!n?'No graded picks yet. Each Good pick is logged before tip-off and graded on the final box score.'
+  :n<50?`${n===1?'One graded pick is':n+' graded picks is'} far too few to tell skill from luck. We're showing it anyway.`
+  :lo/100>.542?`That's a ${c(h)}% hit rate over ${n} picks. A PrizePicks pick needs at least 54%, and the likely range is ${lo}% to ${hi}%.`
+  :hi/100<.542?`That's a ${c(h)}% hit rate over ${n} picks, below the 54% a PrizePicks pick needs. So far these picks have lost.`
+  :`That's a ${c(h)}% hit rate over ${n} picks. The true rate could be anywhere from ${lo}% to ${hi}%, and a PrizePicks pick needs at least 54%. Too early to call.`;
+ const L=(R.last||[]).filter(x=>['win','loss','push'].includes(x.result)).slice(0,6);if(!L.length)return;
+ $('#last tbody').innerHTML=L.map(x=>`<tr><td>${esc(x.player)}<span>${x.pp===false?(x.pick==='OVER'?'Over':'Under'):(x.pick==='OVER'?'More':'Less')} ${esc(x.line)} ${LAB[x.stat]||esc(x.stat)}</span></td><td>${esc(x.actual??'-')}</td><td class="${{win:'hit',loss:'miss',push:'push'}[x.result]}">${{win:'Hit',loss:'Missed',push:'Tie'}[x.result]}</td></tr>`).join('');$('#last').hidden=false}
+const fromPicks=P=>{P=(P||[]).filter(x=>['win','loss','push'].includes(x.result));const c=r=>P.filter(x=>x.result===r).length,s=[...P].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);return{wins:c('win'),losses:c('loss'),pushes:c('push'),since:P.map(x=>x.date).sort()[0],last:s}};
+get('summary.json').then(S=>{if(S&&S.record)return draw(S.record);
+ const go=()=>get('data.json').then(D=>D&&D.record&&draw(fromPicks(D.record.picks)));
+ if(!('IntersectionObserver' in window))return go();new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:'600px'}).observe($('#record'))});
 }
 </script>
 </body></html>
