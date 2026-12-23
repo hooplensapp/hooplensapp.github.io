@@ -230,6 +230,19 @@ def test_books_side_when_lines_differ():
     assert d["be"] == 0.542 and d["lo"] < d["hit"] < d["hi"]
 
 
+def test_checks_since_the_dec_23_changes():
+    rows = [row("2026-12-22", f"A{i}", edge=-0.01) for i in range(5)] + [row("2026-12-23", f"B{i}", edge=-0.01, nb=4) for i in range(3)]
+    R = load(rows)
+    assert R["src"]["n"] == 8 and R["after"]["src"]["n"] == 3 and R["after"]["from"] == "2026-12-23"
+    assert load(rows[:5])["after"] is None
+
+
+def test_one_book_picks_logged_with_a_capped_edge_are_leans():
+    # tracker.log_edge stores a one-book (or no-book) pick just under 3%, with its real number in edge_raw
+    R = load([dict(row("2026-12-23", "A", edge=0.029, nb=1), edge_raw=0.06), row("2026-12-23", "B", nb=2)])
+    assert [p["player"] for p in R["picks"]] == ["B"] and R["leans"]["n"] == 1
+
+
 def test_ranges_widen_when_lines_come_from_the_same_games():
     # 60 lines from 60 player-games vs 60 lines from 6 player-games (all of a player's lines land together)
     solo = [row("2026-12-20", f"P{i}", stat="PTS", actual=25.0 if i % 2 else 10.0, edge=-0.01) for i in range(60)]

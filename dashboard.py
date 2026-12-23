@@ -656,9 +656,14 @@ def load_record():
     except Exception as e:  # noqa: BLE001  a record extra: never break the record
         print("record checks skipped:", e)
         checks = {}
+    try:   # the same checks on lines priced the new way only, so a change can be judged on its own
+        late = allg[allg["game_date"] >= TWO_BOOKS_FROM]
+        after = dict(_checks(late), **{"from": TWO_BOOKS_FROM}) if len(late) and since < TWO_BOOKS_FROM else None
+    except Exception:  # noqa: BLE001
+        after = None
     return dict(picks=picks, proof=proof, since=since, upto=upto, pend=pend, days=days,
                 tot=dict(_wl(g), units=round(float(g["units"].sum()), 3)), leans=dict(_wl(ln), rows=rows), lines=_wl(allg),
-                far=_wl(allg[allg["kind"] == "far"]), cal=checks.get("cal"), src=checks.get("src"), diff=checks.get("diff"),
+                far=_wl(allg[allg["kind"] == "far"]), cal=checks.get("cal"), src=checks.get("src"), diff=checks.get("diff"), after=after,
                 clv=_closing(pd.concat([g, ln]) if len(ln) else g), res=_results(std, upto))
 
 
