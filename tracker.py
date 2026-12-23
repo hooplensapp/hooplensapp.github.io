@@ -215,12 +215,11 @@ def market_over(over_odds=None, under_odds=None, dfs=False):
 # book hanging 25.5 also says something about 24.5. The books are then averaged in logit space, equal weights.
 #   Vig: on the 1,455 graded sportsbook props (Dec 17-22) proportional had the best log loss (0.69212; additive 0.69230,
 #   power 0.69241), so it stays.
-#   Outliers: with 3+ books, one more than OUTLIER_LOGIT from the middle book is left out - that is usually a price that
-#   hasn't moved with the news. In simulation (0.08 logit of ordinary disagreement, 6% stale prices) that took the share
-#   of prices off by 3+ points from 8.0% to 2.8% with 3 books and 5.9% to 0.6% with 5, against a plain average, and beat
-#   the median. About 0.3% of rows lost a good book. If the books split with no majority, nobody is dropped.
+#   All books count, equally. Checked on 34,067 real points props with 3+ books (Oct 2023 - Apr 2026, about 12 h before tip):
+#   leaving out a book that sits far from the others made the log loss WORSE at every cut-off tried (0.15-0.5 logit), and so
+#   did the median: the odd one out is more often early than stale. Against DraftKings alone (31,259 props) the average of
+#   all books was better in each of three seasons; two books already bring most of that.
 MIN_BOOKS = 2          # a play needs at least this many sportsbooks behind its price: one book is one opinion
-OUTLIER_LOGIT = 0.30   # about 7 points of probability near 50%
 
 
 def _logit(p):
@@ -255,16 +254,10 @@ def _fair_line(d, mu, minutes):
     return lo + (a - 0.5) / np.maximum(a - b, 1e-9)
 
 
-def _agree(x):
-    """Which books (logits at the same line) count toward the consensus."""
-    keep = np.abs(x - np.median(x)) <= OUTLIER_LOGIT if len(x) >= 3 else np.ones(len(x), bool)
-    return keep if 2 * keep.sum() > len(x) else np.ones(len(x), bool)
-
-
 def price(disp, stats, lines, minutes, quotes) -> pd.DataFrame:
     """The books' fair price for many rows at once. stats / lines / minutes / quotes (see quotes_of) are one per row.
       pc  consensus P(over the row's line), whole-number lines without the push; NaN when no book quotes it
-      nb  how many sportsbooks are in it (outliers left out)
+      nb  how many sportsbooks are in it
       fl  the books' fair line: where that probability is 50%"""
     n = len(lines)
     pc, fl, nb = np.full(n, np.nan), np.full(n, np.nan), np.zeros(n, int)
@@ -287,12 +280,11 @@ def price(disp, stats, lines, minutes, quotes) -> pd.DataFrame:
         lh, lm = _logit(here), _logit(main)
         mid = np.empty(len(rows))                   # the consensus at the main line: gives the fair line
         for j, (i, a, b) in enumerate(zip(rows, np.cumsum(size) - size, np.cumsum(size))):
-            k = _agree(lm[a:b])                     # judged at the main line, so all of a player's rows drop the same book
-            nb[i] = k.sum()
+            nb[i] = b - a
             if b - a == 1:                          # one book: its own number, untouched
                 pc[i], mid[j] = here[a], main[a]
             else:
-                pc[i], mid[j] = (1 / (1 + np.exp(-x[a:b][k].mean())) for x in (lh, lm))
+                pc[i], mid[j] = (1 / (1 + np.exp(-x[a:b].mean())) for x in (lh, lm))
         first = np.cumsum(size) - size
         fl[rows] = _fair_line(d, _mean_for(d, ref[first], mid, m[first]), m[first])
     return pd.DataFrame(dict(pc=pc, nb=nb, fl=fl))

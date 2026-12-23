@@ -72,24 +72,15 @@ def test_books_are_averaged_whatever_line_they_hang():
     assert abs(p1("PTS", 22.5, q)[0] - model.implied_over(DISP["PTS"], 24.5, 0.5, 22.5, 34.0)) < 1e-6
 
 
-def test_a_clear_outlier_is_left_out():
+def test_every_book_counts_even_the_odd_one_out():
+    # on real history the book that disagrees is more often early than stale (see the note above tracker.price)
     fresh = [even("DK", 27.5), even("FD", 27.5), ("MGM", 27.5, -108, -112), even("BR", 27.5)]
-    stale = ("BOV", 24.5, -110, -110)                                   # didn't move with the news
-    pc, nb, fl = p1("PTS", 27.5, fresh + [stale])
-    base = p1("PTS", 27.5, fresh)
-    assert nb == 4 and abs(pc - base[0]) < 1e-9 and fl == base[2]
-    # the same call on every row of that player+stat, also on a goblin far below the books' line
-    assert p1("PTS", 20.5, fresh + [stale])[1] == 4
-    # three books: the odd one out goes
-    assert p1("PTS", 27.5, fresh[:2] + [stale])[1] == 2
-    # two books: no telling who is right, so both count
-    pc, nb, _ = p1("PTS", 27.5, [fresh[0], stale])
-    lone = p1("PTS", 27.5, [stale])[0]
-    assert nb == 2 and min(lone, 0.5) < pc < max(lone, 0.5)
-    # books split down the middle: nobody is the outlier, everyone counts
-    assert p1("PTS", 27.5, fresh[:2] + [stale, ("TSB", 24.5, -110, -110)])[1] == 4
-    # an ordinary half-point disagreement is not an outlier
-    assert p1("PTS", 27.5, fresh + [("BOV", 28.5, -110, -110)])[1] == 5
+    odd = even("BOV", 24.5)
+    pc, nb, fl = p1("PTS", 27.5, fresh + [odd])
+    lone, rest = p1("PTS", 27.5, [odd])[0], p1("PTS", 27.5, fresh)
+    lg = lambda p: np.log(p / (1 - p))  # noqa: E731
+    assert nb == 5 and abs(lg(pc) - (4 * lg(rest[0]) + lg(lone)) / 5) < 1e-9 and 24.5 < fl < rest[2]
+    assert p1("PTS", 20.5, fresh + [odd])[1] == 5
 
 
 def test_fair_line():
