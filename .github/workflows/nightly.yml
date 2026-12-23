@@ -1,271 +1,350 @@
 name: Nightly Hoop Lens
+run-name: ${{ github.event_name == 'schedule' && format('Check {0}', github.event.schedule) || format('Run by hand or upload ({0})', inputs.do || github.event_name) }}
 
+# How this works: GitHub starts scheduled runs 3-9 hours late, in order. So no trigger has a job of its own. A light trigger
+# goes off every 20 minutes around the clock; whenever one arrives, the first job (gate.py, ~15 seconds) looks at the New
+# York clock, tonight's games and what is already done, and only starts the full run when something is due.
+# 72 separate once-a-day entries, not "*/20": all 59 once-a-day triggers of Dec 19-22 did arrive, while a repeating entry
+# that is hours behind may be merged into one run. Every 20 minutes = something due waits ~10-30 minutes, for ~25 runner
+# minutes a day of checks. UTC, but an even grid needs no daylight-saving care.
 on:
+  schedule:
+    [{cron: "7 0 * * *"}, {cron: "27 0 * * *"}, {cron: "47 0 * * *"},
+     {cron: "7 1 * * *"}, {cron: "27 1 * * *"}, {cron: "47 1 * * *"},
+     {cron: "7 2 * * *"}, {cron: "27 2 * * *"}, {cron: "47 2 * * *"},
+     {cron: "7 3 * * *"}, {cron: "27 3 * * *"}, {cron: "47 3 * * *"},
+     {cron: "7 4 * * *"}, {cron: "27 4 * * *"}, {cron: "47 4 * * *"},
+     {cron: "7 5 * * *"}, {cron: "27 5 * * *"}, {cron: "47 5 * * *"},
+     {cron: "7 6 * * *"}, {cron: "27 6 * * *"}, {cron: "47 6 * * *"},
+     {cron: "7 7 * * *"}, {cron: "27 7 * * *"}, {cron: "47 7 * * *"},
+     {cron: "7 8 * * *"}, {cron: "27 8 * * *"}, {cron: "47 8 * * *"},
+     {cron: "7 9 * * *"}, {cron: "27 9 * * *"}, {cron: "47 9 * * *"},
+     {cron: "7 10 * * *"}, {cron: "27 10 * * *"}, {cron: "47 10 * * *"},
+     {cron: "7 11 * * *"}, {cron: "27 11 * * *"}, {cron: "47 11 * * *"},
+     {cron: "7 12 * * *"}, {cron: "27 12 * * *"}, {cron: "47 12 * * *"},
+     {cron: "7 13 * * *"}, {cron: "27 13 * * *"}, {cron: "47 13 * * *"},
+     {cron: "7 14 * * *"}, {cron: "27 14 * * *"}, {cron: "47 14 * * *"},
+     {cron: "7 15 * * *"}, {cron: "27 15 * * *"}, {cron: "47 15 * * *"},
+     {cron: "7 16 * * *"}, {cron: "27 16 * * *"}, {cron: "47 16 * * *"},
+     {cron: "7 17 * * *"}, {cron: "27 17 * * *"}, {cron: "47 17 * * *"},
+     {cron: "7 18 * * *"}, {cron: "27 18 * * *"}, {cron: "47 18 * * *"},
+     {cron: "7 19 * * *"}, {cron: "27 19 * * *"}, {cron: "47 19 * * *"},
+     {cron: "7 20 * * *"}, {cron: "27 20 * * *"}, {cron: "47 20 * * *"},
+     {cron: "7 21 * * *"}, {cron: "27 21 * * *"}, {cron: "47 21 * * *"},
+     {cron: "7 22 * * *"}, {cron: "27 22 * * *"}, {cron: "47 22 * * *"},
+     {cron: "7 23 * * *"}, {cron: "27 23 * * *"}, {cron: "47 23 * * *"}]
   repository_dispatch:
     types: [games-uploaded]  # the Chromebook signals right after uploading fresh games
-  schedule:
-    # Cron is UTC and Eastern time shifts an hour with daylight saving, so each run is scheduled twice
-    # (once for EDT, once for EST). The run itself reads the Eastern clock (TZ below) and only does the
-    # costly part once: the line pull only from 11 am and only if today's lines file doesn't exist yet,
-    # the 6 pm re-pull only once a day (output/movepull_<date>.done). The other trigger just rebuilds
-    # the board from the saved lines, which costs no credits.
-    - cron: "47 15 * * *"   # 11:47 am EDT (10:47 am EST: before the pull window, projections only)
-    - cron: "47 16 * * *"   # 11:47 am EST (12:47 pm EDT: lines already pulled - rebuild only)
-    #   ~11:47 am Eastern: pull tonight's lines (once a day), then the TikTok video + Discord Top 3.
-    #   Early, before the books move the lines we have an edge on.
-    - cron: "7 22 * * *"    # 6:07 pm EDT (5:07 pm EST: too early for the scratch check - rebuild only)
-    - cron: "7 23 * * *"    # 6:07 pm EST (7:07 pm EDT: after the 6:50 lock - rebuild only)
-    #   ~6:07 pm Eastern: scratch check - new injury report + one small budgeted re-pull of the lines
-    #   that matter (line movement), plus a Discord note if a posted Top-3 player was ruled out.
-    - cron: "37 12 * * *"   # 8:37 am EDT (7:37 am EST)
-    - cron: "37 13 * * *"   # 8:37 am EST (9:37 am EDT)
-    # Backups: GitHub sometimes skips or delays scheduled runs. Every run is safe to repeat
-    # (lines are pulled once per day, the 6 pm re-check runs once, posts are de-duplicated).
-    - cron: "17 14 * * *"   # morning backup (9:17 am EST / 10:17 am EDT)
-    - cron: "57 14 * * *"   # morning backup (9:57 am EST / 10:57 am EDT)
-    - cron: "17 16 * * *"   # noon backup (11:17 am EST: too early, projections / 12:17 pm EDT)
-    - cron: "17 17 * * *"   # noon backup (12:17 pm EST / 1:17 pm EDT)
-    - cron: "47 17 * * *"   # noon backup (12:47 pm EST / 1:47 pm EDT)
-    - cron: "27 22 * * *"   # scratch backup (6:27 pm EDT / 5:27 pm EST)
-    - cron: "37 22 * * *"   # scratch backup (6:37 pm EDT / 5:37 pm EST)
-    - cron: "27 23 * * *"   # scratch backup (6:27 pm EST / 7:27 pm EDT)
-    - cron: "37 23 * * *"   # scratch backup (6:37 pm EST / 7:37 pm EDT)
-    #   ~8:37 am Eastern: grade last night's picks, recap video + Discord recap, build today's board.
-    #   Grading twice is harmless (it re-reads the box scores); the recap posts once.
   workflow_dispatch:
     inputs:
+      do:
+        description: "auto = whatever is due + rebuild | board = free rebuild | pull / recheck = also use credits now (once a day each)"
+        type: choice
+        options: [auto, board, pull, recheck]
+        default: auto
       retrain:
         description: "Retrain the model this run"
         type: boolean
         default: false
       splurge:
-        description: "ONE-OFF: comma-separated extra stats to pull now past the nightly credit budget, e.g. REB,AST,PA (keeps 20 credits in reserve; today's saved lines are kept)"
+        description: "ONE-OFF: extra stats to pull now past the credit budget, e.g. REB,AST,PA (keeps 20 credits; today's saved lines are kept)"
         type: string
         default: ""
-      early_pull:
-        description: "TEST: pull today's lines right now even before 11 am (midnight early-lines test). Skips Discord; makes the TikTok video as if it were 11:50 am."
-        type: boolean
-        default: false
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}   # each job asks for what it needs
 
 concurrency:
   group: nightly
-  cancel-in-progress: false
+  queue: max      # one run at a time; the others wait in line instead of cancelling each other
 
 env:
+  # ---- settings (Eastern time) ----
+  HL_PULL_FROM: "00:15"         # the day's official card: pull lines from this time on, once a day
+  HL_REFRESH_AT: "09:30,14:00"  # free rebuilds with a fresh injury report ...
+  HL_PRE_TIP_MIN: "90"          # ... and this long before the first tip-off and each later group of games
+  HL_RECHECK_MIN: "120"         # the budgeted line re-check opens this long before the main tip-offs
+  HL_MOVE_PULL: "1"             # 0 = no re-check
+  HL_POST_FROM: "08:00"         # Discord stays quiet before this
+  # ---------------------------------
   TZ: America/New_York
   NBA_HOME: ${{ github.workspace }}
   HL_SITE: "1"
   HL_PULLS_PER_DAY: "1"
-  HL_MOVE_PULL: "1"       # 6 pm re-pull of plays / off-market PrizePicks lines; skipped by itself when the month's budget is tight
-  HL_MOVE_SHARE: "0.3"     # share of the nightly budget the 6 pm re-pull may use (keeps the noon pull wide)
 
 jobs:
-  run:
+  gate:
+    name: Anything due?
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 30         # it may wait up to 18 minutes for the pull to open
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+      do: ${{ steps.gate.outputs.do }}
+      day: ${{ steps.gate.outputs.day }}
+      show: ${{ steps.gate.outputs.show }}
+      grade_days: ${{ steps.gate.outputs.grade_days }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: gate.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HL_EVENT: ${{ github.event_name }}
+          HL_CRON: ${{ github.event.schedule }}
+          HL_WANT: ${{ inputs.do }}
+        run: python3 gate.py decide
+
+  run:
+    name: Full run
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
+    env:
+      DO: ${{ needs.gate.outputs.do }}
+      DAY: ${{ needs.gate.outputs.day }}
+      SHOW: ${{ needs.gate.outputs.show }}
+      GRADE_DAYS: ${{ needs.gate.outputs.grade_days }}
+      HL_DAY: ${{ needs.gate.outputs.day }}
+      HL_DO: ${{ needs.gate.outputs.do }}
+      HL_SLATE: ${{ needs.gate.outputs.show || needs.gate.outputs.day }}   # whose injuries count
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: "*.txt"
 
-      - run: pip install -r requirements.txt
+      - run: pip install -q -r requirements.txt -c constraints.txt
 
-      - name: Get the games uploaded from the Chromebook (data branch)
+      - name: Load the game data and the pick history
+        id: load
         run: |
-          for i in 1 2 3; do git fetch --depth 1 origin data && break; sleep 20; done
-          if ! git rev-parse -q --verify FETCH_HEAD >/dev/null; then
-            echo "::error::No game data yet. Run 'bash ~/nba_predictor/hooplens.sh' on the Chromebook to upload it."
-            exit 1
-          fi
-          git checkout FETCH_HEAD -- data
+          python state.py restore data
+          python state.py restore state
 
-      - name: Fill in finished games from ESPN (works without the Chromebook)
+      - name: Scores, tip-off times, shots, injuries
         run: |
-          python espn.py || echo "ESPN fill skipped"
-          python pbp.py || echo "Shot/assist play-by-play skipped"
-          mkdir -p /tmp/data && cp -r data /tmp/data/ && cd /tmp/data && git init -q -b data && git add -A && \
-          git -c user.name=hoop-lens-bot -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "games $(date +%F) (espn fill)" && \
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" data || true
+          python espn.py || echo "::warning::ESPN fill failed"
+          python pbp.py || echo "::warning::Shot data failed"
+          python injuries.py || echo "::warning::Injury report failed"
 
-      - name: Restore pick history (state branch)
-        run: |
-          ok=""
-          for i in 1 2 3; do
-            git fetch --depth 1 origin state && git checkout FETCH_HEAD -- output && ok=1 && break
-            sleep 20
-          done
-          if [ -z "$ok" ]; then
-            set +e; git ls-remote --exit-code --heads origin state >/dev/null; rc=$?; set -e
-            if [ "$rc" = "2" ]; then echo "No pick history yet"
-            else echo "::error::Couldn't load the pick history (GitHub hiccup). Stopping so it isn't overwritten."; exit 1; fi
-          fi
+      - name: Save the game data
+        continue-on-error: true
+        run: python state.py save data
 
-      - name: Restore trained model
-        uses: actions/cache/restore@v4
+      # ---- model: new code or no saved model = train now; otherwise weekly, before noon so it never delays the evening
+      - name: Load the trained model
+        uses: actions/cache/restore@v6
         with:
           path: models
-          key: model-${{ github.run_id }}
-          restore-keys: model-
+          key: model2-${{ hashFiles('model.py', 'features.py', 'config.py', 'constraints.txt') }}-${{ github.run_id }}
+          restore-keys: model2-${{ hashFiles('model.py', 'features.py', 'config.py', 'constraints.txt') }}-
 
-      - name: Retrain (no model yet, model older than 6 days, or asked for)
+      - name: Train the model if needed
         id: train
+        env:
+          RETRAIN: ${{ inputs.retrain }}
         run: |
           stamp=$(cat models/stamp 2>/dev/null || echo 2000-01-01)
           age=$(( ( $(date +%s) - $(date -d "$stamp" +%s) ) / 86400 ))
-          if [ ! -f models/predictor.joblib ] || [ "${{ inputs.retrain }}" = "true" ] || [ "$age" -gt 6 ]; then
-            python main.py train && date +%F > models/stamp && echo "trained=yes" >> "$GITHUB_OUTPUT"
+          if [ ! -f models/predictor.joblib ] || [ "$RETRAIN" = "true" ] || [ "$age" -gt 9 ] || { [ "$age" -gt 6 ] && [ "$(date +%-H)" -lt 12 ]; }; then
+            python main.py train
+            date +%F > models/stamp
+            echo "trained=yes" >> "$GITHUB_OUTPUT"
           else
             echo "Model is $age days old - no retrain needed."
           fi
 
-      - name: Save trained model
+      - name: Save the trained model
         if: steps.train.outputs.trained == 'yes'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: models
-          key: model-${{ github.run_id }}
+          key: model2-${{ hashFiles('model.py', 'features.py', 'config.py', 'constraints.txt') }}-${{ github.run_id }}
 
-      - name: Grade yesterday's picks
-        run: python main.py grade || echo "Grading hit a problem - continuing so tonight's board still builds"
+      - name: Grade finished games
+        run: python main.py grade || echo "::warning::Grading hit a problem - it is tried again later"
 
-      - name: Refresh the injury report (keeps the Chromebook's copy if this server is blocked)
-        run: python -c "import injuries; injuries.update()" || true
-
-      # Eastern clock decides what this run does:
-      #   midnight-6 am, or any time after today's games are all done: keep tonight's board on the site
-      #     (HL_KEEP_BOARD=1 skips the site/share/video/Discord/deploy steps; grading + state still saved)
-      #   6 am-11 am: projections only (morning board for today's slate)
-      #   from 11 am: pull today's lines once (output/props_<date>_lines.csv); later runs reuse them for free
-      #   5:30-6:50 pm scheduled: the scratch check's budgeted re-pull, once a day (output/movepull_<date>.done)
-      - name: Splurge pull (one-off extra markets past the budget)
-        if: github.event.inputs.splurge != ''
+      - name: Extra markets past the budget (by hand only)
+        if: inputs.splurge != ''
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           HL_SPLURGE: "1"
-          SPLURGE_STATS: ${{ github.event.inputs.splurge }}
-        run: python main.py fetchprops --stats "$SPLURGE_STATS" --alt "" || echo "Splurge pull did not complete"
+          SPLURGE_STATS: ${{ inputs.splurge }}
+        run: python main.py fetchprops --stats "$SPLURGE_STATS" --alt "" || echo "::warning::Extra pull did not complete"
 
-      - name: Tonight's props (sportsbooks, then PrizePicks) and projections
+      - name: Lines and board
+        id: board
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-        run: |
-          EARLY="${{ github.event.inputs.early_pull }}"
-          D=$(date +%F)
-          F="output/props_${D}_lines.csv"
-          M="output/movepull_${D}.done"
-          H=$(date +%-H); HM=$(date +%H%M)
-          echo "Eastern time now: $(date '+%a %F %-I:%M %p %Z') (trigger: $GITHUB_EVENT_NAME ${{ github.event.schedule }})"
-          if [ "$H" -lt 6 ] && [ "$EARLY" != "true" ]; then
-            echo "Overnight run - keeping tonight's board up until the morning run (~8:37 am ET)."
-            echo "HL_KEEP_BOARD=1" >> "$GITHUB_ENV"
-            exit 0
-          fi
-          (
-            if [ -f "$F" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$HM" -ge 1730 ] && [ "$HM" -lt 1850 ] \
-               && [ ! -f "$M" ] && [ -n "$ODDS_API_KEY" ] && [ "$HL_MOVE_PULL" != "0" ]; then
-              echo "Scratch check: re-pulling only the lines that matter (budgeted, once a day), then rebuilding the card."
-              date -Iminutes > "$M"   # one re-pull per day, even if this one is skipped for budget
-              python main.py movepull --file "$F" || python main.py props --file "$F"
-            elif [ -f "$F" ]; then
-              [ -f "$M" ] && echo "Scratch re-pull already done today."
-              echo "Reusing today's saved lines (no credits used)."
-              python main.py props --file "$F"
-            elif [ -z "$ODDS_API_KEY" ]; then
-              echo "No ODDS_API_KEY secret set - projections only."
-              python main.py project
-            elif [ "$H" -ge 11 ] || [ "$EARLY" = "true" ]; then   # manual runs too: never pull before the 11 am window (unless the early-lines test is on)
-              python main.py fetchprops || python main.py project
-            else
-              echo "Before 11 am Eastern - projections only; lines are pulled at ~11:47 am."
-              python main.py project
-            fi
-          ) || {
-            if [ "$H" -ge 12 ] || [ "$EARLY" = "true" ]; then
-              echo "Today's games are all done - keeping tonight's board up until the morning run (~8:37 am ET)."
-              echo "HL_KEEP_BOARD=1" >> "$GITHUB_ENV"
-            else
-              echo "No games left on today's slate - showing the next one."
-              python main.py project --date "$(date -d tomorrow +%F)" || python main.py project --date "$(date -d '+2 days' +%F)"
-            fi
-          }
+        run: python nightly.py board
 
-      - name: Save pick history to the state branch
-        run: |
-          mkdir -p /tmp/state/output
-          cp output/tracker_*.csv /tmp/state/output/ 2>/dev/null || true
-          cp output/blend.json output/tuning.json /tmp/state/output/ 2>/dev/null || true
-          cp output/discord_posted.json /tmp/state/output/ 2>/dev/null || true
-          find output -name 'movepull_*.done' -mtime -3 -exec cp {} /tmp/state/output/ \; 2>/dev/null || true
-          find output -name 'props_*_lines.csv' -mtime -3 -exec cp {} /tmp/state/output/ \; 2>/dev/null || true
-          touch /tmp/state/output/.keep
-          cd /tmp/state
-          git init -q -b state
-          git config user.name "hoop-lens-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "state $(date +%F)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" state
+      # right away, also when a later step fails: lines cost credits
+      - name: Save the pick history
+        if: always() && steps.load.outcome == 'success'
+        run: python state.py save state
 
-      - name: Build the site
-        if: env.HL_KEEP_BOARD != '1'
-        run: |
-          mkdir -p site/app
-          cp landing.html site/index.html
-          cp site.json site/
-          cp output/dashboard.html site/app/index.html
-          cp output/data.json site/ && cp output/data.json site/app/
-          cp output/tracker.html site/app/ 2>/dev/null || true
-          for d in site site/app; do cp icon-180.png icon-512.png manifest.webmanifest logo.svg $d/; done
+      # ---- website
+      - name: Put the site together
+        if: steps.board.outputs.built == 'true'
+        run: python build_site.py
 
-      - name: Make tonight's share images
-        if: env.HL_KEEP_BOARD != '1'
-        run: |
-          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
-          python make_share.py output/share.html site/share || echo "Share images skipped"
+      - name: Share images and videos of this card (made once per card)
+        id: media
+        if: steps.board.outputs.built == 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: site/share
+          key: share-${{ steps.board.outputs.media }}-${{ hashFiles('*_template.html', 'share_kit.html', 'make_*.py', 'requirements-media.txt') }}
 
-      # ~1 min. Tonight's video from 11 am (after the ~11:47 am pull) to the 6:50 pm lock (and 3+ plays);
-      # recap video when there's a recap card
-      - name: Make the TikTok videos (tonight's top 3, morning recap)
-        if: env.HL_KEEP_BOARD != '1'
-        run: |
-          command -v ffmpeg >/dev/null || pip install -q imageio-ffmpeg
-          if [ "${{ github.event.inputs.early_pull }}" = "true" ]; then export HL_NOW="$(date +%F)T11:50"; fi   # early-lines test: film it as if it were 11:50 am
-          timeout 240 python make_video.py auto site/app/index.html site/share || echo "Videos skipped"
+      - name: Browser for the images
+        id: browser
+        if: steps.board.outputs.built == 'true' && steps.media.outputs.cache-hit != 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('requirements-media.txt') }}
 
-      # Top 3 right after the ~11:47 am pull (11 am-6:50 pm, once per slate), a short update on the ~6:07 pm
-      # run only if a posted Top-3 player was ruled out, recap on the ~8:37 am run. Each posted once.
-      - name: Post to Discord
-        if: env.HL_KEEP_BOARD != '1' && github.event.inputs.early_pull != 'true'
+      - name: Make the images and videos
+        if: steps.board.outputs.built == 'true' && steps.media.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 15
         env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-        run: timeout 120 python discord_post.py auto --share site/share --log output/discord_posted.json || echo "Discord post skipped"
-
-      - name: Save the Discord post log to the state branch
-        if: env.HL_KEEP_BOARD != '1'
+          HAVE_BROWSER: ${{ steps.browser.outputs.cache-hit }}
         run: |
-          if [ -f output/discord_posted.json ] && [ -d /tmp/state/.git ] && ! cmp -s output/discord_posted.json /tmp/state/output/discord_posted.json; then
-            cp output/discord_posted.json /tmp/state/output/
-            cd /tmp/state && git add -A && git commit -qm "discord log $(date +%F)" && \
-            git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" state || echo "Couldn't save the Discord log"
-          fi
+          pip install -q -r requirements-media.txt
+          if [ "$HAVE_BROWSER" != "true" ]; then python -m playwright install --with-deps chromium >/dev/null; fi
+          python make_share.py output/share.html site/share || { python -m playwright install --with-deps chromium >/dev/null; python make_share.py output/share.html site/share; }
+          timeout 420 python make_video.py auto site/app/index.html site/share || echo "::warning::Videos skipped"
 
-      # After tonight's games (and overnight) the live site keeps tonight's board: no redeploy.
-      - if: env.HL_KEEP_BOARD != '1'
-        uses: actions/configure-pages@v5
-      - if: env.HL_KEEP_BOARD != '1'
-        uses: actions/upload-pages-artifact@v3
+      - name: Keep the images and videos for the next runs
+        if: steps.board.outputs.built == 'true' && steps.media.outputs.cache-hit != 'true' && hashFiles('site/share/story.png') != '' && hashFiles('site/share/*.mp4') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: site/share
+          key: share-${{ steps.board.outputs.media }}-${{ hashFiles('*_template.html', 'share_kit.html', 'make_*.py', 'requirements-media.txt') }}
+
+      - name: Captions and health file
+        if: steps.board.outputs.built == 'true'
+        env:
+          SLATE: ${{ steps.board.outputs.slate }}
+          PROBLEMS: ${{ steps.board.outputs.problems }}
+        run: |
+          if [ -f make_captions.py ]; then python make_captions.py site/share || echo "::warning::Captions skipped"; fi
+          python health.py write site/health.json
+
+      # ---- publish. GitHub's artifact list can lag the upload by a moment ("No artifacts named github-pages": 3 times in
+      # 5 days, always within a second of the upload). So: a pause, then up to two more tries with a fresh upload and name.
+      - if: steps.board.outputs.built == 'true'
+        continue-on-error: true
+        uses: actions/configure-pages@v6
+      - name: Upload
+        if: steps.board.outputs.built == 'true'
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - id: deploy
-        if: env.HL_KEEP_BOARD != '1'
-        uses: actions/deploy-pages@v4
+          name: site-${{ github.run_attempt }}-1
+      - if: steps.board.outputs.built == 'true'
+        run: sleep 8
+      - name: Publish
+        id: deploy1
+        if: steps.board.outputs.built == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: site-${{ github.run_attempt }}-1
+          timeout: 300000
+
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - name: Upload (2nd try)
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+          name: site-${{ github.run_attempt }}-2
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 15
+      - name: Publish (2nd try)
+        id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: site-${{ github.run_attempt }}-2
+          timeout: 300000
+
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 90
+      - name: Upload (3rd try)
+        if: steps.deploy2.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+          name: site-${{ github.run_attempt }}-3
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 30
+      - name: Publish (last try, the run fails if this does)
+        id: deploy3
+        if: steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: site-${{ github.run_attempt }}-3
+
+      # ---- only once the site is live
+      - name: Mark what is done
+        if: steps.board.outputs.built == 'true'
+        env:
+          SLATE: ${{ steps.board.outputs.slate }}
+        run: python nightly.py finish
+
+      - name: Post to Discord
+        if: steps.board.outputs.built == 'true'
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          HL_SLATE: ${{ steps.board.outputs.slate }}
+        run: timeout 120 python discord_post.py auto --share site/share --log output/discord_posted.json || echo "::warning::Discord post skipped"
+
+      - name: Save what is done
+        if: always() && steps.load.outcome == 'success'
+        run: python state.py save state
+
+      - name: Health check
+        if: always() && steps.board.outputs.built == 'true'
+        env:
+          DEPLOYED: ${{ steps.deploy1.outcome == 'success' || steps.deploy2.outcome == 'success' || steps.deploy3.outcome == 'success' }}
+        run: python health.py verdict site/health.json
+
+      - name: Nothing was published - was that a fault?
+        if: always() && steps.board.outputs.built != 'true'
+        env:
+          PROBLEMS: ${{ steps.board.outputs.problems }}
+        run: |
+          if [ -n "$PROBLEMS" ]; then echo "::error::$PROBLEMS"; exit 1; fi
+          echo "No new board this time." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the files of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: output-${{ github.run_attempt }}
+          path: output
+          retention-days: 3
