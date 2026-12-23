@@ -171,7 +171,10 @@ def _odds_for(events, markets_of, books, key):
             print(f"  one game skipped: {err}")
             continue
         left = hdr.get("x-requests-remaining", left)
-        rows += parse_event(js, books) if js else []
+        try:
+            rows += parse_event(js, books) if js else []
+        except Exception as err:  # noqa: BLE001 - one odd answer must not lose the games already paid for
+            print(f"  one game's answer couldn't be read: {type(err).__name__} {err}")
     df = pd.DataFrame(rows, columns=LINE_COLS)
     df["pulled_at"] = df["books_at"] = stamp_et()
     if len(df):
