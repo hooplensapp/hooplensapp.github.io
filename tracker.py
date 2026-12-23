@@ -88,11 +88,16 @@ BOOKS = [("draftkings", "DK", "DraftKings"), ("fanduel", "FD", "FanDuel"), ("bet
          ("williamhill_us", "CZR", "Caesars"), ("espnbet", "TSB", "theScore Bet"), ("fanatics", "FAN", "Fanatics"),
          ("hardrockbet", "HR", "Hard Rock Bet"), ("betrivers", "BR", "BetRivers"), ("bovada", "BOV", "Bovada")]
 _CODES = {x.lower(): c for k, c, t in BOOKS for x in (k, t)}
+_TITLES = {c: t for _, c, t in BOOKS}
 
 
 def book_code(book) -> str:
     """'espnbet' or 'theScore Bet' -> 'TSB'; a book we have no code for keeps its own key, upper-cased."""
     return _CODES.get(str(book).lower(), str(book).upper())
+
+
+def book_title(code) -> str:
+    return _TITLES.get(code, str(code))
 
 
 def quotes_of(r) -> list:
@@ -161,7 +166,8 @@ def be_to_american(be):
 
 BLEND_FILE = OUT_DIR / "blend.json"
 BLEND_W_DEFAULT = 0.35   # weight on the model; the rest goes to the market's own (de-vigged) price
-PLAY_EDGE = 0.03         # a blended edge this big is a "play"
+PLAY_EDGE = 0.03         # a blended edge this big is a "play" ...
+MAX_EDGE = 0.15          # ... unless it's bigger than this: the line looks wrong, usually news we don't have
 
 
 def blend_w():
@@ -292,19 +298,41 @@ def price_lines(df, disp, minutes) -> pd.DataFrame:
     return out
 
 
+# The two-book rule, and how it is stored. `edge` is what every reader selects plays by (dashboard.load_record, tune_plays,
+# the 6 pm re-pull), so a pick that may not count as a play is logged with an edge below PLAY_EDGE and its real number in
+# edge_raw. That holds for one book's opinion (nb 1) and for a PrizePicks line no sportsbook prices at all (nb 0: there is
+# nothing to measure it against but a made-up 50%). Rows logged before Dec 23 have no nb and keep the rule they were made
+# under. Nothing already logged is rewritten.
+def log_edge(edge, nb):
+    """The edge a pick is logged with: 4 decimals, and never rounded or allowed up into play territory."""
+    edge = float(edge)
+    if edge >= PLAY_EDGE and nb >= MIN_BOOKS:
+        return round(edge, 4)
+    return min(round(edge, 4), PLAY_EDGE - (0.001 if edge >= PLAY_EDGE else 0.0001))
+
+
+def play_mask(d) -> pd.Series:
+    """Which logged rows are plays: edge 3-15% and, for rows that recorded it, at least MIN_BOOKS sportsbooks."""
+    e = pd.to_numeric(d["edge"], errors="coerce") if "edge" in d else pd.Series(np.nan, index=d.index)
+    nb = pd.to_numeric(d["nb"], errors="coerce") if "nb" in d else pd.Series(np.nan, index=d.index)
+    return (e >= PLAY_EDGE) & (e <= MAX_EDGE) & (nb.isna() | (nb >= MIN_BOOKS))
+
+
 def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None, pp_type=None):
     """Blend the model's P(over) with the market's fair price, then take the side whose
     blended probability beats the price you'd actually pay by the most.
+    pm = the consensus P(over) at this line (price_lines); without it, this row's own odds are the market.
     Goblin/demon lines are More-only and measured against their own break-even (pp_breakeven).
     Returns (side, blended prob of that side, edge vs the price, odds used, market P(over), blended P(over))."""
     w = blend_w() if w is None else w
-    pm = market_over(over_odds, under_odds, dfs) if pm is None else pm  # pick'em: pass the sportsbook-implied P(over)
+    pm = market_over(over_odds, under_odds, dfs) if pm is None else pm
     pf = w * po + (1 - w) * pm
     if dfs and str(pp_type or "").lower() in ALT_TYPES:
         be = pp_breakeven(pp_type)
         return "OVER", pf, pf - be, be_to_american(be), pm, pf
-    if dfs:
-        over_odds = under_odds = DFS_ODDS
+    if dfs:   # both sides cost the same 54.2% (the app compares with that number too)
+        over = pf >= 0.5
+        return ("OVER", pf, pf - DFS_BREAKEVEN, DFS_ODDS, pm, pf) if over else ("UNDER", 1 - pf, 1 - pf - DFS_BREAKEVEN, DFS_ODDS, pm, pf)
     oo = -110 if over_odds is None or pd.isna(over_odds) else float(over_odds)
     uo = -110 if under_odds is None or pd.isna(under_odds) else float(under_odds)
     e_over, e_under = pf - american_to_prob(oo), (1 - pf) - american_to_prob(uo)
@@ -602,8 +630,7 @@ def tune_plays(graded):
     if "pp_type" in g:
         g = g[~g["pp_type"].fillna("").astype(str).isin(ALT_TYPES)]
     if "edge" in g:
-        e = pd.to_numeric(g["edge"], errors="coerce")
-        g = g[(e >= PLAY_EDGE) & (e <= 0.15)]
+        g = g[play_mask(g)].copy()
     g["be"] = g["pick_odds"].map(_be_of) if "pick_odds" in g else 0.5238
     g["won"] = (g["result"] == "win").astype(float)
     return g
