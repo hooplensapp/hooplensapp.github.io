@@ -1,0 +1,9 @@
+# The exact versions the robot runs with (python 3.11), so a new release can't break a night or the saved model.
+# pip install -r requirements.txt -c constraints.txt   Update them together, then run the tests and retrain.
+pandas==3.1.2
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1
+joblib==1.6.0
+requests==2.34.2
+pypdf==7.4.2

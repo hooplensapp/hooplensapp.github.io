@@ -107,3 +107,9 @@ def test_command_line(out, tmp_path, monkeypatch, capsys):
     with pytest.raises(SystemExit) as e:
         health.main(["verdict", str(tmp_path / "health.json")])
     assert "published" in str(e.value)
+
+
+def test_nights_graded_in_this_run_count(out):
+    """The first run ever: nothing is marked yet, everything was just graded."""
+    h = check(out, at(9, 30), change=lambda s: s.update(days={D: dict(pull="x")}), graded=["2026-12-21", "2026-12-22"])
+    assert h["ok"] and h["last_graded"] == "2026-12-22"

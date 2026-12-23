@@ -37,10 +37,13 @@ def _lines(rows, now):
                 age_hours=round((now - t) / timedelta(hours=1), 1) if t else None, books_median=n[len(n) // 2] if n else None)
 
 
-def assess(out: Path, now: datetime, slate: str, injury_age=None, waiting=(), extra=()) -> dict:
+def assess(out: Path, now: datetime, slate: str, injury_age=None, waiting=(), extra=(), graded=()) -> dict:
+    """graded: nights completed in this run (they are marked only once the site is live)."""
     st, today = load(out), now.astimezone(ET).date()
     day, bad, warn = str(today), list(extra), []
     slates, days = st.get("slates") or {}, st["days"]
+    for d in graded:
+        days.setdefault(d, {})["grade"] = "now"
     games = lambda d: [x for x in slates.get(d) or [] if x["status"] != "off"]  # noqa: E731
     tip = lambda d, x: parse(x["tip"]) or at(datetime.fromisoformat(d).date(), (19, 0))  # noqa: E731
     over = lambda d: all(x["status"] == "final" or now >= tip(d, x) + OVER * MIN for x in games(d))  # noqa: E731
@@ -97,6 +100,11 @@ def injuries_now(day):
     return injuries.age_hours(), injuries.waiting(day)
 
 
+def graded_now(days):
+    import espn
+    return [d for d in days if espn.missing_finals(d) == []]
+
+
 def main(argv):
     env = os.environ
     if len(argv) != 2 or argv[0] not in ("write", "verdict"):
@@ -105,7 +113,8 @@ def main(argv):
     if cmd == "write":
         now = _now()
         age, wait = injuries_now(str(now.astimezone(ET).date()))
-        h = assess(Path(env.get("NBA_HOME") or Path(__file__).parent) / "output", now, env.get("SLATE", ""), age, wait, [p for p in env.get("PROBLEMS", "").split("; ") if p])
+        h = assess(Path(env.get("NBA_HOME") or Path(__file__).parent) / "output", now, env.get("SLATE", ""), age, wait, [p for p in env.get("PROBLEMS", "").split("; ") if p],
+                   graded_now(env.get("GRADE_DAYS", "").split()))
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(h, indent=1))
         return

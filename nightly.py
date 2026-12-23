@@ -173,7 +173,7 @@ def media_key(out: Path, slate: str) -> str:
             return False
     card = rows("tracker_picks.csv", lambda r: r["game_date"][:10] == slate and play(r), ("player", "stat", "line", "pick", "dfs"))
     done = rows("tracker_graded.csv", lambda r: r.get("result") in ("win", "loss", "push") and play(r), ("game_date", "player", "stat", "line", "result"))
-    return hashlib.sha1(json.dumps([slate, card, done]).encode()).hexdigest()[:16]
+    return hashlib.sha1(json.dumps([slate, (out / f"props_{slate}_lines.csv").exists(), card, done]).encode()).hexdigest()[:16]
 
 
 # ------------------------------------------------------------------ command line

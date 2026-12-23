@@ -236,3 +236,10 @@ def test_unknown_scores_do_not_count_as_graded(tmp_path):
 def test_next_slate_skips_postponed_days():
     st = {"slates": {"2026-12-24": [dict(status="off")], NEXT: [dict(status="pre")]}}
     assert nightly.next_slate(st, D) == NEXT
+
+
+def test_media_key_changes_when_the_lines_come_in(tmp_path):
+    """A no-pick day still gets its 'nothing today' card once lines are in."""
+    a = nightly.media_key(tmp_path, D)
+    (tmp_path / f"props_{D}_lines.csv").write_text("x")
+    assert nightly.media_key(tmp_path, D) != a
