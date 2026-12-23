@@ -118,7 +118,7 @@ def without_data(hist, fut, status=None):
             if m:
                 d = gr.GAME_DATE
                 rows.append([f"{d.month}/{d.day}/{d.year % 100:02d}", ("vs " if gr.HOME else "@") + gr.OPP, m]
-                            + [_n(v, 0 if s == "MIN" else 1) for s, v in zip(WO_STATS, vals[i])])
+                            + [_n(v, 1) for v in vals[i]])
         ms = []
         for j, c in enumerate(mates):
             if not k[j] and not c["s"]:
@@ -161,6 +161,7 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
         cur = h[h["SEASON"] == r.SEASON]
         last = pd.concat([h.tail(20), h[(h["OPP"] == r.OPP)].tail(8)]).drop_duplicates("GAME_ID").sort_values("GAME_DATE")
         games = [dict(d=f"{g.GAME_DATE.month}/{g.GAME_DATE.day}", o=("vs " if g.HOME else "@") + g.OPP,
+                      full=f"{g.GAME_DATE.month}/{g.GAME_DATE.day}/{g.GAME_DATE.year % 100:02d}",
                       **{t: _r(getattr(g, t), 1) for t in ORDER}) for g in last.itertuples()]
         def avgs(x):
             return {t: _r(x[t].mean()) for t in ORDER} if len(x) else {}
@@ -211,14 +212,121 @@ def build_payload(df, model, proj_pred, props=None, roster=()):
         ppbe = {t: round(pp_breakeven(t), 4) for t in ("standard", "goblin", "demon")}
     except Exception:  # noqa: BLE001
         ppbe = {"standard": 0.542}
-    try:
-        logged = logged_picks(slate_date)
-    except Exception as e:  # noqa: BLE001  a board extra: never break the board
-        print("logged-picks map skipped:", e)
-        logged = {}
+    def extra(label, fn, *a):  # board extras: a problem in one never breaks the board
+        try:
+            return fn(*a)
+        except Exception as e:  # noqa: BLE001
+            print(f"{label} skipped:", e)
+            return None
+    logged = extra("logged-picks map", logged_picks, slate_date) or {}
+    now_line = {f"{p['name']}|{t}|{k}": e["line"] for p in players for k, d in (("book", p["book"]), ("pp", p["pp"])) for t, e in d.items()}
+    logged = {k: v for k, v in logged.items() if k in now_line and now_line[k] != v["line"]}  # only shown when the line has moved
     return dict(players=players, disp=model.disp, labels=STAT_LABEL, order=ORDER, slate=slate, slate_date=slate_date, meta=meta, rs=rs, corr=corr, ppbe=ppbe,
                 generated=pd.Timestamp.now().strftime("%b %d, %I:%M %p"), record=load_record(), logged=logged,
+                card=extra("official card", card_picks, slate_date), tips=extra("tip-off times", tip_times, fut, slate_date) or {},
+                next=extra("next game date", next_slate, slate_date), gap_rec=extra("line-gap results", gap_record),
                 tuning=load_tuning())
+
+
+TOO_GOOD = 0.60   # the books' own chance on our side from which a line is "check the news", not a pick (HOT in the app)
+MAX_EDGE = 0.15   # an edge above this is a "check the news" flag, not a pick (same cap as load_record and the app)
+
+
+def card_picks(date):
+    """The slate's official picks, exactly as logged (line, chance, time): the board shows these instead of working its
+    own out again from the latest model run, so what people see is what gets graded. tracker.official_card decides;
+    older trackers don't have it, so the plays are read from the log here.
+    None = nothing logged for this date yet (the app then works the picks out itself). [] = logged, and no play."""
+    import tracker
+    if not date:
+        return None
+    d = tracker.day_picks(date)
+    if not len(d):
+        return None
+    fn = getattr(tracker, "official_card", None)
+    if callable(fn):
+        try:
+            c = fn(date, 1000)   # its default stops at 12 rows: the headline has to count every play the record will
+            if c is not None:
+                play = [e for e in c if tracker.PLAY_EDGE <= e["edge"] <= MAX_EDGE and (e.get("nb") is None or e["nb"] >= 2)]
+                return play + [e for e in c if e not in play][:max(0, 12 - len(play))]
+        except Exception as e:  # noqa: BLE001  the log below still has them
+            print("tracker.official_card failed, reading the log instead:", e)
+    num = lambda c: pd.to_numeric(d[c], errors="coerce") if c in d else pd.Series(np.nan, index=d.index)  # noqa: E731
+    d = d.assign(edge=num("edge"), pick_prob=num("pick_prob"), line=num("line"), nb=num("nb"))
+    side = np.where(d["pick"] == "OVER", num("p_market"), 1 - num("p_market"))
+    d = d[d["nb"].isna() | ~(side >= TOO_GOOD)]   # rows from before Dec 23 (no nb) keep the rule they were logged under
+    d = d[(d["edge"] >= tracker.PLAY_EDGE) & (d["edge"] <= MAX_EDGE) & (d["nb"].isna() | (d["nb"] >= 2)) & ~d["pp_type"].isin(tracker.ALT_TYPES)]
+    d = d.sort_values(["dfs", "edge"], ascending=False)
+    at = pd.to_datetime(d["logged_at"], errors="coerce").dt.strftime("%H:%M") if "logged_at" in d else pd.Series(None, index=d.index)
+    return [dict(player=r["player"], stat=r["stat"], line=float(r["line"]), pick=r["pick"], prob=round(float(r["pick_prob"]), 3),
+                 edge=round(float(r["edge"]), 3), pp=bool(r["dfs"]), nb=int(r["nb"]) if pd.notna(r["nb"]) else None, at=t if isinstance(t, str) else None)
+            for r, t in zip(d.to_dict("records"), at)]
+
+
+def _utc(v):
+    t = pd.to_datetime(v, utc=True, errors="coerce")
+    return None if pd.isna(t) else t
+
+
+def tip_times(fut, date):
+    """{TEAM: "2026-12-24T00:30:00Z"} for the slate's games. ESPN's schedule (data/tips.csv, rewritten every run) wins;
+    games it doesn't have fall back to the event time in the lines file. {} when neither knows."""
+    from config import DATA_DIR, OUT_DIR
+    from main import norm
+    if not date:
+        return {}
+    day = fut[pd.to_datetime(fut["GAME_DATE"]).dt.strftime("%Y-%m-%d") == date]
+    opp, out = dict(zip(day["TEAM"], day["OPP"])), {}
+    f = OUT_DIR / f"props_{date}_lines.csv"
+    if f.exists():
+        d = pd.read_csv(f, usecols=lambda c: c in ("player", "commence"))
+        if "commence" in d:  # the file has no teams: an event's time belongs to the teams of the players listed in it
+            team = {norm(n): t for n, t in zip(day["PLAYER_NAME"], day["TEAM"])}
+            d = d.assign(team=d["player"].map(lambda n: team.get(norm(n)))).dropna(subset=["team", "commence"])
+            out = {t: x.mode().iat[0] for t, x in d.groupby("team")["commence"]}
+            out.update({t: out[o] for t, o in opp.items() if t not in out and o in out})
+    f = DATA_DIR / "tips.csv"
+    if f.exists():
+        d = pd.read_csv(f)
+        for r in d[d["GAME_DATE"].astype(str).str[:10] == date].itertuples():
+            if _utc(r.TIP_UTC) is not None:
+                out[r.HOME] = out[r.AWAY] = r.TIP_UTC
+    ok = {t: _utc(v) for t, v in sorted(out.items()) if t in opp}
+    return {t: v.strftime("%Y-%m-%dT%H:%M:%SZ") for t, v in ok.items()
+            if v is not None and v.tz_convert("America/New_York").strftime("%Y-%m-%d") == date}
+
+
+def next_slate(date):
+    """The next date with games after this slate ("2026-12-25"), so an old board can say when the next one is due."""
+    import fetch
+    s = fetch.load("schedule")
+    if not date or s is None or not len(s):
+        return None
+    d = pd.to_datetime(s["GAME_DATE"])
+    d = d[d > pd.Timestamp(date)]
+    return d.min().strftime("%Y-%m-%d") if len(d) else None
+
+
+def gap_record():
+    """How the lines in the "Line gaps" view have really done: every graded standard PrizePicks line whose better side
+    had a fair chance (sportsbooks only, no model) of at least the break-even. {n, w, since} or None."""
+    from config import OUT_DIR
+    from tracker import ALT_TYPES, DFS_BREAKEVEN
+    f = OUT_DIR / "tracker_graded.csv"
+    if not f.exists():
+        return None
+    g = pd.read_csv(f)
+    if not {"p_market", "dfs", "line", "actual", "result"} <= set(g.columns):
+        return None
+    g = g[g["result"].isin(["win", "loss"]) & g["dfs"].fillna(False).astype(bool)]
+    if "pp_type" in g:
+        g = g[~g["pp_type"].fillna("").isin(ALT_TYPES)]
+    p, over = pd.to_numeric(g["p_market"], errors="coerce"), pd.to_numeric(g["actual"]) > pd.to_numeric(g["line"])
+    m = np.maximum(p, 1 - p) >= DFS_BREAKEVEN
+    if not m.any():
+        return None
+    return dict(n=int(m.sum()), w=int(((p >= 0.5) == over)[m].sum()), since=str(g.loc[m, "game_date"].min()))
 
 
 def load_tuning():
@@ -682,9 +790,128 @@ def _blend_w():
         return 0.35
 
 
+# ------------------------------------------------------------------ the app's compact copy of the payload
+# A 10-game board was 2.9 MB of HTML, most of it the same keys written thousands of times. _pack() writes the app's copy
+# as plain arrays and unpack() (top of app_template.html) turns it back into exactly the shape build_payload returns, so
+# nothing that reads D has to know. data.json keeps the full shape. tests/test_board.py runs both and compares.
+AVG_KEYS = ["season", "home", "away", "vs"]
+CTX_KEYS = ["rest", "b2b", "total", "spread", "pace", "miss", "missf", "oppmiss", "miles"]
+REB_KEYS = ["reb", "ch", "conv", "con", "oc", "dc", "dist", "pctl"]
+AST_KEYS = ["ast", "pot", "passes", "recv", "sec", "ftast", "pts", "conv", "pctl"]
+B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+DAY0 = pd.Timestamp("2020-01-01")
+PACKED = {"proj", "lines", "games", "wo", "avg", "share", "ctx", "book", "pp", "pp_alt"}  # player fields with a compact form; others are copied
+
+
+def _plain(o):
+    """JSON-safe copy: NaN and infinity become null (JSON.parse rejects them), numpy numbers become Python ones, and
+    whole floats become ints (12, not 12.0)."""
+    if isinstance(o, dict):
+        return {k: _plain(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_plain(v) for v in o]
+    if isinstance(o, np.generic):
+        o = o.item()
+    if isinstance(o, float):
+        return None if not np.isfinite(o) else int(o) if o == int(o) else o
+    return o
+
+
+class _Table(dict):
+    """value -> its index, in order of first use."""
+    def __missing__(self, k):
+        self[k] = len(self)
+        return self[k]
+
+
+def _pack(P):
+    """The app's compact copy of a (plain) payload. See the note above; undone by unpack() in app_template.html."""
+    names, teams, shares = _Table(), _Table(), _Table()
+    order, season = P["order"], (P["players"][0]["season"] if P["players"] else "")
+    row = lambda d, keys: [d.get(k) for k in keys]  # noqa: E731
+    dots = lambda a: "".join(B64[min(63, max(0, int(x)))] + B64[min(63, max(0, int(y)))] + str(int(m)) for x, y, m in a)  # noqa: E731
+    links = lambda a: [v for n, c, pg in a for v in (names[n], c, pg)]  # noqa: E731
+
+    def day(d):
+        m, dd, y = d.split("/")
+        return (pd.Timestamp(2000 + int(y), int(m), int(dd)) - DAY0).days
+
+    def log(p):
+        """Every game the sheet can show, once: [day, opponent (minus = away), nine stats, teammates who sat] x n, flat.
+        The recent games and the "without a teammate" games mostly overlap."""
+        rows = {g["full"]: [g["o"], *row(g, WO_STATS), 0] for g in p["games"]}
+        for r in (p.get("wo") or {}).get("g", ()):
+            rows.setdefault(r[0], [r[1], *r[3:], 0])[-1] = r[2]
+        rows = sorted((day(d), r) for d, r in rows.items())
+        return [v for d, r in rows for v in (d, (1 + teams[r[0][-3:]]) * (-1 if r[0][0] == "@" else 1), *r[1:])]
+
+    def line(e, bk):
+        """A line without what the reader can work out: nulls, and what it shares with the sportsbooks' own entry."""
+        e = {k: v for k, v in e.items() if v is not None and k != "dfs"}
+        if bk is None:
+            return e
+        e = {k: v for k, v in e.items() if (k, v) != ("book", "PrizePicks")}
+        same = {"rl": "line", "ro": "over", "ru": "under", "rb": "book", "bk": "bk", "nb": "nb", "fl": "fl"}
+        for k, b in same.items():
+            if bk.get(b) is not None:
+                if e.get(k) == bk[b]:
+                    del e[k]
+                else:
+                    e.setdefault(k, None)   # really missing here, though the book entry has one
+        return e
+
+    def player(p):
+        easy = {"jersey": None, "status": None, "home": 0, "mine": False, "notes": "", "vs_n": 0, "date": P["slate"], "season": season}
+        o = {k: v for k, v in p.items() if k not in PACKED and (k not in easy or v != easy[k])}
+        bk = p["book"]
+        o.update(proj=row(p["proj"], order), log=log(p), avg=[row(p["avg"][k], order) if p["avg"][k] else 0 for k in AVG_KEYS],
+                 share=shares[json.dumps(p["share"])], ctx=row(p["ctx"], CTX_KEYS) + row(p["ctx"]["dvp"], DVP_FOR))
+        if bk:
+            o["book"] = {t: line(e, None) for t, e in bk.items()}
+        if p["pp"]:
+            o["pp"] = {t: line(e, bk.get(t) or {}) for t, e in p["pp"].items()}
+        if p["pp_alt"]:
+            o["pp_alt"] = {t: [line(e, bk.get(t) or {}) for e in a] for t, a in p["pp_alt"].items()}
+        if p.get("wo"):
+            o["wo"] = [[m["n"], m["s"], m["out"], m["k"], m["nw"], m["b"], row(m["w"], WO_STATS) if m["w"] else 0] for m in p["wo"]["m"]]
+        return o
+
+    def study(v):  # the research cards' numbers for one player
+        o = dict(v)
+        for k, keys in (("reb", REB_KEYS), ("ast", AST_KEYS)):
+            if k in v:
+                o[k] = row(v[k], keys)
+        if "sh" in v:
+            h = v["sh"]
+            o["sh"] = [dots(h["l10"]), h["n10"], dots(h["vs"]), h["nvs"], links(h["to"]), links(h["frm"]), h["astd"], h["gp"]]
+        return o
+    out = dict(P, players=[player(p) for p in P["players"]], season=season)
+    if P.get("rs"):
+        rs = P["rs"]
+        out["rs"] = dict(rs, pl={k: study(v) for k, v in rs["pl"].items()},
+                         vso={k: [[x["n"], x["t"], x["d"], x["m"], *(v for t in order for v in (x["s"].get(t) or (None, None)))] for x in a]
+                              for k, a in rs["vso"].items()})
+    out["pack"] = dict(names=list(names), teams=list(teams), shares=[json.loads(k) for k in shares], games=WO_STATS, avg=AVG_KEYS,
+                       ctx=CTX_KEYS, dvp=list(DVP_FOR), reb=REB_KEYS, ast=AST_KEYS)
+    return out
+
+
+def summary(payload):
+    """The few numbers the landing page shows (site/summary.json), so it doesn't have to download the whole board."""
+    g = sorted((payload.get("record") or {}).get("picks") or [], key=lambda p: p["date"])
+    n = {k: sum(p["result"] == k for p in g) for k in ("win", "loss", "push")}
+    keep = ("date", "player", "stat", "line", "pick", "result", "actual", "pp")
+    return dict(generated=payload.get("generated"), built=payload.get("built"), slate=payload.get("slate"), slate_date=payload.get("slate_date"), lines_at=payload.get("lines_at"),
+                meta=payload.get("meta"), next=payload.get("next"),
+                record=dict(plays=len(g), wins=n["win"], losses=n["loss"], pushes=n["push"], units=round(sum(p["units"] for p in g), 2),
+                            since=g[0]["date"] if g else None, last=[{k: p.get(k) for k in keep} for p in g[::-1][:8]]))
+
+
 def render(payload, path, scoring=None, **extra):
-    """Writes the app (app_template.html + data) and a data.json for hosting later."""
+    """Writes the app (app_template.html + a compact copy of the data), data.json (the full data, for anything else that
+    reads it), summary.json (the landing page's few numbers) and the share pages."""
     import os
+    import time
     from pathlib import Path
     site = {}
     try:
@@ -692,12 +919,19 @@ def render(payload, path, scoring=None, **extra):
     except Exception:  # noqa: BLE001
         pass
     payload = dict(payload, scoring=(scoring or "espn").upper(), share=bool(os.environ.get("HL_SITE")),
-                   waitlist=site.get("waitlist") or None, blend=_blend_w(), **extra)
-    data = json.dumps(payload, separators=(",", ":"), default=str).replace("</", "<\\/")
-    tpl = (Path(__file__).parent / "app_template.html").read_text(encoding="utf-8")
-    path.write_text(tpl.replace("/*DATA*/null", data), encoding="utf-8")
-    (path.parent / "data.json").write_text(json.dumps(payload, default=str), encoding="utf-8")
-    render_share(data, path.parent / "share.html", tpl)
+                   waitlist=site.get("waitlist") or None, blend=_blend_w(), built=int(time.time()), **extra)
+    payload = _plain(payload)
+    dump = lambda o: json.dumps(o, separators=(",", ":"), default=str)  # noqa: E731
+    data, tpl = dump(payload), (Path(__file__).parent / "app_template.html").read_text(encoding="utf-8")
+    try:
+        app = dump(_pack(payload))
+    except Exception as e:  # noqa: BLE001  the app reads the full shape too: a bigger page beats no page
+        print("compact app data skipped, writing the full payload:", repr(e))
+        app = data
+    path.write_text(tpl.replace("/*DATA*/null", app.replace("<", "\\u003c")), encoding="utf-8")
+    (path.parent / "data.json").write_text(data, encoding="utf-8")
+    (path.parent / "summary.json").write_text(dump(summary(payload)), encoding="utf-8")
+    render_share(data.replace("</", "<\\/"), path.parent / "share.html", tpl)
     return path
 
 
