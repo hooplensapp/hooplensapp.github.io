@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How it works, and what we've tested | Hoop Lens</title><meta name="description" content="How Hoop Lens compares PrizePicks lines with the sportsbooks, what each verdict means, and what our own testing has and hasn't shown.">
+<link rel="canonical" href="https://hooplensapp.github.io/how-it-works.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hoop Lens"><meta property="og:url" content="https://hooplensapp.github.io/how-it-works.html">
+<meta property="og:title" content="How it works, and what we've tested"><meta property="og:description" content="How Hoop Lens compares PrizePicks lines with the sportsbooks, what each verdict means, and what our own testing has and hasn't shown.">
+<meta property="og:image" content="https://hooplensapp.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Hoop Lens. Know when a PrizePicks line is off.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060810"><meta name="color-scheme" content="dark"><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Inter";font-weight:400;src:url(fonts/inter-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Inter";font-weight:600;src:url(fonts/inter-600.woff2) format("woff2");font-display:swap}
+:root{--bg:#060810;--ln:#1d2842;--tx:#eef4ff;--mu:#a8b5d2;--cy:#3cf0ff;--g:#46f59a;--d:"Archivo Black","Archivo",Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0}html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:underline;text-decoration-color:#4b5d86;text-underline-offset:4px;text-decoration-thickness:1.5px}a:hover{text-decoration-color:var(--tx)}
+:focus-visible{outline:3px solid var(--cy);outline-offset:3px;border-radius:6px}
+.w{max-width:760px;margin:auto;padding:0 20px}.wide{max-width:1120px}
+h1,h2{font-family:var(--d);font-weight:400;text-wrap:balance;letter-spacing:-.02em}h1{font-size:clamp(38px,6vw,62px);line-height:1}h2{font-size:clamp(25px,3.2vw,33px);line-height:1.12;margin:58px 0 16px}
+h3{font-size:18px;font-weight:600;line-height:1.4}p+p,p+ul,p+ol,ul+p,ol+p,table+p{margin-top:14px}
+.lead{font-size:19px;color:#cdd8f0;margin-top:22px}.mu{color:var(--mu)}.sm{font-size:15px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:9}.skip:focus{left:12px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{font:400 16px/1 var(--d);letter-spacing:.16em;text-decoration:none;display:flex;align-items:center;gap:11px;min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:var(--cy);color:#04121a;font:600 17px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}.btn:hover{background:#8af6ff}
+.btn.o{background:none;color:var(--tx);box-shadow:inset 0 0 0 1.5px #3b4b70}.btn.o:hover{box-shadow:inset 0 0 0 1.5px var(--tx)}.nav .btn{min-height:44px;padding:0 16px;font-size:15px}
+.st{list-style:none;padding:0;display:grid;gap:24px;margin-top:22px}.st li{position:relative;padding-left:26px;border-left:1.5px solid #33426a}.st li::before{content:"";position:absolute;left:-1.5px;top:13px;width:15px;height:2.5px;border-radius:3px;background:var(--cy)}
+.st p{color:#c4cfe8;margin-top:4px}
+.li{padding-left:20px;display:grid;gap:10px}.li li::marker{color:#7f93c4}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:12px 0;border-bottom:1px solid var(--ln);vertical-align:top}th{font-weight:600}thead th{font-size:14px;color:var(--mu)}td:last-child,th:last-child{text-align:right;white-space:nowrap}tbody th{font-weight:400}
+footer{border-top:1px solid var(--ln);margin-top:76px;padding:36px 0 56px;color:var(--mu);font-size:15px}footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:16px}footer li a{display:inline-flex;align-items:center;min-height:44px;color:var(--tx);text-decoration:none}footer li a:hover{text-decoration:underline}footer p{max-width:44em}
+main{padding-top:26px}
+@media(min-width:900px){.w{padding:0 32px}main{padding-top:52px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="w wide nav"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">HOOP LENS</a><a class="btn o" href="app/">Open the app</a></header>
+<main id="main" class="w">
+<h1>How it works, and what we've tested</h1>
+<p class="lead">PrizePicks posts one number for each player and stat. Sportsbooks post their own and adjust it all day. When the two disagree, one of them is off. Hoop Lens finds those spots and shows you how likely each side looks.</p>
+
+<h2>How a pick gets made</h2>
+<ol class="st">
+<li><h3>1. Load the lines</h3><p>In the afternoon we pull PrizePicks' NBA lines and the same players' lines from up to nine sportsbooks. Line data costs money, so on a busy night we may only load a few stats.</p></li>
+<li><h3>2. Find the fair chance</h3><p>A sportsbook's odds have its cut built in. We take that out, then combine the books into one fair chance for each side of the PrizePicks number.</p></li>
+<li><h3>3. Compare it with the bar</h3><p>A standard PrizePicks pick has to hit at least 54.2% of the time to break even. The verdict comes from how far a pick sits from that bar.</p></li>
+<li><h3>4. Log it before tip-off</h3><p>Good picks are saved with the line, the chance and the time. That saved version is the one we grade.</p></li>
+<li><h3>5. Grade it</h3><p>The next morning each one is checked against the final box score. Hit or miss, it stays on the record.</p></li>
+</ol>
+
+<h2>What the verdicts mean</h2>
+<table><tbody>
+<tr><th scope="row"><b style="color:var(--g)">Good pick</b><br><span class="mu">At least two sportsbooks behind it</span></th><td>57.2% or more</td></tr>
+<tr><th scope="row"><b>Lean</b><br><span class="mu">Just over the bar, or only one sportsbook to go on</span></th><td>54.2% or more</td></tr>
+<tr><th scope="row"><b>Pass</b><br><span class="mu">Most lines land here</span></th><td>Under 54.2%</td></tr>
+<tr><th scope="row"><b style="color:#ffd166">Check news</b><br><span class="mu">Too good to be true. Usually an injury or an old line</span></th><td>Over 69%</td></tr>
+</tbody></table>
+
+<h2>What a pick needs to hit</h2>
+<p>54.2% is the lowest bar on the menu. Smaller entries need more from each pick:</p>
+<table><thead><tr><th scope="col">Entry</th><th scope="col">Each pick has to hit</th></tr></thead><tbody>
+<tr><th scope="row">5 or 6 pick Flex</th><td>54.2% to 54.3%</td></tr>
+<tr><th scope="row">5 or 6 pick Power</th><td>54.7% to 54.9%</td></tr>
+<tr><th scope="row">3 pick Power or 4 pick Flex</th><td>55.0%</td></tr>
+<tr><th scope="row">4 pick Power</th><td>56.2%</td></tr>
+<tr><th scope="row">2 pick Power or 3 pick Flex</th><td>57.7%</td></tr>
+<tr><th scope="row">2 pick Flex</th><td>61.8%</td></tr></tbody></table>
+<p class="mu sm">Our arithmetic from <a href="https://www.prizepicks.com/help-center/payouts" target="_blank" rel="noopener nofollow">PrizePicks' standard payouts</a>, checked December 23, 2026. Entries with goblins, demons or players from the same game can pay less, which raises the bar. Go by the payout on your own screen.</p>
+
+<h2>What we've tested so far</h2>
+<p>We graded more than 1,600 player lines from December 17 to 22 and scored each way of guessing them.</p>
+<ul class="li" style="margin-top:14px">
+<li><b style="font-weight:600">The sportsbooks' prices did best, and only just better than a coin flip.</b> That's normal. Most lines are set close to <span style="white-space:nowrap">50-50</span>.</li>
+<li><b style="font-weight:600">Our own projections did no better than a coin flip.</b> They're fair on average: over 7,463 player games they hadn't seen, the real totals came within 2% of the projected ones for each stat. But so far they add nothing we can measure on top of the sportsbook price. So the price drives the picks, and the projections are there as research.</li>
+<li><b style="font-weight:600">When PrizePicks and the sportsbooks had different numbers, the sportsbooks' side hit 54.1% of the time.</b> That's 172 lines, and about break-even. With a sample that small, the true rate could be anywhere from about 46% to 62%.</li></ul>
+<p>So we don't claim a proven edge. We show you where a line looks off, and we keep count in public.</p>
+
+<h2>What changed on December 23, 2026</h2>
+<ul class="li">
+<li>We combine the prices of all the sportsbooks we can see. Before this, the price behind a pick usually came from a single one.</li>
+<li>A Good pick needs at least two sportsbooks behind it. One sportsbook's opinion is a Lean at most.</li>
+<li>Our own model has much less say in the chance to hit, because testing didn't support giving it more.</li>
+<li>We removed a 5% boost we'd added to projections on December 21. It was a mistake, based on too few games.</li></ul>
+
+<h2>Keep in mind</h2>
+<ul class="li">
+<li>The record starts on December 20, 2026. Picks from before that were test runs and aren't counted.</li>
+<li>Lines move. Check the number in your PrizePicks app first. If it's not the same as ours, our answer doesn't apply.</li>
+<li>A late injury can make a pick wrong in minutes.</li>
+<li>We haven't measured yet whether sportsbook prices move our way after we log a pick. That's one of the best early signs of a real edge, so we've started tracking it.</li></ul>
+<p style="margin-top:34px"><a class="btn" href="app/">Open the app</a></p>
+</main>
+<footer><div class="w wide"><ul><li><a href="./">Home</a></li><li><a href="app/">Open the app</a></li><li><a href="responsible-play.html">Responsible play</a></li></ul>
+<p>Estimates, not guarantees. For information and entertainment only. Not affiliated with or endorsed by PrizePicks, the NBA, its teams or any sportsbook.</p>
+<p style="margin-top:10px"><b style="color:var(--tx);font-weight:600">21+. Gambling problem? Call <a href="tel:+18004262537">1-800-GAMBLER</a>.</b></p></div></footer>
+</body></html>
