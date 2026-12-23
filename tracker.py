@@ -458,6 +458,24 @@ def day_picks(date) -> pd.DataFrame:
     return old[old["game_date"] == str(pd.to_datetime(date).date())].reset_index(drop=True)
 
 
+def official_card(date, most=12) -> list:
+    """The slate's locked picks for the app, straight from the pick log: plays first (every one of them counts in the
+    record, so both copies of a play show), then the best leans (edge from 0, at least one book, once per player+stat).
+    Goblins and demons have their own record and are left out."""
+    d = day_picks(date)
+    if not len(d):
+        return []
+    d = d[~d["pp_type"].isin(ALT_TYPES)].copy()
+    e, nb = pd.to_numeric(d["edge"], errors="coerce"), pd.to_numeric(d["nb"], errors="coerce") if "nb" in d else pd.Series(np.nan, index=d.index)
+    d["play"], d["nb"], d["k"] = play_mask(d), nb, d["player"].map(name_key)
+    d = d[d["play"] | ((e >= 0) & (e < PLAY_EDGE) & ~(nb < 1))].sort_values(["play", "edge", "dfs"], ascending=False, kind="stable")
+    plays = d[d["play"]]
+    leans = d[~d["play"] & ~(d["k"] + d["stat"]).isin(plays["k"] + plays["stat"])].drop_duplicates(["k", "stat"])
+    return [dict(player=str(r.player), stat=str(r.stat), line=float(r.line), pick=str(r.pick), prob=float(r.pick_prob), edge=float(r.edge),
+                 pp=bool(r.dfs), nb=None if pd.isna(r.nb) else int(r.nb), at=str(r.logged_at)[11:16])
+            for r in pd.concat([plays, leans]).head(most).itertuples()]
+
+
 def key_of(r) -> tuple:
     """The dedupe key of a pick row (dict / Series / namedtuple). Loose on the name: NBA.com's Jokić and ESPN's Jokic
     are one pick."""
@@ -566,9 +584,13 @@ def grade_picks(players: pd.DataFrame, scoring_fpts=None):
     act = actuals(players)
     if scoring_fpts is not None:
         act["FPTS"] = scoring_fpts.values
-    long = act.melt(id_vars=["game_date", "player"], value_vars=[c for c in TARGETS if c in act],
+    # by loose name: NBA.com writes Jokić, ESPN's fill Jokic, and a pick that misses its box score stays pending for good.
+    # One box score per player and night (the one with minutes), so a pick can't be graded twice.
+    act["k"], picks["k"] = act["player"].map(name_key), picks["player"].map(name_key)
+    act = (act.sort_values("MIN", kind="stable") if "MIN" in act else act).drop_duplicates(["game_date", "k"], keep="last")
+    long = act.melt(id_vars=["game_date", "k"], value_vars=[c for c in TARGETS if c in act],
                     var_name="stat", value_name="actual")
-    g = picks.merge(long, on=["game_date", "player", "stat"], how="left")
+    g = picks.merge(long, on=["game_date", "k", "stat"], how="left").drop(columns="k")
     done = g["actual"].notna()
     g["result"] = np.where(~done, "pending",
                   np.where(g["actual"] == g["line"], "push",
@@ -792,7 +814,8 @@ def summarize(g):
                     model_expected_pct=round(100 * dec["pick_prob"].mean(), 1) if n else np.nan,
                     units=round(x["units"].sum(), 2),
                     roi_pct=round(100 * x["units"].sum() / max(n, 1), 1))
-    rows = [block(g, "ALL")]
+    alt = g["pp_type"].fillna("").isin(ALT_TYPES) if "pp_type" in g else pd.Series(False, index=g.index)
+    rows = [block(g[play_mask(g) & ~alt], "PLAYS"), block(g, "ALL LINES")]   # the record = plays, as in the app
     rows += [block(x, f"stat: {s}") for s, x in g.groupby("stat")]
     bins = pd.cut(g["pick_prob"], [0, .55, .60, .65, 1.0], labels=["50-55%", "55-60%", "60-65%", "65%+"])
     rows += [block(x, f"confidence: {b}") for b, x in g.groupby(bins, observed=True)]
@@ -828,10 +851,10 @@ def report_html(summary: pd.DataFrame, graded: pd.DataFrame | None, proj: pd.Dat
         body = "".join("<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in r) + "</tr>"
                        for r in df.itertuples(index=False))
         return f"<div class='s'><table><tr>{head}</tr>{body}</table></div>"
-    top = summary.iloc[0] if summary is not None and len(summary) else None
-    hero = ("<p class='m'>No graded picks yet.</p>" if top is None else
+    top = summary.iloc[0] if summary is not None and len(summary) and summary.iloc[0]["picks"] else None   # PLAYS
+    hero = ("<p class='m'>No graded plays yet.</p>" if top is None else
             f"<div class='h'><div><b>{top.wins}-{top.losses}-{top.pushes}</b><span>record</span></div>"
-            f"<div><b>{top.win_pct}%</b><span>win rate (need 52.4% at -110)</span></div>"
+            f"<div><b>{top.win_pct}%</b><span>win rate (a PrizePicks pick needs 54.2%)</span></div>"
             f"<div><b class='{'g' if top.units >= 0 else 'r'}'>{top.units:+.2f}u</b><span>units ({top.roi_pct}% ROI)</span></div></div>")
     recent = None
     if graded is not None and len(graded):

@@ -244,8 +244,12 @@ def make_dashboard(df, model, L=None, roster=(), path=None, scoring=DEFAULT_SCOR
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = path or OUT_DIR / "dashboard.html"
     payload = build_payload(df, model, pred, pmap, roster)
-    if L is not None and L["pulled_at"].notna().any():
-        payload["lines_at"] = str(L["pulled_at"].dropna().max())  # shown on the board: how fresh the lines are
+    if L is not None:
+        if L["pulled_at"].notna().any():   # shown on the board: when most of the lines were pulled (a re-pull of a few isn't "as of")
+            payload["lines_at"] = str(L["pulled_at"].dropna().astype(str).mode().max())
+        date = str(pd.to_datetime(fut["GAME_DATE"]).min().date())
+        payload["tips"] = {**(payload.get("tips") or {}), **tips_of(L, date)}
+        payload.setdefault("card", tracker.official_card(date))
     return render(payload, path, scoring)
 
 

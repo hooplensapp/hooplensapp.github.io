@@ -20,7 +20,6 @@ import pandas as pd  # noqa: E402
 import main  # noqa: E402
 import odds  # noqa: E402
 import tracker  # noqa: E402
-from config import DATA_DIR  # noqa: E402
 from test_books import event  # noqa: E402
 
 DAY = "2026-12-26"
