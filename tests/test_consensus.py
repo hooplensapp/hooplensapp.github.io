@@ -106,6 +106,15 @@ def test_the_average_is_pulled_in_before_anyone_uses_it():
     assert abs(out["fl"][0] - p1("PTS", 24.5, [("DK", 24.5, -150, 125)])[2]) < 0.051     # ... and the books' own fair line
 
 
+def test_the_correction_does_not_invent_value_in_long_shots():
+    p = np.array([.05, .14, .39, .40, .50, .60, .61, .86, .95])
+    out = tracker.shrink_pc(["FG3M"] * len(p), p)
+    assert abs(out[1] - .14) < .005 and abs(out[7] - .86) < .005         # a plain 0.925 slope would turn 14% into 16%
+    assert (np.diff(out) > 0).all() and abs(out[4] - .5) < 1e-12
+    x = np.log(.6 / .4)
+    assert abs(out[5] - 1 / (1 + np.exp(-.925 * x))) < 1e-9              # inside 40-60%: exactly the fitted line
+
+
 def test_no_book_no_price():
     r = tracker.price(DISP, ["PTS", "XYZ"], [24.5, 3.5], [30.0, 30.0], [[], [even("DK", 3.5)]])
     assert r["pc"].isna().all() and r["fl"].isna().all() and list(r["nb"]) == [0, 0]

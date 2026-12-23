@@ -108,7 +108,7 @@ def test_noon_lock_then_evening_merge():
     g = tracker.add_clv(after).set_index(["player", "stat", "dfs"])
     assert g.loc[("Alpha Guard", "PTS", False), "clv"] > 0.03 and g.loc[("Alpha Guard", "PTS", False), "clv_beat"] == 1
     c = g.loc[("Charlie Center", "AST", False)]
-    expect = -(tracker.market_over(-130, 110) - 0.48)            # under pick, books moved toward the over
+    expect = -(tracker.shrink_pc(["AST"], [tracker.market_over(-130, 110)])[0] - 0.48)            # under pick, books moved toward the over
     assert abs(c.clv - expect) < 1e-3 and c.clv < 0 and c.clv_beat == 0
     assert np.isnan(g.loc[("Echo Big", "AST", False), "clv"])       # no later price yet: unknown, not "no move"
     assert (after.close_at.dropna() == SIX).all() and (after.close_nb.dropna() == 2).all()

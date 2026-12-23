@@ -226,7 +226,10 @@ def market_over(over_odds=None, under_odds=None, dfs=False):
 #   Shrink: the average is a little too sure of itself and overs land a little less often than priced, so its logit is
 #   pulled in before anything else uses it: SHRINK = (slope, intercept), fitted on those same points props (research
 #   history.md). Points only, so other stats get the slope without the over/under tilt.
+#   The fit saw main lines, priced between about 40% and 60%. Past that the correction stays at its 40/60 size: the bare
+#   slope would lift a 14% long shot to 16% and call it value.
 SHRINK = {"PTS": (0.925, -0.037), None: (0.925, 0.0)}
+SHRINK_RANGE = float(np.log(0.6 / 0.4))
 MIN_BOOKS = 2          # a play needs at least this many sportsbooks behind its price: one book is one opinion
 
 
@@ -240,7 +243,9 @@ def shrink_pc(stats, p):
     ab = np.array([SHRINK.get(s, SHRINK[None]) for s in stats], float).reshape(-1, 2)
     p = np.asarray(p, float)
     x = np.clip(p, 1e-6, 1 - 1e-6)
-    return np.where(np.isfinite(p), 1 / (1 + np.exp(-(ab[:, 0] * np.log(x / (1 - x)) + ab[:, 1]))), np.nan)
+    x = np.log(x / (1 - x))
+    x = x - (1 - ab[:, 0]) * np.clip(x, -SHRINK_RANGE, SHRINK_RANGE) + ab[:, 1]
+    return np.where(np.isfinite(p), 1 / (1 + np.exp(-x)), np.nan)
 
 
 def _mean_for(d, line, p, minutes):
