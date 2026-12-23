@@ -242,6 +242,38 @@ def match_names(wanted, available):
     return m
 
 
+def match_players(wanted, known, tonight):
+    """{the books' spelling: tonight's name for that player}, None when we can't tell or he isn't playing.
+    known = (PLAYER_ID, name) for everyone in the logs (NBA.com and ESPN spell some players differently), tonight = the
+    same for tonight's pool. A name is looked up among ALL known players first: close matching against tonight's pool
+    alone would hand a scratched Jalen Williams' lines to Jaylin Williams."""
+    here, ids = dict(tonight), {}
+    for pid, n in [*known, *here.items()]:
+        ids.setdefault(tracker.name_key(n), set()).add(pid)
+    tight = {k.replace(" ", ""): v for k, v in ids.items()}
+
+    def find(name):
+        k = tracker.name_key(name)
+        if not k:
+            return None
+        hit = ids.get(k) or tight.get(k.replace(" ", ""))
+        if not hit:   # Herb / Herbert Jones, Ron / Ronald Holland
+            hit = {p for c, v in ids.items() if tracker.same_player(k, c) for p in v}
+        if hit:
+            if len(hit) > 1:   # two people fit: only the one who plays tonight can be meant
+                hit = {p for p in hit if p in here}
+            return next(iter(hit)) if len(hit) == 1 else None
+        first, _, last = k.partition(" ")
+        near = lambda c, r: difflib.SequenceMatcher(None, k, c).ratio() >= r  # noqa: E731
+        who = lambda cs: {p for c in cs for p in ids[c]}  # noqa: E731
+        kin = [c for c in ids if last and c.partition(" ")[2] == last and c[0] == first[0]]
+        if kin:   # Moe / Moritz Wagner: only when he's the one known player with that last name and initial
+            return who(kin).pop() if len(who(kin)) == 1 and any(near(c, 0.75) for c in kin) else None
+        typo = who(c for c in ids if near(c, 0.92))
+        return typo.pop() if len(typo) == 1 else None
+    return {w: here.get(find(w)) for w in dict.fromkeys(wanted)}
+
+
 def _num(v):
     try:
         v = float(v)
