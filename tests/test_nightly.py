@@ -208,3 +208,31 @@ def test_media_key_changes_with_the_card_only(tmp_path):
     assert a != key(f"{D},A,PTS,21.5,OVER,0.05,True\n") and a != key("")
     (out / "tracker_graded.csv").write_text("game_date,player,stat,line,pick,edge,dfs,result\n2026-12-22,A,PTS,1,OVER,0.05,True,loss\n")
     assert a != key(f"{D},A,PTS,20.5,OVER,0.05,True\n"), "a new recap"
+
+
+def test_a_build_that_writes_nothing_is_not_a_success(tmp_path):
+    s = Site(tmp_path, project=(True, "")); s.build("2026-12-21")
+    assert not s.run("board")["built"]
+
+
+def test_no_second_recheck(tmp_path):
+    s = Site(tmp_path, {"days": {D: {"pull": "x", "recheck": "x"}}}); s.lines(15)
+    s.run("recheck board")
+    assert not [c for c in s.calls if c.startswith("movepull")]
+
+
+def test_credit_message_with_an_unknown_balance(tmp_path):
+    s = Site(tmp_path, fetchprops=(False, "this month's credits are used up"), credits=())
+    s.run("pull")
+    assert s.today["broke"]
+
+
+def test_unknown_scores_do_not_count_as_graded(tmp_path):
+    s = Site(tmp_path)
+    nightly.finish(s.out, NOW, D, ["2026-12-22"], lambda d: None)
+    assert "grade" not in json.loads((s.out / "runs.json").read_text())["days"]["2026-12-22"]
+
+
+def test_next_slate_skips_postponed_days():
+    st = {"slates": {"2026-12-24": [dict(status="off")], NEXT: [dict(status="pre")]}}
+    assert nightly.next_slate(st, D) == NEXT
