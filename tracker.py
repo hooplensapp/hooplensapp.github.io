@@ -52,6 +52,11 @@ def _getter(r):
     return r.get if isinstance(r, (dict, pd.Series)) else lambda c, d=None: getattr(r, c, d)
 
 
+def stamp_et() -> str:
+    """Now in New York, "YYYY-MM-DD HH:MM": every time in the pick log and the lines files is Eastern, wherever this runs."""
+    return pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d %H:%M")
+
+
 def _append(path, new, keys):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -417,7 +422,7 @@ PICK_KEY = ["game_date", "player", "stat", "dfs", "pp_type"]   # one pick per ke
 def _prep_rows(rows: pd.DataFrame) -> pd.DataFrame:
     """Normalize a run's pick rows: logged_at stamp, dfs/pp_type columns, one goblin and one demon per player+stat."""
     rows = rows.copy()
-    rows["logged_at"] = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
+    rows["logged_at"] = stamp_et()
     if "dfs" not in rows:
         rows["dfs"] = False
     rows["dfs"] = rows["dfs"].fillna(False).astype(bool)
@@ -462,11 +467,22 @@ def day_picks(date) -> pd.DataFrame:
 
 
 def key_of(r) -> tuple:
-    """The dedupe key of a pick row (dict / Series / namedtuple)."""
-    g = (lambda c: r[c]) if isinstance(r, (dict, pd.Series)) else (lambda c: getattr(r, c))
+    """The dedupe key of a pick row (dict / Series / namedtuple). Loose on the name: NBA.com's Jokić and ESPN's Jokic
+    are one pick."""
+    g = _getter(r)
     t = g("pp_type")
     t = "" if t is None or (isinstance(t, float) and np.isnan(t)) else str(t)
-    return (str(pd.to_datetime(g("game_date")).date()), str(g("player")), str(g("stat")), bool(g("dfs")), t)
+    return (str(pd.to_datetime(g("game_date")).date()), name_key(g("player")), str(g("stat")), bool(g("dfs")), t)
+
+
+def is_later(at, r) -> bool:
+    """Is a price pulled at `at` really a later one than pick r's own (and than the close it already has)? Rows from
+    before the pull time was stored go by the minute they were logged. Reading the same saved lines again is not."""
+    if not isinstance(at, str):
+        return False
+    g = _getter(r)
+    seen = [x for x in (g("pulled_at") if isinstance(g("pulled_at"), str) else g("logged_at"), g("close_at")) if isinstance(x, str)]
+    return all(at > x for x in seen)
 
 
 def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close: dict | None = None) -> dict:
@@ -476,14 +492,17 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
         (remove = {player name: reason}; matched loosely with name_key),
       * add picks for keys (game_date, player, stat, dfs, pp_type) not logged yet - lines posted later -
         at their current price,
-      * record the latest market price for a locked pick (close = {key: (p_market_close, close_line)}),
-        which is what CLV is measured against. Nothing else about a logged pick ever changes.
+      * record the latest market price for a locked pick: close = {key_of(pick): dict(p = consensus P(over) at the LOCKED
+        line, nb = books in it, line = the line now, at = when that price was pulled)}. It is what CLV is measured
+        against, so it must come from a later pull than the pick's own price (is_later). Nothing else about a logged
+        pick ever changes.
+    main.log_day decides which games may still be touched (nothing after tip-off).
     A newly logged pick's p_market_open / pick_open are its own logged price and side, so CLV is measured
     from the price we locked in (see add_clv).
     Returns dict(added, removed, kept, closed) - added/removed are DataFrames."""
     d = str(pd.to_datetime(date).date())
     old = _read_picks()
-    for c in ("p_market_close", "close_line", "close_at"):
+    for c in ("p_market_close", "close_line", "close_at", "close_nb"):
         if c not in old:
             old[c] = np.nan
     old["close_at"] = old["close_at"].astype(object)
@@ -500,8 +519,9 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
     if rows is not None and len(rows):
         new = _prep_rows(rows)
         new = new[~new["player"].map(name_key).isin(rm_keys)]
-        new = new[[key_of(r) not in have for r in new.to_dict("records")]]
-        new = new.drop_duplicates(PICK_KEY, keep="last")
+        keys = [key_of(r) for r in new.to_dict("records")]
+        last = {k: i for i, k in enumerate(keys)}
+        new = new[[k not in have and last[k] == i for i, k in enumerate(keys)]]
         if len(new):
             new = new.copy()
             if "p_market" in new:
@@ -511,14 +531,12 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
             added = new
     # (c) closing prices for locked picks (never their line / odds / probabilities / side)
     closed = 0
-    if close:
-        stamp = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
-        for i, r in enumerate(old.to_dict("records")):
-            k = key_of(r)
-            if k in close and close[k] is not None and close[k][0] is not None:
-                p, ln = close[k]
-                old.at[i, "p_market_close"], old.at[i, "close_line"], old.at[i, "close_at"] = round(float(p), 3), ln, stamp
-                closed += 1
+    for i, r in enumerate(old.to_dict("records")) if close else ():
+        c = close.get(key_of(r))
+        if c and _num(c["p"]) is not None and is_later(c["at"], r):
+            old.at[i, "p_market_close"], old.at[i, "close_line"] = round(float(c["p"]), 3), float(c["line"])
+            old.at[i, "close_at"], old.at[i, "close_nb"] = c["at"], int(c["nb"])
+            closed += 1
     out = pd.concat([old, added], ignore_index=True) if len(added) else old
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out.to_csv(PICKS, index=False)
@@ -741,11 +759,11 @@ CLV_EPS = 0.005  # a market move under half a percentage point counts as "no mov
 
 def add_clv(g):
     """Closing-line value: did the sportsbooks' price move toward our pick after we logged it?
-    Both prices are the market's fair P(over) at the pick's own (locked) line.
+    Both prices are the market's fair P(over) at the pick's own (locked) line: consensus against consensus.
       open  = p_market_open: the market price when the pick was logged (the locked noon card);
               picks logged before that column existed use their logged p_market once they have a close
-      close = p_market_close: the latest price a later run saw for that line (6 pm scratch check, reruns);
-              older logs have no close column - their p_market was the 6 pm price
+      close = p_market_close: the price at that line from the latest later pull (merge_day). No later pull = no CLV,
+              not a CLV of 0. Rows from before Dec 23 (no nb) keep the numbers they were graded with
       clv      = move toward the pick's side, in implied probability (+0.03 = books moved 3 points our way)
       clv_beat = 1 moved our way, 0 moved against, empty = no move / no later price
     The side is the one we logged (pick_open) when known, so a pick that would flip after the move
@@ -759,7 +777,8 @@ def add_clv(g):
     opn, close = pd.to_numeric(g["p_market_open"], errors="coerce"), pm
     if "p_market_close" in g:
         pc = pd.to_numeric(g["p_market_close"], errors="coerce")
-        close = pc.fillna(pm)
+        old = pd.to_numeric(g["nb"], errors="coerce").isna() if "nb" in g else pd.Series(True, index=g.index)
+        close = pc.fillna(pm.where(old))
         opn = opn.where(opn.notna() | pc.isna(), pm)   # locked before p_market_open was stored: its logged price
     mv = close - opn
     g["clv"] = np.where(side == "OVER", mv, -mv).round(4)

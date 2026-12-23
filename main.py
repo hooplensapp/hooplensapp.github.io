@@ -28,40 +28,80 @@ import pandas as pd
 import fetch
 import odds
 import tracker
-from config import BOX, OUT_DIR, TARGETS, DEFAULT_SCORING
+from config import BOX, DATA_DIR, OUT_DIR, TARGETS, DEFAULT_SCORING
 from features import build, feature_columns, prep_player_logs, team_games
 from model import Predictor, backtest, implied_over, prob_over, quantile
 
 MIN_PLAY_MINUTES = 18   # bench players' stats are mostly noise: no picks below this
-LOCK_AT = (18, 50)      # 6:50 pm ET: games tipping off - the record for the slate is frozen after this
+LOCK_AT = (18, 50)      # 6:50 pm ET: a game's picks lock here when its tip-off time isn't known (normally: at tip-off)
+MAX_QUOTE_AGE = 90      # minutes: a later run doesn't log a new pick at a price pulled longer ago than this
 PICK_COLS = ["game_date", "player", "stat", "line", "over_odds", "under_odds", "projection", "p_over", "p_market", "p_blend",
              "pick", "pick_prob", "pick_odds", "edge", "book", "dfs", "pp_type", "ref_line", "book_gap", "open_line",
              "nb", "pc", "fl", "edge_raw", "pulled_at", "commence", "event_id", "note"]
 
 
-def picks_locked(date, now=None):
-    """True once the slate's record is frozen (dates before today, or today after 6:50 pm ET).
-    HL_LOCK_OVERRIDE=1 bypasses the clock - for tests / offline end-to-end runs only, never the nightly job."""
-    if os.environ.get("HL_LOCK_OVERRIDE", "").strip() == "1":
+def now_et():
+    return pd.Timestamp.now(tz="America/New_York")
+
+
+def _overridden():   # for tests / offline end-to-end runs only, never the nightly job
+    return os.environ.get("HL_LOCK_OVERRIDE", "").strip() == "1"
+
+
+def _utc(t):
+    """A tip-off time as a UTC Timestamp, None when there isn't one."""
+    try:
+        t = pd.Timestamp(t)
+    except (TypeError, ValueError):
+        return None
+    return None if pd.isna(t) else t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+
+
+def picks_locked(date, now=None, tip=None):
+    """True once nothing about a game's picks may change any more: it has tipped off. tip = its start (ISO UTC, `commence`
+    in the lines file); without one, 6:50 pm ET on the day. HL_LOCK_OVERRIDE=1 bypasses the clock."""
+    if _overridden():
         return False
-    now = now or pd.Timestamp.now(tz="America/New_York")
+    now = now if now is not None else now_et()
+    if _utc(tip) is not None:
+        return now >= _utc(tip)
     today = now.strftime("%Y-%m-%d")
     return str(date) < today or (str(date) == today and (now.hour, now.minute) >= LOCK_AT)
 
 
-def lock_updates(date, logged, pred, outs, mkt_now, disp):
+def tips_of(L, date):
+    """{TEAM: tip-off, ISO UTC} for the day: from the odds feed (`commence` on the priced lines), else from
+    data/tips.csv (ESPN's schedule, written by the pipeline)."""
+    iso, tips = lambda t: _utc(t).strftime("%Y-%m-%dT%H:%M:%SZ"), {}  # noqa: E731
+    try:
+        t = pd.read_csv(DATA_DIR / "tips.csv", dtype=str)
+        for r in t[t["GAME_DATE"].str[:10] == str(date)[:10]].itertuples():
+            if _utc(r.TIP_UTC) is not None:
+                tips[r.HOME] = tips[r.AWAY] = iso(r.TIP_UTC)
+    except (OSError, KeyError, ValueError, AttributeError):   # no file, or not one we can read
+        pass
+    if L is not None and L["commence"].notna().any():
+        x = L[L["who"].notna() & L["commence"].notna()].drop_duplicates(["who", "commence"])
+        x = pd.concat([x[["team", "commence"]], x[["opp", "commence"]].rename(columns={"opp": "team"})])
+        for team, c in x.groupby("team")["commence"]:   # most players agree: one mismatched name can't move a game
+            if _utc(c.mode().iloc[0]) is not None:
+                tips[team] = iso(c.mode().iloc[0])
+    return tips
+
+
+def lock_updates(date, logged, pred, outs, market, disp):
     """What a later run may change about the day's locked card (see tracker.merge_day):
       remove = {player: reason} for logged players now Out/Doubtful (injury report or --out) or projected
                under MIN_PLAY_MINUTES,
-      close  = {pick key: (market P(over) at the LOCKED line now, current line)} for closing-line value.
-    mkt_now = {key: (stat, minutes, line now, book line, book over, book under)} from this run."""
+      close  = {pick key: the books' consensus at the LOCKED line now} for closing-line value, from a later pull only.
+    market = {pick key: dict(stat, mins, quotes, lines posted now, at = when the quotes were pulled)}."""
     out_keys = {}
     for n, why in outs:
         out_keys.setdefault(tracker.name_key(n), why)
     mins = {}
     if pred is not None and len(pred):
         mins = {tracker.name_key(n): float(m) for n, m in zip(pred["PLAYER_NAME"], pred["MIN"])}
-    remove, close = {}, {}
+    remove, todo = {}, []
     for pl in logged["player"].unique() if len(logged) else []:
         k = tracker.name_key(pl)
         if k in out_keys:
@@ -69,18 +109,16 @@ def lock_updates(date, logged, pred, outs, mkt_now, disp):
         elif k in mins and mins[k] < MIN_PLAY_MINUTES:
             remove[pl] = f"projected {mins[k]:.0f} min"
     for r in logged.to_dict("records") if len(logged) else []:
-        if r["player"] in remove:
-            continue
-        key = tracker.key_of(r)
-        if key not in mkt_now:
-            continue
-        stat, pmin, now_line, rl, ro, ru = mkt_now[key]
-        try:
-            p = book_p_over(disp[stat], float(r["line"]), rl, ro, ru, pmin)
-        except Exception:  # noqa: BLE001
-            p = None
-        if p is not None:
-            close[key] = (p, now_line)
+        k = tracker.key_of(r)
+        if r["player"] not in remove and k in market and tracker.is_later(market[k]["at"], r):
+            todo.append((k, market[k], float(r["line"]), _num(r.get("nb"))))
+    close = {}
+    if todo:
+        ms = [m for _, m, _, _ in todo]
+        p = tracker.price(disp, [m["stat"] for m in ms], [ln for _, _, ln, _ in todo], [m["mins"] for m in ms], [m["quotes"] for m in ms])
+        for (k, m, ln, was), pc, nb in zip(todo, p["pc"], p["nb"]):
+            if nb >= min(tracker.MIN_BOOKS, 1 if was is None else was):   # one book left is no match for a consensus
+                close[k] = dict(p=pc, nb=nb, line=min(m["lines"], key=lambda x: abs(x - ln)), at=m["at"])
     return remove, close
 
 
@@ -497,48 +535,70 @@ def log_props(date, L, fut, pred, disp, outs):
     res = pick_rows(L, fut, disp)
     print(res.drop(columns=["over_odds", "under_odds", "event_id", "commence", "open_line"]).dropna(axis=1, how="all").to_string(index=False))
     res.to_csv(OUT_DIR / f"props_{date}.csv", index=False)
-    ok = res[res["pick"].notna()]
-    if picks_locked(date):
-        print("Picks are locked after 6:50 pm ET (games tipping off) - record not changed.")
-        return
-    gd = pd.to_datetime(fut["GAME_DATE"]).dt.strftime("%Y-%m-%d")
-    day, mkt_now = dict(zip(fut["PLAYER_NAME"], gd)), {}
-    for r in L[L["who"].notna()].itertuples():   # this run's market: a later run prices the locked pick's line with it (CLV)
-        q = tracker.quotes_of(r)
-        if q:
-            mkt_now.setdefault(tracker.key_of(dict(game_date=day[r.who], player=r.who, stat=r.stat, dfs=r.dfs, pp_type=r.kind)),
-                               (r.stat, r.mins, float(r.line), *q[0][1:]))
-    log_day(date, ok, pd.DataFrame(dict(PLAYER_NAME=fut["PLAYER_NAME"].values, MIN=pred["MIN"].values)), outs, mkt_now, disp)
+    log_day(date, L, res, fut, pred, disp, outs)
 
 
-def log_day(date, ok, pred, manual_outs, mkt_now, disp):
-    """The day's first run is the official card (locked at its price); later runs merge into it."""
+def log_day(date, L, res, fut, pred, disp, manual_outs=()):
+    """The day's first run is the official card (locked at its price); later runs merge into it. Per game: nothing is
+    logged or removed once it has tipped off."""
+    now = now_et()
+    if str(date) < now.strftime("%Y-%m-%d") and not _overridden():
+        print(f"{date} is over - record not changed.")
+        return dict(added=pd.DataFrame(), removed=pd.DataFrame(), kept=0, closed=0)
     try:
         import injuries
         auto_out, _ = injuries.out_and_flags()
     except Exception:  # noqa: BLE001
         auto_out = []
     outs = [(n, "marked out (--out)") for n in manual_outs] + [(n, "ruled Out/Doubtful (injury report)") for n in auto_out]
-    logged = tracker.day_picks(date)
-    remove, close = lock_updates(date, logged, pred, outs, mkt_now, disp)
-    m = tracker.merge_day(date, ok, remove, close)
+    logged, nk = tracker.day_picks(date), tracker.name_key
+    # when does each player tip off? his team's game, better the line's own time, best what the pick was logged with
+    # (a player ruled out is gone from tonight's pool)
+    tips = tips_of(L, date)
+    tip = {nk(n): tips.get(t) for n, t in zip(fut["PLAYER_NAME"], fut["TEAM"])}
+    for name, c in [(r.who or r.player, r.commence) for r in L.itertuples()] + [(r["player"], r.get("commence")) for r in logged.to_dict("records")]:
+        if isinstance(c, str):
+            tip[nk(name)] = c
+    started = lambda player, at=now: picks_locked(date, at, tip.get(nk(player)))  # noqa: E731
+    et = lambda s: pd.Timestamp(s).tz_localize("America/New_York")  # noqa: E731
+
+    day, market = dict(zip(fut["PLAYER_NAME"], pd.to_datetime(fut["GAME_DATE"]).dt.strftime("%Y-%m-%d"))), {}
+    for r in L[L["who"].notna()].itertuples():
+        k = tracker.key_of(dict(game_date=day[r.who], player=r.who, stat=r.stat, dfs=r.dfs, pp_type=r.kind))
+        at = r.books_at if isinstance(r.books_at, str) else r.pulled_at if isinstance(r.pulled_at, str) else None
+        m = market.setdefault(k, dict(stat=r.stat, mins=r.mins, quotes=tracker.quotes_of(r), lines=[], at=at))
+        m["lines"].append(float(r.line))
+    who = pd.DataFrame(dict(PLAYER_NAME=fut["PLAYER_NAME"].values, MIN=pred["MIN"].values))
+    remove, close = lock_updates(date, logged, who, outs, market, disp)
+    remove = {p: why for p, why in remove.items() if not started(p)}
+    name_of = {tracker.key_of(r): r["player"] for r in logged.to_dict("records")}
+    close = {k: c for k, c in close.items() if not started(name_of[k], et(c["at"]))}   # a price from after tip-off isn't a close
+
+    ok = res[res["pick"].notna()]
+    keep = lambda d, yes: d[pd.Series(yes, index=d.index, dtype=bool)]  # noqa: E731  (an empty list would pick columns)
+    live = keep(ok, [not started(p) for p in ok["player"]])
+    if len(ok) and not len(live):
+        print("Every game with a line has tipped off - no picks logged or removed.")
+    elif len(live) < len(ok):
+        print(f"{len(ok) - len(live)} lines are for games that have already tipped off - not logged.")
+    if len(logged) and not _overridden():   # later runs add lines posted since, at a price you can still get
+        live = keep(live, [not isinstance(t, str) or now - et(t) <= pd.Timedelta(minutes=MAX_QUOTE_AGE) for t in live["pulled_at"]])
+    m = tracker.merge_day(date, live, remove, close)
     if len(m["removed"]):
         by = m["removed"].groupby(["player", "reason"])["stat"].apply(lambda x: ", ".join(map(str, x)))
         print(f"Removed {len(m['removed'])} logged picks for {date}: " +
               "; ".join(f"{pl} ({st}) - {why}" for (pl, why), st in by.items()))
     if len(logged):
-        moved = 0
-        for r in logged.to_dict("records"):
-            k = tracker.key_of(r)
-            if r["player"] not in remove and k in mkt_now and float(mkt_now[k][2]) != float(r["line"]):
-                moved += 1
+        moved = sum(k in market and float(r["line"]) not in market[k]["lines"]
+                    for r in logged.to_dict("records") if r["player"] not in remove for k in [tracker.key_of(r)])
         print(f"Card for {date} was logged earlier: {m['kept']} picks stay locked at their logged price"
               + (f" ({moved} lines have moved since - the record keeps the logged line)" if moved else "")
               + f", closing prices updated for {m['closed']}.")
     if len(m["added"]):
+        plays = int(tracker.play_mask(m["added"]).sum())
         print(f"Logged {len(m['added'])} {'new ' if len(logged) else ''}picks to the tracker"
               + (" (lines posted since the first run)" if len(logged) else "")
-              + ". Run `python main.py grade` after the games.")
+              + f", {plays} of them plays. Run `python main.py grade` after the games.")
     return m
 
 
