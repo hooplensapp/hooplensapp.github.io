@@ -70,16 +70,18 @@ function lean(p,s,b,side,L){const q=quotes(b).filter(x=>x[2]!=null&&x[3]!=null),
 /* ---------- which picks ---------- */
 const norm=s=>String(s||'').normalize('NFKD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').split(' ').filter(w=>w&&!/^(jr|sr|ii|iii|iv)$/.test(w)).join(' ');
 const P=D.players||[],who=new Map(P.map(p=>[norm(p.name),p]));
-const isGood=(k,b,s)=>k.edge>=PLAY&&k.edge<=CAP&&(D.card||b.nb!=null?nBooks(b)>=2:true)&&((TU.stats||{})[s]||{}).status!=='muted';
-/* the official record (tracker_picks.csv): what these cards must match. PrizePicks first, then by cushion. */
-function official(){return D.card.filter(c=>c.edge>=.03&&c.edge<=CAP&&(c.nb==null||c.nb>=2)).map(c=>{
+const isGood=(k,b,s)=>k.edge>=PLAY&&k.edge<=CAP&&(V4||b.nb!=null?nBooks(b)>=2:true)&&((TU.stats||{})[s]||{}).status!=='muted';
+/* the official record (tracker_picks.csv): what these cards must match. PrizePicks first, then by cushion.
+   card null = nothing logged for this slate, so there is nothing to post, whatever the board shows */
+const V4='card' in D;
+function official(){return (D.card||[]).filter(c=>c.edge>=.03&&c.edge<=CAP&&(c.nb==null||c.nb>=2)).map(c=>{
   const p=who.get(norm(c.player))||{name:c.player,proj:{},games:[],ctx:{}},cur=((c.pp?p.pp:p.book)||{})[c.stat],b=cur&&cur.line===c.line?{...cur,dfs:!!c.pp}:{line:c.line,dfs:!!c.pp,nb:c.nb};
   return{p,s:c.stat,b:{...b,nb:c.nb??b.nb},k:{side:c.pick,prob:c.prob,edge:c.edge},at:c.at}}).sort((a,b)=>b.b.dfs-a.b.dfs||b.k.edge-a.k.edge)}
 /* a payload from before the official card existed: work the picks out here, one per player */
 function worked(){const o=[];for(const [mode,dfs] of [['pp',true],['book',false]]){if(o.length>=3)break;
   for(const p of P){if(!(p.proj.MIN>=18))continue;for(const s in p[mode]||{}){const b={...p[mode][s],dfs};if(b.type)continue;const k=pick(p,s,b);if(isGood(k,b,s))o.push({p,s,b,k})}}}
  const seen=new Set();return o.sort((a,b)=>b.b.dfs-a.b.dfs||b.k.edge-a.k.edge).filter(x=>!seen.has(x.p.id)&&seen.add(x.p.id))}
-const plays=D.card?official():worked(),top=plays.slice(0,3),n=plays.length;
+const plays=V4?official():worked(),top=plays.slice(0,3),n=plays.length;
 /* every standard PrizePicks line we could hold against a sportsbook price */
 const cmp=[];for(const p of P)for(const s in p.pp||{}){const b={...p.pp[s],dfs:true};if(b.type||(b.pc==null&&b.rl==null))continue;cmp.push({p,s,b,k:pick(p,s,b)})}
 const checked=cmp.length,differ=cmp.filter(x=>{const m=mainLine(x.b);return m!=null&&m!==x.b.line}).length,near=cmp.filter(x=>x.k.edge>=0&&x.k.edge<=CAP).length;
@@ -157,7 +159,7 @@ const books=b=>quotes(b).map(q=>[q[0],q[1]]);
 const out=x=>{const q=lean(x.p,x.s,x.b,x.k.side,x.b.line),g=l10(x);return{id:x.p.id,player:x.p.name,team:x.p.team||'',opp:x.p.opp||'',home:!!x.p.home,stat:x.s,label:LAB[x.s]||x.s,long:LONG[x.s]||x.s,line:x.b.line,side:x.b.dfs?word(x).toUpperCase():x.k.side,dfs:!!x.b.dfs,book:x.b.book||'',
  odds:x.b.dfs?null:(x.k.side==='OVER'?x.b.over:x.b.under)??null,prob:Math.round(x.k.prob*1e4)/1e4,edge:Math.round(x.k.edge*1e4)/1e4,nb:nBooks(x.b)||null,book_line:mainLine(x.b),books:books(x.b),lean:q.of>=2?[q.n,q.of]:null,last10:g.n>=5?[g.h,g.n]:null,games:g.g.map(y=>y[x.s]),
  tip:(D.tips||{})[x.p.team]||null,at:x.at||null,why:why(x)}};
-document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',mode,total:n,checked,differ,near,games,lines_at:D.lines_at||'',official:!!D.card,bar:Math.round((BE+PLAY)*1e4)/1e4,need:BE,
+document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',mode,total:n,checked,differ,near,games,lines_at:D.lines_at||'',official:V4,bar:Math.round((BE+PLAY)*1e4)/1e4,need:BE,
  plays:top.map(out),closest:best?{...out(best),reason:reason(best)}:null,record:{w:cnt(rec,'win'),l:cnt(rec,'loss'),p:cnt(rec,'push'),since:since||null}});
 /* long names and headlines shrink to fit instead of being cut off */
 const go=()=>{document.querySelectorAll('.fit').forEach(e=>{const box=e.classList.contains('nm')?e.parentElement.clientWidth:968;let z=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>box&&z>24){z-=1;e.style.fontSize=z+'px'}
