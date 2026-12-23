@@ -107,7 +107,7 @@ def test_credits_gone_without_lines_is_a_problem(tmp_path):
 
 
 def test_out_of_credits_stops_asking_today(tmp_path):
-    s = Site(tmp_path, fetchprops=(False, "Credit budget: 8 credits left this month - not enough"), credits=(8, 8))
+    s = Site(tmp_path, fetchprops=(False, "Credit budget: 8 credits left this month - not enough for one market on 15 games."), credits=(8, 8))
     r = s.run("pull board")
     assert s.today["broke"] and r["built"] and not r["problems"]
 
@@ -243,3 +243,12 @@ def test_media_key_changes_when_the_lines_come_in(tmp_path):
     a = nightly.media_key(tmp_path, D)
     (tmp_path / f"props_{D}_lines.csv").write_text("x")
     assert nightly.media_key(tmp_path, D) != a
+
+
+def test_a_normal_budget_line_is_not_out_of_credits(tmp_path):
+    """The real output when no lines are posted yet: the plan for the credits is printed first."""
+    text = ("Credit budget: 163 left for 15 games tonight and 53 later this month -> pulling PTS, PR (skipping RA)\nGot 0 player props. Credits left this month: 163\n"
+            "No prop lines posted yet - books usually post them by the afternoon.")
+    s = Site(tmp_path, fetchprops=(False, text), credits=(163, 163))
+    s.run("pull")
+    assert "broke" not in s.today and s.today["tries"]["pull"]

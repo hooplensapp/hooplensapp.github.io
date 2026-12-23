@@ -14,6 +14,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import date, datetime, timedelta
@@ -117,7 +118,7 @@ def board(do, day, show, out: Path, now, main, credits) -> dict:
         elif cost:
             m["paid_fail"] = m.get("paid_fail", 0) + 1
             res["problems"].append(f"the pull used {cost} credits but saved no lines; no more pulls today")
-        elif "credit" in text.lower() or (before is not None and before < max(1, len(ahead))):
+        elif re.search(r"not enough for|credits are used up", text) or (before is not None and before < max(1, len(ahead))):
             m["broke"] = stamp(now)
             print("Not enough credits for today: projections only.")
         else:
