@@ -787,7 +787,7 @@ def _blend_w():
         import tracker
         return tracker.blend_w()
     except Exception:  # noqa: BLE001
-        return 0.35
+        return 0.05
 
 
 # ------------------------------------------------------------------ the app's compact copy of the payload
