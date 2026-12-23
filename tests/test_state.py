@@ -188,6 +188,20 @@ def test_graded_results_cannot_turn_back_into_pending(seeded):
     assert "2026-12-22" in refused(repo, prev, sha)
 
 
+def test_a_scratch_in_the_last_run_of_a_night_does_not_block_the_next_day(repo, tmp_path):
+    """Grading writes tonight's pending rows, then the board drops a ruled-out player from the pick log. The next day's
+    grading leaves him out: that isn't lost history. Losing a pick that is still in the log is."""
+    o, prev = repo / "output", tmp_path / "prev"
+    table(o / "tracker_picks.csv", picks(95, TODAY)); table(o / "tracker_graded.csv", picks(100, TODAY, "pending"))
+    save(repo, tmp_path / "none", "")
+    sha = state.restore(repo, "state", "output", prev, nap=lambda s: None)
+    nxt = str(state.date.fromisoformat(TODAY) + state.timedelta(days=1))
+    table(o / "tracker_graded.csv", graded(94, TODAY))
+    assert "95 rows to 94" in state.shrunk(prev / "output", o, nxt)["tracker_graded.csv"]
+    table(o / "tracker_graded.csv", graded(95, TODAY))
+    assert state.save(repo, o, prev, sha, nxt, nap=lambda s: None) != sha
+
+
 def test_grading_more_and_adding_picks_is_fine(seeded):
     repo, prev, sha = seeded
     table(repo / "output" / "tracker_picks.csv", picks(400, "2026-12-21") + picks(300, "2026-12-22") + picks(140, TODAY))

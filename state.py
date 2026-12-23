@@ -105,6 +105,9 @@ def shrunk(prev: Path, out: Path, today: str) -> dict:
     bad = {}
     for name in HISTORY:
         (a, ga), (b, gb) = nights(prev / name), nights(out / name)
+        if name == "tracker_graded.csv":    # written before the board drops ruled-out players: the pick log is what counts
+            log = nights(prev / "tracker_picks.csv")[0]
+            a = {d: min(n, log.get(d, 0)) for d, n in a.items()}
         for d, n in sorted(a.items()):
             # today's card may lose players who were ruled out, never most of it; a past night never changes size
             if b.get(d, 0) < (n if d < today else max(1, n / 2)):
