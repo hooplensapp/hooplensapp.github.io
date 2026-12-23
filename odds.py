@@ -8,12 +8,14 @@ Credit cost (free plan = 500/month): listing games is free; each game costs
 """
 from __future__ import annotations
 
+import json
 import os
 
 import pandas as pd
 import requests
 
 from config import ROOT
+from tracker import book_code, main_line, market_over, name_key, payout, same_player
 
 API = "https://api.the-odds-api.com/v4/sports/basketball_nba"
 MARKETS = {"player_points": "PTS", "player_rebounds": "REB", "player_assists": "AST",
@@ -119,23 +121,49 @@ def _classify_alt(pt, std, ref, price):
     return None
 
 
+def _am(v):
+    """American odds as an int, or None when it isn't a price (missing, or between -100 and +100)."""
+    try:
+        v = int(round(float(v)))
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return v if abs(v) >= 100 else None
+
+
 def parse_event(js: dict, books: list[str]) -> list[dict]:
-    """Per player+stat: the best sportsbook line (first book in `books` order; if a book lists several
-    lines, the one priced closest to even) and, separately, the PrizePicks/pick'em line. The pick'em row
-    carries the sportsbook line + odds as ref_* so we can tell when the pick'em line is off-market.
+    """Rows for one game's response (every sportsbook we asked for costs the same one credit, so all are kept).
+
+    Per player+stat, books_json lists every sportsbook's main two-sided line, [[code, line, over, under], ...] in
+    `books` order (a book listing several lines: the one priced closest to even). Then:
+      * one sportsbook row at the books' main line (tracker.main_line) with the BEST price on each side and who
+        offers it (over_book / under_book); `book` is the first book at that line, for display
+      * one PrizePicks/pick'em row per line, with the books' main line and ONE real book's quote at it as ref_*
+    Books spell some players differently: spellings that are the same person become one player here.
 
     Pick'em rows get pp_type:
       standard - a both-ways (More and Less) line in the main market. A one-sided line in the main
                  market is never treated as standard.
       goblin / demon - PrizePicks lines from the _alternate markets (and any one-sided main-market
                  PrizePicks line), classified by _classify_alt. Every rung of the ladder is its own row.
-    Sportsbook lines from _alternate markets (milestone "X+" ladders) are ignored: the book line we
-    compare against is always the main-market one."""
+    Sportsbook lines from _alternate markets (milestone "X+" ladders) are ignored: the book lines we
+    compare against are always the main-market ones."""
     rank = {b: i for i, b in enumerate(books)}
-    cand, dcand, alts = {}, {}, {}
-    eid = js.get("id")
+    base = dict(event_id=js.get("id"), commence=js.get("commence_time"))
+    key_for, spell = {}, {}
+
+    def who_is(name, r):  # one key per player; the board shows the spelling of the first app in `books`
+        k = name_key(name)
+        if k not in key_for:
+            key_for[k] = next((c for c in key_for.values() if same_player(k, c)), k)
+        k = key_for[k]
+        if k not in spell or r < spell[k][0]:
+            spell[k] = (r, name)
+        return k
+
+    quotes, dfs_lines, alts, title = {}, {}, {}, {}
     for bk in js.get("bookmakers", []):
-        dfs = bk["key"] in DFS_BOOKS
+        dfs, r = bk["key"] in DFS_BOOKS, rank.get(bk["key"], 99)
+        title[book_code(bk["key"])] = bk.get("title", bk["key"])
         for m in bk.get("markets", []):
             is_alt = m["key"] in ALT_MARKETS
             stat = ALT_MARKETS.get(m["key"]) if is_alt else MARKETS.get(m["key"])
@@ -148,50 +176,53 @@ def parse_event(js: dict, books: list[str]) -> list[dict]:
                     continue
                 pairs.setdefault((who, float(o["point"])), {})[side] = o.get("price")
             for (who, pt), pr in pairs.items():
-                k = (who, stat)
-                both = "over" in pr and "under" in pr
+                k, both = (who_is(who, r), stat), "over" in pr and "under" in pr
                 if dfs:  # pick'em: no real per-pick odds
-                    if is_alt or not both:
-                        if bk["key"] == "prizepicks":  # other DFS apps' alternates are multipliers we can't read
-                            alts.setdefault(k, {})[pt] = dict(price=pr.get("over"), title=bk.get("title", bk["key"]))
-                        continue
-                    score = rank.get(bk["key"], 99)
-                    if k not in dcand or score < dcand[k][0]:
-                        dcand[k] = (score, dict(player=who, stat=stat, line=pt, over_odds=None, under_odds=None,
-                                                book=bk.get("title", bk["key"]), dfs=True, pp_type="standard",
-                                                event_id=eid))
+                    if both and not is_alt:
+                        dfs_lines.setdefault(k, {}).setdefault((r, bk["key"]), []).append(pt)
+                    elif bk["key"] == "prizepicks":  # other DFS apps' alternates are multipliers we can't read
+                        alts.setdefault(k, {})[pt] = pr.get("over")
                     continue
-                if not both:
+                ov, un = _am(pr.get("over")), _am(pr.get("under"))
+                if ov is None or un is None:
                     continue
-                score = (rank.get(bk["key"], 99), abs(abs(pr["over"]) - 110) + abs(abs(pr["under"]) - 110))
-                if k not in cand or score < cand[k][0]:
-                    cand[k] = (score, dict(player=who, stat=stat, line=pt, over_odds=pr["over"],
-                                           under_odds=pr["under"], book=bk.get("title", bk["key"]), dfs=False,
-                                           pp_type=None, event_id=eid))
-    out = [v[1] for v in cand.values()]
+                off, mine = abs(market_over(ov, un) - 0.5), quotes.setdefault(k, {})
+                if bk["key"] not in mine or off < mine[bk["key"]][0]:
+                    mine[bk["key"]] = (off, (book_code(bk["key"]), pt, ov, un))
+    out, ref = [], {}
+    for k, by in quotes.items():
+        q = [by[b][1] for b in sorted(by, key=lambda b: (rank.get(b, 99), b))]
+        ln = main_line(q)
+        at = [x for x in q if x[1] == ln]
+        over, under = max(at, key=lambda x: payout(x[2])), max(at, key=lambda x: payout(x[3]))   # ties: first book
+        js_ = json.dumps(q, separators=(",", ":"))
+        ref[k] = dict(ref_line=ln, ref_over=at[0][2], ref_under=at[0][3], ref_book=title[at[0][0]], books_json=js_)
+        out.append(dict(base, player=spell[k[0]][1], stat=k[1], line=ln, over_odds=over[2], under_odds=under[3],
+                        book=title[at[0][0]], over_book=over[0], under_book=under[0], dfs=False, pp_type=None,
+                        books_json=js_))
+    none = dict(ref_line=None, ref_over=None, ref_under=None, ref_book=None, books_json="[]")
 
-    def with_ref(d, k):
-        ref = cand.get(k, (None, None))[1]
-        d.update(ref_line=ref["line"] if ref else None, ref_over=ref["over_odds"] if ref else None,
-                 ref_under=ref["under_odds"] if ref else None, ref_book=ref["book"] if ref else None)
-        return d
-    for k, (_, d) in dcand.items():
-        out.append(with_ref(d, k))
+    def dfs_row(k, pt, book, t):
+        return dict(base, player=spell[k[0]][1], stat=k[1], line=pt, over_odds=None, under_odds=None, book=book, dfs=True,
+                    pp_type=t, **ref.get(k, none))
+    std = {}
+    for k, by in dfs_lines.items():
+        (_, app), pts = min(by.items())
+        near = ref.get(k, none)["ref_line"]     # two both-ways lines: the standard one is the one next to the books
+        std[k] = pts[0] if near is None else min(pts, key=lambda p: abs(p - near))
+        out.append(dfs_row(k, std[k], title[book_code(app)], "standard"))
     for k, ladder in alts.items():
-        std = dcand[k][1]["line"] if k in dcand else None
-        ref = cand[k][1]["line"] if k in cand else None
-        for pt, a in sorted(ladder.items()):
-            t = _classify_alt(pt, std, ref, a["price"])
-            if t is None:
-                continue
-            out.append(with_ref(dict(player=k[0], stat=k[1], line=pt, over_odds=None, under_odds=None,
-                                     book=a["title"], dfs=True, pp_type=t, event_id=eid), k))
+        for pt, price in sorted(ladder.items()):
+            t = _classify_alt(pt, std.get(k), ref.get(k, none)["ref_line"], price)
+            if t is not None:
+                out.append(dfs_row(k, pt, title[book_code("prizepicks")], t))
     return out
 
 
 LINE_COLS = ["player", "stat", "line", "over_odds", "under_odds", "book", "dfs",
              "ref_line", "ref_over", "ref_under", "ref_book", "pp_type", "event_id",
-             "open_line", "open_over", "open_under"]
+             "open_line", "open_over", "open_under",
+             "over_book", "under_book", "books_json", "commence"]
 
 
 def fetch_props(date: pd.Timestamp, stats=DEFAULT_MARKETS, books=DEFAULT_BOOKS) -> pd.DataFrame:

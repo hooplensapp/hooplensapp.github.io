@@ -31,7 +31,8 @@ def test_parse_goblins_demons():
     d = rows("event_3pm.json")
     book = d[~d["dfs"]]
     lb = book[book.player == "LeBron James"].iloc[0]
-    assert (lb.line, lb.over_odds, lb.book) == (24.5, -110, "DraftKings")   # main market, not DK's 19.5/29.5 alternates
+    assert (lb.line, lb.book) == (24.5, "DraftKings")                       # main market, not DK's 19.5/29.5 alternates
+    assert (lb.over_odds, lb.over_book, lb.under_odds, lb.under_book) == (-105, "FD", -110, "DK")   # best price per side
     assert len(book[book.player == "LeBron James"]) == 1
     pp = d[d["dfs"]]
     std = pp[pp.pp_type == "standard"]

@@ -1,0 +1,162 @@
+"""Offline tests for the all-books capture: every sportsbook's main line is kept, the board row carries the best
+price, PrizePicks rows carry the same list, and old lines files (one book, no new columns) still work.
+Synthetic Odds-API-shaped JSON only (no API calls, no credits).
+
+    python3 tests/test_books.py
+"""
+import io
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).parent
+os.environ["NBA_HOME"] = tempfile.mkdtemp()  # tracker/main write here, never into the real output/
+sys.path.insert(0, str(HERE.parent))
+
+import pandas as pd  # noqa: E402
+
+import odds  # noqa: E402
+import tracker  # noqa: E402
+
+TITLE = {"draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "williamhill_us": "Caesars",
+         "espnbet": "theScore Bet", "fanatics": "Fanatics", "hardrockbet": "Hard Rock Bet", "betrivers": "BetRivers",
+         "bovada": "Bovada", "prizepicks": "PrizePicks"}
+TIP = "2026-12-24T00:30:00Z"
+
+
+def event(books, eid="e1", tip=TIP, market="player_points"):
+    """books: {api key: {player: [(line, over, under), ...]}}; None for a price = that side isn't offered.
+    A key like "prizepicks:alt" puts the quotes in the _alternate market."""
+    out = {}
+    for key, players in books.items():
+        key, _, alt = key.partition(":")
+        oc = []
+        for who, qs in players.items():
+            for ln, o, u in qs:
+                if o is not None:
+                    oc.append(dict(name="Over", description=who, point=ln, price=o))
+                if u is not None:
+                    oc.append(dict(name="Under", description=who, point=ln, price=u))
+        out.setdefault(key, dict(key=key, title=TITLE.get(key, key.title()), markets=[]))["markets"].append(
+            dict(key=market + ("_alternate" if alt else ""), outcomes=oc))
+    return dict(id=eid, commence_time=tip, bookmakers=list(out.values()))
+
+
+def rows(ev, books=odds.DEFAULT_BOOKS):
+    return pd.DataFrame(odds.parse_event(ev, books), columns=odds.LINE_COLS)
+
+
+def one(d, dfs, player="Jalen Brunson"):
+    x = d[(d["dfs"] == dfs) & (d["player"] == player)]
+    assert len(x) == 1, x.to_string()
+    return x.iloc[0]
+
+
+def test_every_book_is_kept_in_order_with_codes():
+    q = {k: {"Jalen Brunson": [(27.5, -110 - i, -110 + 0)]} for i, k in enumerate(
+        ["bovada", "betrivers", "hardrockbet", "fanatics", "espnbet", "williamhill_us", "betmgm", "fanduel", "draftkings"])}
+    q["lowvig"] = {"Jalen Brunson": [(27.5, -105, -105)]}                  # a book we have no short code for
+    b = json.loads(one(rows(event(q)), False).books_json)
+    assert [x[0] for x in b] == ["DK", "FD", "MGM", "CZR", "TSB", "FAN", "HR", "BR", "BOV", "LOWVIG"]
+    assert b[0] == ["DK", 27.5, -118, -110] and all(isinstance(v, int) for x in b for v in x[2:])
+    assert " " not in one(rows(event(q)), False).books_json                 # compact
+
+
+def test_main_line_is_the_most_common_one_with_the_best_prices():
+    d = rows(event({"draftkings": {"Jalen Brunson": [(28.5, 105, -135)]},
+                    "fanduel": {"Jalen Brunson": [(27.5, -115, -105)]},
+                    "betmgm": {"Jalen Brunson": [(27.5, -108, -118)]},
+                    "bovada": {"Jalen Brunson": [(27.5, -120, 100)]}}))
+    r = one(d, False)
+    assert r.line == 27.5                                                    # 3 of 4 books, even though DK is first
+    assert (r.over_odds, r.over_book) == (-108, "MGM") and (r.under_odds, r.under_book) == (100, "BOV")
+    assert r.book == "FanDuel"                                               # one real book at that line, by our order
+    assert r.commence == TIP and r.event_id == "e1"
+
+
+def test_tie_goes_to_the_line_closest_to_the_fair_line():
+    # 27.5 is priced 58/42 to the over, 28.5 close to even: the fair line sits near 28.5
+    d = rows(event({"draftkings": {"Jalen Brunson": [(27.5, -150, 120)]}, "fanduel": {"Jalen Brunson": [(28.5, -108, -112)]}}))
+    assert one(d, False).line == 28.5
+    # still level: the first book's line
+    d = rows(event({"fanduel": {"Jalen Brunson": [(28.5, -110, -110)]}, "draftkings": {"Jalen Brunson": [(27.5, -110, -110)]}}))
+    assert one(d, False).line == 27.5
+
+
+def test_a_books_own_main_line_is_the_one_priced_closest_to_even():
+    d = rows(event({"draftkings": {"Jalen Brunson": [(24.5, -220, 170), (27.5, -112, -112), (30.5, 180, -240)]},
+                    "fanduel": {"Jalen Brunson": [(27.5, -110, -114)]}}))
+    b = json.loads(one(d, False).books_json)
+    assert b == [["DK", 27.5, -112, -112], ["FD", 27.5, -110, -114]]
+
+
+def test_prizepicks_row_carries_the_books_and_one_real_quote():
+    d = rows(event({"prizepicks": {"Jalen Brunson": [(26.5, -137, -137)]},
+                    "prizepicks:alt": {"Jalen Brunson": [(21.5, -137, None), (31.5, 100, None)]},
+                    "draftkings": {"Jalen Brunson": [(28.5, 105, -135)]},
+                    "fanduel": {"Jalen Brunson": [(27.5, -115, -105)]},
+                    "betmgm": {"Jalen Brunson": [(27.5, -108, -118)]}}))
+    pp = d[d["dfs"]]
+    assert sorted(pp.pp_type) == ["demon", "goblin", "standard"]
+    for r in pp.itertuples():
+        assert (r.ref_line, r.ref_over, r.ref_under, r.ref_book) == (27.5, -115, -105, "FanDuel")   # one book's own quote
+        assert json.loads(r.books_json) == json.loads(one(d, False).books_json) and r.commence == TIP
+        assert pd.isna(r.over_book) and pd.isna(r.under_book)
+
+
+def test_no_sportsbook_quote_means_an_empty_list():
+    r = one(rows(event({"prizepicks": {"Jalen Brunson": [(26.5, -137, -137)]}})), True)
+    assert r.books_json == "[]" and pd.isna(r.ref_line)
+
+
+def test_one_sided_and_junk_prices_are_ignored():
+    d = rows(event({"draftkings": {"Jalen Brunson": [(27.5, -110, None)]}, "fanduel": {"Jalen Brunson": [(27.5, 0, -110)]},
+                    "betmgm": {"Jalen Brunson": [(27.5, -110, -110)]}}))
+    assert json.loads(one(d, False).books_json) == [["MGM", 27.5, -110, -110]]
+
+
+def test_spellings_of_one_player_become_one_row():
+    d = rows(event({"prizepicks": {"Herb Jones": [(9.5, -137, -137)], "Jimmy Butler III": [(18.5, -137, -137)]},
+                    "draftkings": {"Herbert Jones": [(9.5, -110, -110)], "Jimmy Butler": [(18.5, -110, -110)]},
+                    "fanduel": {"Herb Jones": [(10.5, -110, -110)], "Jimmy Butler III": [(18.5, -115, -105)]}}))
+    assert set(d.player) == {"Herb Jones", "Jimmy Butler III"} and len(d) == 4      # one book row + one PrizePicks row each
+    assert [x[0] for x in json.loads(one(d, True, "Herb Jones").books_json)] == ["DK", "FD"]
+    # two different players never merge
+    d = rows(event({"draftkings": {"Jalen Williams": [(21.5, -110, -110)], "Jaylin Williams": [(6.5, -110, -110)]}}))
+    assert set(d.player) == {"Jalen Williams", "Jaylin Williams"}
+
+
+def test_two_both_way_prizepicks_lines_keep_the_one_next_to_the_books():
+    d = rows(event({"prizepicks": {"Jalen Brunson": [(21.5, -137, -137), (27.0, -137, -137)]},
+                    "draftkings": {"Jalen Brunson": [(27.5, -110, -110)]}}))
+    assert one(d, True).line == 27.0
+
+
+def test_quotes_survive_the_csv_and_old_files_still_read():
+    d = rows(event({"prizepicks": {"Jalen Brunson": [(26.5, -137, -137)]}, "draftkings": {"Jalen Brunson": [(27.5, -115, -105)]},
+                    "fanduel": {"Jalen Brunson": [(27.5, -110, -110)]}}))
+    back = pd.read_csv(io.StringIO(d.to_csv(index=False)))
+    want = [("DK", 27.5, -115, -105), ("FD", 27.5, -110, -110)]
+    assert [tracker.quotes_of(r) for r in back.itertuples()] == [want, want]
+    # a file from before this update: the one book we kept is the whole list
+    old = back[["player", "stat", "line", "over_odds", "under_odds", "book", "dfs", "ref_line", "ref_over", "ref_under", "ref_book"]].copy()
+    old.loc[old["dfs"], "ref_book"] = "theScore Bet"
+    got = {bool(r.dfs): tracker.quotes_of(r) for r in old.itertuples()}
+    assert got[True] == [("TSB", 27.5, -115, -105)] and [q[0] for q in got[False]] == ["DK"]
+    # no book at all (PrizePicks only), or a hand-made props.csv with no prices
+    bare = pd.DataFrame([dict(player="A B", stat="PTS", line=9.5, dfs=True), dict(player="A B", stat="PTS", line=9.5)])
+    assert [tracker.quotes_of(r) for r in bare.itertuples()] == [[], []]
+    # one-sided old rows keep the side they had
+    assert tracker.quotes_of(dict(line=9.5, over_odds=-120, under_odds=None, book="FanDuel", dfs=False)) == [("FD", 9.5, -120, None)]
+
+
+if __name__ == "__main__":
+    n = 0
+    for name, fn in list(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+            print("ok", name)
+            n += 1
+    print(f"{n} tests passed")

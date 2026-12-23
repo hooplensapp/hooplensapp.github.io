@@ -10,7 +10,11 @@
 from __future__ import annotations
 
 import html
+import json
 import os
+import re
+import unicodedata
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -34,6 +38,20 @@ def payout(o):
     return o / 100 if o > 0 else 100 / -o
 
 
+def _num(v):
+    """A finite float, else None (blank CSV cells, None, text)."""
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if np.isfinite(v) else None
+
+
+def _getter(r):
+    """Read a field off a dict, a Series or an itertuples row, None when it isn't there."""
+    return r.get if isinstance(r, (dict, pd.Series)) else lambda c, d=None: getattr(r, c, d)
+
+
 def _append(path, new, keys):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -42,6 +60,70 @@ def _append(path, new, keys):
     new = new.drop_duplicates(keys, keep="last")
     new.to_csv(path, index=False)
     return new
+
+
+# ------------------------------------------------------------------ player names
+@lru_cache(maxsize=None)
+def name_key(name) -> str:
+    """Loose player-name key (accents, punctuation, Jr./III dropped): the books, the injury report, NBA.com and ESPN
+    all spell some players differently."""
+    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z0-9 ]", "", s)
+    return " ".join(w for w in s.split() if w not in ("jr", "sr", "ii", "iii", "iv"))
+
+
+def same_player(a, b) -> bool:
+    """Two spellings of one player: the same loose key, the same letters (Finney-Smith / Finney Smith), or the same
+    last name with one first name starting the other (Herb / Herbert). Jalen and Jaylin Williams stay two people."""
+    a, b = name_key(a), name_key(b)
+    if a == b or a.replace(" ", "") == b.replace(" ", ""):
+        return bool(a)
+    (fa, _, la), (fb, _, lb) = a.partition(" "), b.partition(" ")
+    return bool(la) and la == lb and min(len(fa), len(fb)) >= 2 and (fa.startswith(fb) or fb.startswith(fa))
+
+
+# ------------------------------------------------------------------ sportsbook quotes
+# (The Odds API key, our short code, the name it shows) - the codes are what books_json and the app use
+BOOKS = [("draftkings", "DK", "DraftKings"), ("fanduel", "FD", "FanDuel"), ("betmgm", "MGM", "BetMGM"),
+         ("williamhill_us", "CZR", "Caesars"), ("espnbet", "TSB", "theScore Bet"), ("fanatics", "FAN", "Fanatics"),
+         ("hardrockbet", "HR", "Hard Rock Bet"), ("betrivers", "BR", "BetRivers"), ("bovada", "BOV", "Bovada")]
+_CODES = {x.lower(): c for k, c, t in BOOKS for x in (k, t)}
+
+
+def book_code(book) -> str:
+    """'espnbet' or 'theScore Bet' -> 'TSB'; a book we have no code for keeps its own key, upper-cased."""
+    return _CODES.get(str(book).lower(), str(book).upper())
+
+
+def quotes_of(r) -> list:
+    """The sportsbook quotes behind a lines-file row: [(code, line, over, under), ...].
+    Files pulled before every book was kept (Dec 23) have one: ref_* on a PrizePicks row, the row itself on a
+    sportsbook row. No book at all -> []."""
+    g = _getter(r)
+    j = g("books_json", None)
+    if isinstance(j, str):
+        try:
+            return [(str(c), float(ln), _num(o), _num(u)) for c, ln, o, u in json.loads(j)]
+        except (TypeError, ValueError):
+            pass
+    d = g("dfs", False)
+    if d is not None and d == d and bool(d):   # d == d: not NaN
+        ln, o, u, b = _num(g("ref_line", None)), _num(g("ref_over", None)), _num(g("ref_under", None)), g("ref_book", None)
+        return [] if ln is None else [(book_code(b), ln, o, u)]
+    ln, o, u, b = _num(g("line", None)), _num(g("over_odds", None)), _num(g("under_odds", None)), g("book", None)
+    return [] if ln is None or (o is None and u is None) else [(book_code(b), ln, o, u)]
+
+
+def main_line(quotes):
+    """The books' main line: the one most of them hang. A tie goes to the line closest to their fair line, i.e. the
+    one priced closest to even, then to the first book's."""
+    by = {}
+    for _, ln, o, u in quotes:
+        by.setdefault(float(ln), []).append(market_over(o, u))
+    if not by:
+        return None
+    order = list(by)
+    return min(order, key=lambda ln: (-len(by[ln]), round(abs(sum(by[ln]) / len(by[ln]) - 0.5), 6), order.index(ln)))
 
 
 # ------------------------------------------------------------------ logging
@@ -210,15 +292,6 @@ def log_picks(rows: pd.DataFrame):
     rows = rows.drop_duplicates(PICK_KEY, keep="last")  # sportsbook, PP, goblin, demon can coexist
     rows.to_csv(PICKS, index=False)
     return rows
-
-
-def name_key(name) -> str:
-    """Loose player-name key for matching injury reports to logged picks (accents, punctuation, Jr./III)."""
-    import re
-    import unicodedata
-    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()
-    s = re.sub(r"[^a-z0-9 ]", "", s)
-    return " ".join(w for w in s.split() if w not in ("jr", "sr", "ii", "iii", "iv"))
 
 
 def day_picks(date) -> pd.DataFrame:
