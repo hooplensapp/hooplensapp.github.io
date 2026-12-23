@@ -5,6 +5,8 @@ robot can grade picks and update form without the Chromebook.
 ESPN players are matched to existing NBA player IDs by name (then last name within the
 team), so every player's history stays one continuous record. When the Chromebook later
 uploads the NBA.com version of the same game, that version wins (see dedupe()).
+
+Also writes data/tips.csv (GAME_DATE,HOME,AWAY,TIP_UTC,STATUS): tip-off times and pre / in / final / off (postponed).
 """
 from __future__ import annotations
 
@@ -17,10 +19,28 @@ import requests
 
 from config import DATA_DIR
 from fetch import load, season_of
+from gate import TEAM, espn_games
 
 API = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 HEAD = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
-TEAM = {"GS": "GSW", "NY": "NYK", "NO": "NOP", "SA": "SAS", "UTAH": "UTA", "WSH": "WAS", "PHO": "PHX", "BK": "BKN"}
+
+
+class Boards:
+    """ESPN scoreboards, each day asked for once per run."""
+    def __init__(self, web=None):
+        self.web, self.seen = web or requests.Session(), {}
+
+    def day(self, d):
+        d = pd.Timestamp(d).strftime("%Y%m%d")
+        if d not in self.seen:
+            try:
+                r = self.web.get(f"{API}/scoreboard", params={"dates": d}, headers=HEAD, timeout=20)
+                r.raise_for_status()
+                self.seen[d] = r.json()
+            except Exception as e:  # noqa: BLE001
+                print("  ESPN scoreboard failed for", d, type(e).__name__)
+                self.seen[d] = None
+        return self.seen[d]
 
 
 def norm(s):
@@ -117,7 +137,45 @@ def dedupe(df):
     return df[(df["SOURCE"].fillna("nba") != "espn") | ~key.isin(nba)]
 
 
-def update(max_days=21):
+TIP_COLS = ["GAME_DATE", "HOME", "AWAY", "TIP_UTC", "STATUS"]
+
+
+def _tips():
+    f = DATA_DIR / "tips.csv"
+    return pd.read_csv(f, dtype=str, keep_default_na=False) if f.exists() else pd.DataFrame(columns=TIP_COLS)
+
+
+def tips(web=None, now=None):
+    """Refresh data/tips.csv from three nights ago to a week ahead. A day ESPN doesn't answer for (or answers with
+    nothing) keeps the rows we had."""
+    boards = web if isinstance(web, Boards) else Boards(web)
+    today = (now or pd.Timestamp.now(tz="America/New_York")).tz_localize(None).normalize()
+    old, rows, fresh = _tips(), [], set()
+    for d in pd.date_range(today - pd.Timedelta(days=3), today + pd.Timedelta(days=7)).strftime("%Y-%m-%d"):
+        for g in espn_games(boards.day(d) or {}):
+            rows.append([d, g["home"], g["away"], g["tip"] or "", g["status"]]); fresh.add(d)
+    keep = old[~old["GAME_DATE"].isin(fresh) & (old["GAME_DATE"] >= str((today - pd.Timedelta(days=14)).date()))]
+    t = pd.concat([keep[TIP_COLS], pd.DataFrame(rows, columns=TIP_COLS)], ignore_index=True)
+    t = t.sort_values(["GAME_DATE", "TIP_UTC", "HOME"], kind="stable")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    t.to_csv(DATA_DIR / "tips.csv", index=False)
+    print(f"Tip-off times: {len(rows)} games on {len(fresh)} days")
+    return t
+
+
+def missing_finals(day):
+    """Final games of a night whose box scores aren't in the logs yet ([] = complete, None = no scores for that night)."""
+    t = _tips()
+    t = t[(t["GAME_DATE"] == day) & (t["STATUS"] != "off")]
+    if t.empty or (t["STATUS"] != "final").any():
+        return None if t.empty else [f"{r.AWAY} @ {r.HOME}" for r in t.itertuples() if r.STATUS != "final"]
+    tl = load("team_logs")
+    d = tl[pd.to_datetime(tl["GAME_DATE"]) == pd.Timestamp(day)] if tl is not None else pd.DataFrame(columns=["TEAM_ABBREVIATION"])
+    have = set(d["TEAM_ABBREVIATION"])
+    return [f"{r.AWAY} @ {r.HOME}" for r in t.itertuples() if not {r.HOME, r.AWAY} <= have]
+
+
+def update(max_days=21, boards=None):
     pl, tl = load("player_logs"), load("team_logs")
     if pl is None:
         raise SystemExit("No base data yet.")
@@ -125,14 +183,10 @@ def update(max_days=21):
     last = pd.to_datetime(pl["GAME_DATE"]).max()
     today = pd.Timestamp.now(tz="America/New_York").normalize().tz_localize(None)
     days = pd.date_range(max(last - pd.Timedelta(days=2), today - pd.Timedelta(days=max_days)), today)
-    s = requests.Session()
-    P, T = [], []
+    boards = boards or Boards()
+    s, P, T = boards.web, [], []
     for d in days:
-        try:
-            sb = s.get(f"{API}/scoreboard", params={"dates": d.strftime("%Y%m%d")}, headers=HEAD, timeout=20).json()
-        except Exception as e:  # noqa: BLE001
-            print("  ESPN scoreboard failed for", d.date(), e); continue
-        for ev in sb.get("events", []):
+        for ev in (boards.day(d) or {}).get("events", []):
             if not ev.get("status", {}).get("type", {}).get("completed"):
                 continue
             teams = [TEAM.get(c["team"]["abbreviation"], c["team"]["abbreviation"]) for c in ev["competitions"][0]["competitors"]]
@@ -158,4 +212,6 @@ def update(max_days=21):
 
 
 if __name__ == "__main__":
-    update()
+    b = Boards()
+    tips(b)     # first: the schedule matters even when a box score is broken
+    update(boards=b)
