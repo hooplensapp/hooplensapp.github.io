@@ -1,87 +1,97 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Hoop Lens share card</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Hoop Lens recap card</title>
+<!-- make_share.py puts the fonts folder next to this page -->
 <style>
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;src:url(fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url(fonts/inter-600.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:800;src:url(fonts/inter-800.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0}
-:root{--ac:#8a7fff;--ac2:#a15eff;--g:#46f59a;--r:#ff5b78;--tx:#eef4ff;--mu:#8b97b6;--d:"Archivo",Inter,sans-serif;--grad:linear-gradient(100deg,#3cf0ff,#6fb4ff 50%,#a15eff)}
-body{width:1080px;height:var(--h);overflow:hidden;color:var(--tx);font-family:Inter,sans-serif;position:relative;
-background:radial-gradient(1400px 700px at 50% -380px,rgba(138,127,255,.28),transparent 70%),radial-gradient(900px 700px at 110% 20%,rgba(87,201,255,.22),transparent 60%),#060810}
-.wrap{position:absolute;inset:0;padding:var(--pad) 72px;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:22px}
-.logo{width:92px;height:92px;border-radius:24px;background:url("__LOGO__") center/cover;box-shadow:0 0 40px rgba(138,127,255,.45)}
-.brand{font:700 46px/1 var(--d);letter-spacing:7px}.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:10px}
-.sub{font:600 24px var(--d);letter-spacing:4px;color:var(--mu);margin-top:10px}
-h1{font:700 var(--h1)/1 var(--d);margin:var(--gap) 0 calc(var(--gap)*.7);letter-spacing:1px}
-h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(138,127,255,.45))}
-.cards{display:flex;flex-direction:column;gap:var(--cg);flex:1}
-.c{position:relative;border-radius:36px;padding:var(--cp) 40px;background:rgba(11,17,33,.92);border:2px solid #1e2b47;box-shadow:inset 0 2px 0 rgba(255,255,255,.06),0 20px 60px rgba(0,0,0,.4);display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center;overflow:hidden}
-.c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--col);box-shadow:0 0 30px var(--col)}
-.rank{position:absolute;right:32px;top:20px;font:700 26px var(--d);color:var(--mu);letter-spacing:2px}
-.av{position:relative;width:120px;height:120px}.face{position:absolute;inset:0;border-radius:34px;display:grid;place-items:center;font:700 42px var(--d);color:#fff;box-shadow:0 0 0 5px var(--col),0 0 40px var(--col);overflow:hidden}
-.face::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.25),transparent 45%)}
-.num{position:absolute;right:-12px;bottom:-12px;padding:2px 12px;border-radius:14px;background:#060810;border:2px solid #1e2b47;font:700 24px var(--d)}
-.nm{font:700 46px/1.05 var(--d)}.mt{font:600 26px Inter;color:var(--mu);margin-top:6px}
-.call{font:700 54px/1 var(--d);color:var(--col);text-shadow:0 0 30px var(--col);margin-top:14px;letter-spacing:1px}.call small{font-size:30px;color:var(--tx);text-shadow:none;margin-left:8px}
-.why{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.why span{font:600 22px var(--d);padding:6px 14px;border-radius:12px;background:rgba(138,127,255,.1);color:#9fefff;border:2px solid rgba(138,127,255,.22)}
-.ring{width:150px;height:150px}
-.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:var(--gap)}
-.rec{font:700 30px var(--d);letter-spacing:1px}.rec b{color:var(--g);text-shadow:none}
-.url{font:700 30px var(--d);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:right}
-.disc{font:500 19px Inter;color:var(--mu);margin-top:14px;text-align:center}
-body.story .c{flex:1;grid-template-columns:auto 1fr;grid-template-rows:auto auto;padding:44px 44px}
-body.story .c .ring{grid-column:1/-1;justify-self:start;width:0;height:0}
-body.story .av{width:150px;height:150px}body.story .face{font-size:52px;border-radius:40px}
-body.story .nm{font-size:56px}body.story .call{font-size:72px}body.story .call small{font-size:36px}
-body.story .why span{font-size:26px}
-body.story .meterbox{grid-column:1/-1;display:flex;align-items:center;gap:22px;font:700 30px var(--d);letter-spacing:2px;color:var(--mu)}
-body.story .meterbox b{color:var(--col);font-size:44px;text-shadow:0 0 24px var(--col)}
-body.story .bar{flex:1;height:16px;border-radius:16px;background:rgba(255,255,255,.08);overflow:hidden}
-body.story .bar i{display:block;height:100%;background:var(--col);box-shadow:0 0 20px var(--col);border-radius:16px}
-body:not(.story) .meterbox{display:none}
-</style></head><style>
-.big{display:flex;align-items:baseline;gap:28px;margin-top:var(--gap)}
-.wl{font:700 var(--wl)/1 var(--d);letter-spacing:2px}
-.wl.up{color:var(--g);text-shadow:none}.wl.dn{color:var(--r);text-shadow:none}
-.lab{font:700 30px var(--d);letter-spacing:5px;color:var(--mu)}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:calc(var(--gap)*.8) 0}
-.t{border-radius:28px;padding:26px 28px;background:rgba(11,17,33,.92);border:2px solid #1e2b47}
-.t span{display:block;font:700 22px var(--d);letter-spacing:3px;color:var(--mu)}.t b{display:block;font:700 50px var(--d);margin-top:8px}
-.list{display:flex;flex-direction:column;gap:var(--rg);flex:1;min-height:0;overflow:hidden}.foot{margin-top:auto;padding-top:var(--gap)}
-.r{display:grid;grid-template-columns:64px 1fr auto;gap:22px;align-items:center;border-radius:28px;padding:var(--rp) 30px;background:rgba(11,17,33,.92);border:2px solid #1e2b47}
-.ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font:700 38px var(--d)}
-.ic.w{background:rgba(70,245,154,.14);color:var(--g);box-shadow:0 0 30px rgba(70,245,154,.35)}.ic.l{background:rgba(255,91,120,.12);color:var(--r)}.ic.p{background:rgba(255,255,255,.08);color:var(--mu)}
-.r .n{font:700 38px/1.1 var(--d)}.r .m{font:600 24px Inter;color:var(--mu);margin-top:4px}
-.r .a{font:700 40px var(--d);text-align:right}.r .a small{display:block;font:600 20px var(--d);color:var(--mu);letter-spacing:2px}
-.more{font:600 24px var(--d);color:var(--mu);letter-spacing:2px;text-align:center}
+/* cyan = the sportsbooks, violet = PrizePicks, on every Hoop Lens graphic */
+:root{--g:#46f59a;--r:#ff5b78;--tx:#eef4ff;--mu:#a8b5d2;--cy:#3cf0ff;--vi:#a15eff;--vit:#bd93ff;--y:#ffd166;--d:"Archivo Black",Archivo,Inter,sans-serif}
+body{width:1080px;height:var(--h);overflow:hidden;color:var(--tx);font:600 32px/1.35 Inter,sans-serif;position:relative;
+ background:radial-gradient(1100px 760px at 50% 24%,#14244a 0,rgba(12,18,48,0) 70%),linear-gradient(180deg,#070a18 0%,#0b1030 44%,#1d1146 76%,#331459 100%)}
+.court{position:absolute;left:0;bottom:0;width:1080px;height:calc(var(--h)*.235);opacity:.85}
+.wrap{position:absolute;inset:0;padding:var(--pt) 56px var(--pb);display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:18px}.top img{width:var(--lg);height:var(--lg)}
+.brand{font:400 32px/1 var(--d);letter-spacing:.16em}.date{margin-left:auto;font-size:30px;color:#d3ddf4}
+.stk{display:inline-block;background:#f4f7ff;color:#0a0f24;border-radius:22px;box-shadow:0 16px 36px rgba(0,0,0,.42);font-family:var(--d);font-weight:400;white-space:nowrap}
+.hl{align-self:flex-start;margin-top:var(--g1);padding:16px 34px 20px;font-size:var(--h1);line-height:1;transform:rotate(-2deg);letter-spacing:-.025em}
+.sub{margin-top:calc(var(--g1)*.62);font-size:34px;line-height:1.3;color:#d3ddf4}.sub b{color:var(--tx);font-weight:800}
+.rows{display:flex;flex-direction:column;gap:var(--rg);margin-top:var(--g2)}
+.row{background:rgba(7,11,26,.9);border-radius:28px;padding:var(--rp) 36px}
+.r1{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.nm{font:400 var(--nf)/1.06 var(--d);letter-spacing:-.02em;white-space:nowrap}
+.pk{display:flex;align-items:center;gap:16px;margin-top:14px;font-size:var(--sf);color:#d3ddf4;white-space:nowrap}
+.tag{font:400 var(--tf)/1 var(--d);letter-spacing:-.01em;padding:.26em .42em .3em;border-radius:12px;color:#07101c;background:var(--col)}
+.tag.no{background:none;color:var(--tx);box-shadow:inset 0 0 0 3px #4d5f8c}
+.pc{text-align:right;white-space:nowrap;font-size:var(--nd);color:var(--mu);line-height:1.2}.pc b{display:block;font:400 var(--pf)/1 var(--d);letter-spacing:-.03em;color:var(--tx);margin-bottom:6px}
+.sc{display:block;width:100%;margin-top:var(--sm)}
+.ev{margin-top:var(--em);font-size:var(--ef);line-height:1.38;color:#d3ddf4}.ev b{color:var(--tx);font-weight:800}
+.bars{display:flex;align-items:flex-end;gap:12px;height:var(--bh);position:relative;margin-top:30px}.bars i{flex:1;border-radius:9px 9px 4px 4px;min-height:6px}.bars u{position:absolute;left:0;right:0;height:0;border-top:4px dashed var(--vit)}
+.vals{display:flex;gap:12px;margin-top:8px}.vals b{flex:1;text-align:center;font-size:27px;font-weight:600}.cap{margin-top:12px;font-size:27px;line-height:1.3;color:var(--mu)}
+.sp{flex:1}
+.tag.w{background:var(--g)}.tag.l{background:var(--r)}.tag.p{background:#a8b5d2}
+.row.sm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:26px;align-items:center;padding:20px 32px}.sm .fin{font:400 46px/1 var(--d);text-align:right;min-width:76px}.sm .fin small{display:block;font:600 24px/1.2 Inter,sans-serif;color:var(--mu);margin-bottom:5px}.sm .res{width:176px;text-align:center}
+.more{font-size:30px;color:#d3ddf4;margin-top:4px}
+.tot{display:flex;align-items:center;gap:34px;margin-top:var(--g2)}.tot b{font:400 var(--wl)/1 var(--d);letter-spacing:-.04em;white-space:nowrap}.tot span{font-size:32px;line-height:1.35;color:#d3ddf4}
+.cta{align-self:center;padding:15px 32px 18px;font-size:var(--cf);line-height:1;transform:rotate(1.4deg);letter-spacing:-.02em}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:var(--fm);font-size:30px}
+.disc{font-size:23px;font-weight:400;line-height:1.4;color:#c6d0ea;margin-top:14px}
 </style></head><body><div class="wrap" id="w"></div>
 <script>
 {
 const D=/*DATA*/null;
-const f=new URLSearchParams(location.search).get('f')||'story', story=f==='story';
-const V=story?{h:1920,pad:96,gap:56,wl:190,rg:18,rp:22}:{h:1350,pad:64,gap:34,wl:150,rg:12,rp:14};
-for(const k in V)document.documentElement.style.setProperty('--'+k,V[k]+'px');
+const f=new URLSearchParams(location.search).get('f')||'story',story=f==='story',LOGO="__LOGO__",$=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LAB={PTS:'PTS',REB:'REB',AST:'AST',PRA:'PRA',PR:'P+R',PA:'P+A',RA:'R+A',FG3M:'3PM',STL:'STL',BLK:'BLK',STOCKS:'STL+BLK',TOV:'TOV'};
-const all=((D.record||{}).picks||[]).filter(p=>['win','loss','push'].includes(p.result));
-const days=[...new Set(all.map(p=>p.date))].sort(), day=days[days.length-1];
-const w=document.getElementById('w');
-if(!day){w.innerHTML='';document.body.dataset.empty=1;document.body.dataset.ready=1}else{
-const g=all.filter(p=>p.date===day),W=g.filter(p=>p.result==='win').length,L=g.filter(p=>p.result==='loss').length,P=g.length-W-L;
-const u=g.reduce((a,p)=>a+p.units,0),tw=all.filter(p=>p.result==='win').length,tl=all.filter(p=>p.result==='loss').length,tu=all.reduce((a,p)=>a+p.units,0);
-const ord={win:0,push:1,loss:2},rows=[...g].sort((a,b)=>ord[a.result]-ord[b.result]||b.prob-a.prob),n=story?6:4;
-const dt=new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase();
-const sg=x=>(x>=0?'+':'')+x.toFixed(1);
-w.innerHTML=`<div class="top"><div class="logo"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="sub">RECAP · ${esc(dt)}</div></div></div>
-<div class="big"><div class="wl ${W>=L?'up':'dn'}">${W}-${L}${P?`-${P}`:''}</div><div class="lab">LAST<br>NIGHT</div></div>
-<div class="tiles"><div class="t"><span>UNITS</span><b style="color:${u>=0?'var(--g)':'var(--r)'}">${sg(u)}</b></div>
-<div class="t"><span>HIT RATE</span><b>${W+L?Math.round(W/(W+L)*100):0}%</b></div>
-<div class="t"><span>ALL-TIME</span><b>${tw}-${tl}</b></div></div>
-<div class="list">${rows.slice(0,n).map(p=>`<div class="r"><div class="ic ${p.result[0]}">${p.result==='win'?'✓':p.result==='loss'?'✕':'–'}</div>
-<div><div class="n">${esc(p.player)}</div><div class="m">${p.pp?(p.pick==='OVER'?'More':'Less'):(p.pick==='OVER'?'Over':'Under')} ${p.line} ${LAB[p.stat]||esc(p.stat)}</div></div>
-<div class="a">${p.actual??'–'}<small>ACTUAL</small></div></div>`).join('')}
-${rows.length>n?`<div class="more">+ ${rows.length-n} more graded · full record in the app</div>`:''}</div>
-<div class="foot"><div class="rec">All-time <b style="${tu<0?'color:var(--r);text-shadow:none':''}">${sg(tu)}u</b></div><div class="url">hooplensapp.github.io</div></div>
-<p class="disc">Every pick is logged before tip-off and graded on the box score. Not financial advice. 21+.</p>`;
-document.body.dataset.recap=JSON.stringify({day,w:W,l:L,p:P,units:Math.round(u*100)/100,tw,tl,tu:Math.round(tu*100)/100,n:g.length});
-document.body.dataset.ready=1}
-}
+const LONG={PTS:'points',REB:'rebounds',AST:'assists',PRA:'pts + reb + ast',PR:'points + rebounds',PA:'points + assists',RA:'rebounds + assists',FG3M:'threes',STL:'steals',BLK:'blocks',STOCKS:'steals + blocks',TOV:'turnovers'};
+const num=v=>+(+v).toFixed(1);
+/* ---------- the line scale: two marks on a ruler, brackets round the gap ---------- */
+let gid=0;
+function scale(a,b,{w=896,span,step=1,unit=''}={}){const H=110,ax=46,g=Math.abs(a.v-b.v),room=m=>44+10+m.t.length*15.5+String(m.n??m.v).length*23,half=Math.max(span?span/2:2.25,g/2/Math.max(.08,1-Math.max(room(a),room(b))/(w/2))),mid=(a.v+b.v)/2,x=v=>w/2+(v-mid)/half*w/2,id='g'+(++gid);
+ const l=a.v<=b.v?a:b,r=l===a?b:a,xl=x(l.v),xr=x(r.v),fine=step/10,t=[];
+ for(let i=Math.ceil((mid-half)/fine);i<=Math.floor((mid+half)/fine);i++){const M=i%10===0,h=i%5===0;t.push(`<line x1="${x(i*fine).toFixed(1)}" x2="${x(i*fine).toFixed(1)}" y1="${ax}" y2="${ax+(M?26:h?18:10)}" stroke="${M?'#93a5cd':'#4a5c88'}" stroke-width="${M?3:2}"/>`);
+  if(M&&x(i*fine)>30&&x(i*fine)<w-30)t.push(`<text x="${x(i*fine).toFixed(1)}" y="${ax+58}" text-anchor="middle" fill="#8fa0c6" font-size="23">${num(i*fine)}${unit}</text>`)}
+ const k=(cx,cy,sx,sy)=>`<path d="M${cx} ${cy+sy*22}V${cy+sy*8}q0 ${-sy*8} ${sx*8} ${-sy*8}h${sx*14}"/>`,bt=ax-36,bb=ax+34,p=26;
+ const lb=(m,xx,an)=>`<text x="${xx}" y="${ax-16}" text-anchor="${an}" fill="${m.c}" font-size="28">${m.t} <tspan font-family="Archivo Black" font-weight="400" font-size="36" letter-spacing="-1">${m.n??m.v}</tspan></text>`;
+ return `<svg class="sc" viewBox="0 0 ${w} ${H}" font-family="Inter" font-weight="600"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${xl}" x2="${xr+.01}" y1="0" y2="0"><stop offset="0" stop-color="${l.c}"/><stop offset="1" stop-color="${r.c}"/></linearGradient></defs>
+${t.join('')}<rect x="${xl}" y="${ax-3}" width="${Math.max(0,xr-xl)}" height="6" fill="url(#${id})"/><rect x="${xl-2.5}" y="${ax-20}" width="5" height="44" rx="2.5" fill="${l.c}"/><rect x="${xr-2.5}" y="${ax-20}" width="5" height="44" rx="2.5" fill="${r.c}"/>
+<g fill="none" stroke="#eef4ff" stroke-width="5" stroke-linecap="round">${k(xl-p,bt,1,1)}${k(xr+p,bt,-1,1)}${k(xl-p,bb,1,-1)}${k(xr+p,bb,-1,-1)}</g>${lb(l,xl-p-18,'end')}${lb(r,xr+p+18,'start')}</svg>`}
+const done=((D.record||{}).picks||[]).filter(p=>['win','loss','push'].includes(p.result)),cnt=(a,r)=>a.filter(x=>x.result===r).length,wl=a=>`${cnt(a,'win')}-${cnt(a,'loss')}${cnt(a,'push')?'-'+cnt(a,'push'):''}`;
+const dates=done.map(p=>p.date).sort(),day=dates[dates.length-1];
+if(!day){document.body.dataset.empty=1;document.body.dataset.ready=1}else{
+/* in the order they were logged, strongest first: never sorted by result, so a miss is never pushed out of the picture */
+const g=done.filter(p=>p.date===day).sort((a,b)=>b.prob-a.prob),w=cnt(g,'win'),l=cnt(g,'loss'),t=cnt(g,'push'),n=g.length;
+const nice=(d,o={month:'short',day:'numeric'})=>new Date(d+'T12:00:00').toLocaleDateString('en-US',o);
+const et=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));et.setDate(et.getDate()-1);
+const last=day===`${et.getFullYear()}-${String(et.getMonth()+1).padStart(2,'0')}-${String(et.getDate()).padStart(2,'0')}`;
+const RES={win:['Hit','w','#46f59a'],loss:['Missed','l','#ff5b78'],push:['Tie','p','#a8b5d2']},side=p=>p.pp===false?(p.pick==='OVER'?'Over':'Under'):(p.pick==='OVER'?'More':'Less');
+const roomy=n<=3,max=story?6:5,shown=roomy?g:g.slice(0,n>max?max:n),rest=g.slice(shown.length);
+const V={...(story?{h:1920,pt:92,pb:52,h1:124,g1:48,g2:42,cf:46,fm:40,lg:72,wl:150,rg:18}:{h:1350,pt:46,pb:36,h1:88,g1:24,g2:24,cf:36,fm:22,lg:62,wl:104,rg:12}),
+ ...((story?{1:{rp:42,nf:84,sf:40,tf:54,sm:40},2:{rg:26,rp:34,nf:66,sf:38,tf:48,sm:30},3:{h1:108,g1:38,g2:34,rp:24,nf:54,sf:33,tf:40,sm:16}}:{1:{rp:32,nf:68,sf:36,tf:44,sm:30},2:{rg:18,rp:24,nf:54,sf:33,tf:40,sm:16},3:{pt:34,pb:28,lg:56,h1:72,g1:18,g2:18,rg:13,rp:15,nf:43,sf:28,tf:32,sm:4,fm:16,wl:0}})[n]||(story?{nf:44,sf:31,tf:36,h1:112,g1:40,g2:34,wl:128}:{nf:38,sf:28,tf:32}))};
+for(const k in V)document.documentElement.style.setProperty('--'+k,V[k]+'px');
+/* the ruler again: the line we picked against, and where the player finished */
+function look(p){if(p.actual==null)return '';const d=Math.abs(p.actual-p.line),r=Math.max(4.5,d*2.8),step=[1,2,5,10,20].find(s=>r/s<=9)||50;
+ return scale({v:p.line,t:'Line',c:'#bd93ff'},{v:p.actual,t:'Final',c:RES[p.result][2]},{w:[0,760,800,story?896:930][n],span:r,step})}
+const row=p=>{const [a,c]=RES[p.result];return roomy?`<div class="row"><div class="r1"><div style="min-width:0"><div class="nm fit">${esc(p.player)}</div><div class="pk"><span class="tag no">${side(p)} ${p.line}</span><span>${LONG[p.stat]||esc(p.stat)}</span></div></div><span class="tag ${c}">${a}</span></div>${look(p)}</div>`
+ :`<div class="row sm"><div style="min-width:0"><div class="nm fit">${esc(p.player)}</div><div style="font-size:var(--sf);color:#d3ddf4;margin-top:4px">${side(p)} ${p.line} ${LONG[p.stat]||esc(p.stat)}</div></div><div class="fin"><small>Final</small>${p.actual??'-'}</div><span class="tag res ${c}">${a}</span></div>`};
+const tw=cnt(done,'win'),tl=cnt(done,'loss'),N=tw+tl,hit=N?tw/N:0,m=N?1.96*Math.sqrt(Math.max(hit*(1-hit),.2)/N):0,pc=v=>Math.round(Math.min(1,Math.max(0,v))*100);
+const say=N<50?`${N===1?'One pick is':N+' picks is'} far too few to judge. We post every one anyway.`:hit+m<.542?`${pc(hit)}% over ${N} picks. A PrizePicks pick needs at least 54%, so these have lost so far.`:`${pc(hit)}% over ${N} picks. The true rate could be ${pc(hit-m)}% to ${pc(hit+m)}%, and a pick needs at least 54%.`;
+const court=`<svg class="court" viewBox="0 0 1080 450" preserveAspectRatio="none"><defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a15eff" stop-opacity="0"/><stop offset=".4" stop-color="#8a7fff" stop-opacity=".34"/><stop offset="1" stop-color="#3cf0ff" stop-opacity=".5"/></linearGradient></defs><rect y="60" width="1080" height="390" fill="#0f0826" opacity=".5"/><g fill="none" stroke="url(#cl)" stroke-width="3"><path d="M-60 450 L350 60 L730 60 L1140 450M540 60V450M60 450Q540 250 1020 450"/><ellipse cx="540" cy="230" rx="200" ry="56"/></g><path d="M0 60H1080" stroke="#a15eff" stroke-width="2" opacity=".5"/></svg>`;
+$('#w').insertAdjacentHTML('beforebegin',court);
+$('#w').innerHTML=`<div class="top"><img src="${LOGO}" alt=""><div class="brand">HOOP LENS</div><div class="date">${esc(nice(day,{weekday:'short',month:'short',day:'numeric'}).replace(',',''))}</div></div>
+<div class="stk hl fit">${w} hit, ${l} missed${t?`, ${t} tied`:''}</div><div class="sub">${last?'Last night':'On '+nice(day)}. ${n===1?'Our one Good pick':'Every Good pick'}, graded on the box score.</div>
+<div class="rows">${shown.map(row).join('')}${rest.length?`<div class="more">And ${rest.length} more: ${cnt(rest,'win')} hit, ${cnt(rest,'loss')} missed${cnt(rest,'push')?`, ${cnt(rest,'push')} tied`:''}.</div>`:''}</div>
+${V.wl===0?'':`<div class="tot"><b>${wl(done)}</b><span>Record since ${nice(dates[0])}. ${say}</span></div>`}<div class="sp"></div>
+${story?'<div class="stk cta fit">We post the misses too</div>':''}
+<div class="foot"><span>${V.wl===0?`Record since ${nice(dates[0])}: <b style="font-weight:800">${wl(done)}</b>`:'Logged before tip-off'}</span><span>${esc(D.site||'hooplensapp.github.io')}</span></div>
+<div class="disc">Past results don't tell you what comes next. 21+. Not affiliated with PrizePicks. Gambling problem? Call 1-800-GAMBLER.</div>`;
+const sum=a=>Math.round(a.reduce((x,p)=>x+(+p.units||0),0)*100)/100;
+document.body.dataset.recap=JSON.stringify({day,w,l,p:t,units:sum(g),tw,tl,tp:cnt(done,'push'),tu:sum(done),n,since:dates[0],say,
+ rows:g.map(p=>({player:p.player,stat:p.stat,label:LAB[p.stat]||p.stat,long:LONG[p.stat]||p.stat,line:p.line,side:side(p),actual:p.actual,result:p.result,prob:p.prob,dfs:p.pp!==false}))});
+const go=()=>{document.querySelectorAll('.fit').forEach(e=>{const box=e.classList.contains('nm')?e.parentElement.clientWidth:968;let z=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>box&&z>22){z-=1;e.style.fontSize=z+'px'}
+  if(e.classList.contains('stk'))while(e.offsetWidth>box&&z>24){z-=1;e.style.fontSize=z+'px'}});
+ const w=$('#w'),r=w.querySelector('.rows');for(let z=1;w.scrollHeight>V.h&&z>.6;z-=.02)r.style.zoom=z;document.body.dataset.over=w.scrollHeight>V.h?1:'';document.body.dataset.ready=1};
+Promise.race([Promise.all(['400 40px "Archivo Black"','400 40px Inter','600 40px Inter','800 40px Inter'].map(x=>document.fonts.load(x))),new Promise(r=>setTimeout(r,4000))]).then(go,go);
+}}
 </script></body></html>
