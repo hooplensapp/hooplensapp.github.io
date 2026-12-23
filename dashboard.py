@@ -413,23 +413,48 @@ def research(hist, fut):
     return out
 
 
+# ------------------------------------------------------------------ the public record
+RECORD_ROWS = 300               # most graded rows the app carries: every play, then the newest leans. Totals cover everything
+RES_NIGHTS = 4                  # nights of final stats sent along, so a visitor's own saved slips can be graded
+NEW_PRICES_FROM = "2026-12-23"  # first slate priced against every sportsbook
+CLOSE_FROM = "2026-12-23"       # the evening price check never worked before this slate: older rows have no closing price
+MAX_EDGE = 0.15                 # past this the line is almost always missing news, so it is never a play
+NEWS_AT = 0.60                  # and so is one the sportsbooks themselves put at 60% or more on our side (standard lines)
+LINE_KEY = ["game_date", "player", "stat", "line"]
+
+
 def _be(o):  # break-even win rate at the pick's odds
     o = float(o)
     return 100 / (o + 100) if o > 0 else -o / (-o + 100)
 
 
+def _col(d, c):
+    return pd.to_numeric(d[c], errors="coerce") if c in d else pd.Series(np.nan, index=d.index)
+
+
+def _wilson(k, n, z=1.96):
+    """95% range for a hit rate. Unlike the plain +/- formula it never leaves 0-100% (1-3 used to read "-19% to 69%")."""
+    p, d = k / n, 1 + z * z / n
+    mid, half = (p + z * z / (2 * n)) / d, z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return max(0.0, float(mid - half)), min(1.0, float(mid + half))
+
+
 def _hit(d):
-    """Win rate vs break-even with a 95% range, for decided plays (no pushes). None when empty."""
+    """Win rate vs break-even with a 95% range, for decided plays (no pushes). None when empty.
+    said = the average chance we printed. need = plays still missing before a true win rate of `said` could be told
+    apart from the break-even; it does not depend on the results so far, so a 1-3 start can't shrink it."""
     n = len(d)
     if not n:
         return None
-    wp = float((d["result"] == "win").mean())
+    k = int((d["result"] == "win").sum())
     bev = float(d["pick_odds"].map(_be).mean()) if "pick_odds" in d else 0.5238
-    half = 1.96 * np.sqrt(max(wp * (1 - wp), 0.2) / n)
-    gap = abs(wp - bev)
-    need = int(np.ceil(1.96 ** 2 * max(wp * (1 - wp), 0.2) / gap ** 2)) if gap > 0.005 else None
-    return dict(n=n, wp=round(wp, 4), be=round(bev, 4), lo=round(wp - half, 4), hi=round(wp + half, 4),
-                need=max(0, need - n) if need else None)
+    lo, hi = _wilson(k, n)
+    said = _col(d, "pick_prob").mean()
+    said = None if pd.isna(said) else float(said)
+    room = said - bev if said is not None else 0
+    need = int(np.ceil(1.96 ** 2 * said * (1 - said) / room ** 2)) if room > 0.005 else None
+    return dict(n=n, wp=round(k / n, 4), be=round(bev, 4), lo=round(lo, 4), hi=round(hi, 4),
+                said=None if said is None else round(said, 4), need=None if need is None else max(0, need - n))
 
 
 def _gap_split(d):
@@ -451,12 +476,11 @@ def _gap_split(d):
     return out or None
 
 
-def _proof(allg, plays, gaps=True):
-    """How do we know it isn't a coin flip? Scored every morning from graded results."""
+def _proof(plays, gaps=True):
+    """The plays' win rate against the break-even, and (PrizePicks) split by where the sportsbooks' line sat."""
     out = {}
     d = plays[plays["result"] != "push"]
-    n = len(d)
-    if n:
+    if len(d):
         out["hit"] = _hit(d)
         if gaps:
             try:
@@ -466,77 +490,188 @@ def _proof(allg, plays, gaps=True):
                 gs = None
             if gs:
                 out["gap"] = gs
-    # model vs market: whose probabilities were closer to what happened (every graded line, not just plays)
-    m = allg.copy()
-    for c in ("p_over", "p_market", "p_blend", "actual", "line"):
-        if c in m:
-            m[c] = pd.to_numeric(m[c], errors="coerce")
-    if {"p_over", "p_market", "actual", "line"} <= set(m.columns):
-        m = m.dropna(subset=["p_over", "p_market", "actual", "line"])
-        m = m[(m["actual"] != m["line"]) & ((m["p_market"] - 0.5).abs() > 1e-9)]  # a flat 50/50 says nothing
-        if len(m):
-            y = (m["actual"] > m["line"]).astype(float)
-            ll = lambda p: float(-(y * np.log(np.clip(p, 1e-4, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-4, 1))).mean())  # noqa: E731
-            out["vs"] = dict(n=int(len(m)), model=round(ll(m["p_over"]), 4), market=round(ll(m["p_market"]), 4),
-                             blend=round(ll(m["p_blend"]), 4) if "p_blend" in m and m["p_blend"].notna().all() else None)
-    # closing-line value: did the books' price move toward our side between the noon pull and 6 pm?
-    if "clv_beat" in plays:
-        c = plays.assign(cb=pd.to_numeric(plays["clv_beat"], errors="coerce"),
-                         cv=pd.to_numeric(plays["clv"], errors="coerce") if "clv" in plays else np.nan)
-        tot = int(c["cv"].notna().sum())
-        c = c[c["cb"].notna()]
-        if len(c):
-            out["clv"] = dict(n=int(len(c)), beat=round(float(c["cb"].mean()), 4), avg=round(float(c["cv"].mean()), 4),
-                              tracked=tot)
-    if n:
-        bins = pd.cut(d["pick_prob"].astype(float), [0, .55, .60, .65, 1.0], labels=["50-55%", "55-60%", "60-65%", "65%+"])
-        out["cal"] = [dict(b=str(b), n=int(len(x)), said=round(float(x["pick_prob"].mean()), 3),
-                           hit=round(float((x["result"] == "win").mean()), 3))
-                      for b, x in d.groupby(bins, observed=True) if len(x)]
     return out
 
 
-def load_record():
-    from config import OUT_DIR
-    f = OUT_DIR / "tracker_graded.csv"
-    if not f.exists():
-        return {"picks": []}
-    allg = pd.read_csv(f)
-    allg = allg[allg["result"].isin(["win", "loss", "push"])]
-    # goblins & demons are graded too, but kept out of the main record: their win rates sit far from 50%
-    # by design and their payouts are assumed (tracker.PP_PAYOUT_MULT), so they get their own proof block
-    t = allg["pp_type"].fillna("").astype(str) if "pp_type" in allg else pd.Series("", index=allg.index)
-    alt_all, allg = allg[t.isin(["goblin", "demon"])], allg[~t.isin(["goblin", "demon"])]
-    g = allg
-    # The record counts plays only: picks the board flagged before tip-off (edge >= PLAY_EDGE, not a
-    # suspicious >15% edge). Every line is still logged in tracker_graded.csv.
+def _kinds(g):
+    """What each logged line was. Nothing is judged again afterwards, so a pick never changes sides:
+      play  the tracker's own `play` flag, set when the pick was logged. Rows from before that flag: edge PLAY_EDGE to 15%
+      lean  edge 0 to PLAY_EDGE, or bigger but not a play (fewer than two sportsbooks behind it). Shown, never counted
+      far   too good to be true: edge over 15%, or the sportsbooks at 60%+ on our side and not a play. Nearly always news
+            we had not seen. Shown as a total, never counted
+      ''    pass"""
     try:
         from tracker import PLAY_EDGE
     except Exception:  # noqa: BLE001
         PLAY_EDGE = 0.03
-    if "edge" in g:
-        e = pd.to_numeric(g["edge"], errors="coerce")
-        g = g[(e >= PLAY_EDGE) & (e <= 0.15)]
-    dfs = g["dfs"].fillna(False).astype(bool) if "dfs" in g else pd.Series(False, index=g.index)
+    if "edge" not in g:
+        return np.full(len(g), "play", dtype=object)
+    e = _col(g, "edge")
+    big = (e >= PLAY_EDGE) & (e <= MAX_EDGE)
+    flag = g["play"].map(lambda v: {"true": 1.0, "1": 1.0, "1.0": 1.0, "false": 0.0, "0": 0.0, "0.0": 0.0}.get(str(v).lower())
+                         ).astype(float) if "play" in g else pd.Series(np.nan, index=g.index)
+    pm, raw = _col(g, "pc").fillna(_col(g, "p_market")), _col(g, "edge_raw").fillna(e)
+    ours = pm.where(g["pick"].astype(str) == "OVER", 1 - pm).round(4)
+    play = (flag == 1) | (flag.isna() & big)
+    far = (e > MAX_EDGE) | (raw > MAX_EDGE) | ((flag == 0) & (raw >= PLAY_EDGE) & (ours >= NEWS_AT))
+    return np.select([play, far, big | ((e >= 0) & (e < PLAY_EDGE))], ["play", "far", "lean"], "").astype(object)
+
+
+def _wl(d):
+    r = d["result"]
+    return dict(n=len(d), w=int((r == "win").sum()), l=int((r == "loss").sum()), p=int((r == "push").sum()))
+
+
+def _rate(hit, who):
+    """Hit rate with a 95% range. One player's lines from one game land together (points, points+rebounds, ...), so ten of
+    them are worth far less than ten separate ones: the range uses the effective number of lines, not the raw count."""
+    n, p = len(hit), float(hit.mean())
+    v0 = p * (1 - p) / n
+    v = float(((hit - p).groupby(who).sum() ** 2).sum()) / n ** 2
+    ne = n / max(1.0, v / v0) if v0 > 0 else who.nunique()
+    lo, hi = _wilson(p * ne, ne)
+    return dict(n=n, g=int(who.nunique()), hit=round(p, 4), lo=round(lo, 4), hi=round(hi, 4))
+
+
+def _checks(allg):
+    """Honesty checks on every graded line (Passes too), each line once even if a sportsbook and PrizePicks both had it:
+      cal   when we said 55-60%, how often did it hit?
+      src   the sportsbooks, our projection alone and the mix we print: chance each gave its favorite vs how often that
+            hit, and the log loss (lower = closer to what happened, a coin flip scores 0.6931)
+      diff  PrizePicks' line differs from the sportsbooks' line: how often did the sportsbooks' side hit?"""
+    d = allg.assign(pm=_col(allg, "p_market"), po=_col(allg, "p_over"), pb=_col(allg, "p_blend"), a=_col(allg, "actual"),
+                    line=_col(allg, "line"), ref=_col(allg, "ref_line"))
+    d = d[(d["a"] != d["line"]) & d["a"].notna() & d["line"].notna()]
+    d = d.assign(y=(d["a"] > d["line"]).astype(float), who=d["game_date"] + "|" + d["player"].astype(str))
+    out = {}
+    x = d[d["dfs"] & d["ref"].notna() & (d["ref"] != d["line"]) & d["pm"].notna()].drop_duplicates(LINE_KEY)
+    if len(x):
+        up = x["ref"] > x["line"]
+        be = float(x["pick_odds"].map(_be).mean()) if "pick_odds" in x else 0.542
+        out["diff"] = dict(_rate(x["y"].where(up, 1 - x["y"]), x["who"]), be=round(be, 4),
+                           said=round(float(x["pm"].where(up, 1 - x["pm"]).mean()), 4))
+    u = d.sort_values("dfs", kind="stable").drop_duplicates(LINE_KEY)     # the sportsbook row first: it has a price
+    x = u[(u["pb"] - 0.5).abs() > 1e-9]
+    if len(x):
+        q, h = x["pb"].where(x["pb"] > 0.5, 1 - x["pb"]), x["y"].where(x["pb"] > 0.5, 1 - x["y"])
+        bins = pd.cut(q.round(6), [0.4999, .55, .60, .65, 1.0], labels=["50-55%", "55-60%", "60-65%", "65%+"], right=False)
+        out["cal"] = [dict(b=str(b), said=round(float(q[i].mean()), 4), **_rate(h[i], x["who"][i]))
+                      for b, i in x.groupby(bins, observed=True).groups.items() if len(i)]
+    # only lines a sportsbook priced: a PrizePicks line with no book behind it carries a flat 50% that says nothing
+    x = u[u["pm"].notna() & u["po"].notna() & (((u["pm"] - 0.5).abs() > 1e-9) | u["ref"].notna() | ~u["dfs"])]
+    if len(x):
+        def score(p):
+            f, q = (p - 0.5).abs() > 1e-9, p.clip(1e-4, 1 - 1e-4)
+            fav = lambda v: round(float(v[f].where(p[f] > 0.5, 1 - v[f]).mean()), 4) if f.any() else None  # noqa: E731
+            return dict(said=fav(p), hit=fav(x["y"]), ll=round(float(-(x["y"] * np.log(q) + (1 - x["y"]) * np.log(1 - q)).mean()), 4))
+        out["src"] = dict(n=len(x), g=int(x["who"].nunique()), coin=round(float(np.log(2)), 4), market=score(x["pm"]),
+                          model=score(x["po"]), mix=score(x["pb"]) if x["pb"].notna().all() else None)
+    return out
+
+
+def _closing(d):
+    """Did the sportsbooks move toward our side after we logged the pick? (Good picks and leans together.) None until a
+    later price has really been recorded."""
+    c = d[(d["game_date"] >= CLOSE_FROM) & _col(d, "clv").notna()]
+    if "p_market_close" in c:
+        c = c[_col(c, "p_market_close").notna()]
+    if not len(c):
+        return None
+    b = _col(c, "clv_beat")
+    up, down = int((b == 1).sum()), int((b == 0).sum())
+    return dict(n=len(c), up=up, down=down, same=len(c) - up - down, avg=round(float(_col(c, "clv").mean()), 4))
+
+
+def _results(d, upto):
+    """{date: {player: {stat: final number}}} for the last few nights, from the lines we logged: enough to grade a saved
+    slip on a later visit. None instead of stats = that night is finished and he has no box score (did not play)."""
+    out, room = {}, RECORD_ROWS
+    for day in sorted(set(d["game_date"]), reverse=True)[:RES_NIGHTS]:
+        x, night = d[d["game_date"] == day], {}
+        for who, y in x.groupby("player"):
+            got = {s: _n(a) for s, a in zip(y["stat"], _col(y, "actual")) if pd.notna(a)}
+            if got:
+                parts = {"PRA": ("PTS", "REB", "AST"), "PR": ("PTS", "REB"), "PA": ("PTS", "AST"), "RA": ("REB", "AST"),
+                         "STOCKS": ("STL", "BLK")}   # a sum the app can redo itself is left out
+                night[who] = {s: a for s, a in got.items() if not all(k in got for k in parts.get(s, ("?",)))}
+            elif upto and day < upto:
+                night[who] = None
+        if len(night) > room:
+            break
+        if night:
+            out[day], room = night, room - len(night)
+    return out
+
+
+def load_record():
+    """Everything the Record tab shows, from output/tracker_graded.csv. `picks` are the plays (what the headline W-L counts,
+    and what the recap / share / landing pages read); leans, passes and checks are extras that never touch that count."""
+    from config import OUT_DIR
+    f = OUT_DIR / "tracker_graded.csv"
+    if not f.exists():
+        return {"picks": []}
+    raw = pd.read_csv(f)
+    raw = raw.assign(game_date=raw["game_date"].astype(str),
+                     dfs=raw["dfs"].fillna(False).astype(bool) if "dfs" in raw else False)
+    raw["kind"] = _kinds(raw)
+    done = raw["result"].isin(["win", "loss", "push"])
+    # goblins & demons are graded too, but kept out of the main record: their win rates sit far from 50%
+    # by design and their payouts are assumed (tracker.PP_PAYOUT_MULT), so they get their own proof block
+    is_alt = (raw["pp_type"].astype(object).fillna("").astype(str) if "pp_type" in raw else pd.Series("", index=raw.index)).isin(["goblin", "demon"])
+    std, alt = raw[~is_alt], raw[is_alt & done & (raw["kind"] == "play")]
+    allg = std[done[~is_alt]]
+    # The record counts plays only: picks the board flagged before tip-off (see _kinds). Every line is still
+    # logged in tracker_graded.csv.
+    g = allg[allg["kind"] == "play"]
     try:
         import tracker
         g = tracker.add_gap(g)   # graded files from before the gap fields: derive them here
     except Exception:  # noqa: BLE001
         pass
-    gp = pd.to_numeric(g["book_gap"], errors="coerce") if "book_gap" in g else pd.Series(np.nan, index=g.index)
-    picks = [dict(date=str(r.game_date), player=r.player, stat=r.stat, line=float(r.line), pick=r.pick,
-                  prob=float(r.pick_prob), actual=_r(r.actual), result=r.result, units=round(float(r.units), 3),
-                  pp=bool(x), **({"gap": _n(gv, 1)} if pd.notna(gv) else {}))
-             for r, x, gv in zip(g.itertuples(), dfs, gp)]
-    proof = {"all": _proof(allg, g)}
-    if dfs.any():
-        proof["pp"] = _proof(allg[allg["dfs"].fillna(False).astype(bool)], g[dfs])
-    if len(alt_all) and "edge" in alt_all:
-        e = pd.to_numeric(alt_all["edge"], errors="coerce")
-        ap = alt_all[(e >= PLAY_EDGE) & (e <= 0.15)]
-        if len(ap):
-            proof["alt"] = _proof(alt_all, ap, gaps=False)   # goblin/demon lines sit off the book line by design
-    return {"picks": picks, "proof": proof}
+    since, upto = (allg["game_date"].min(), allg["game_date"].max()) if len(allg) else (None, None)
+
+    def pick(r, **kw):
+        nb, gap = getattr(r, "nb", None), getattr(r, "book_gap", None)
+        return dict(date=r.game_date, player=r.player, stat=r.stat, line=float(r.line), pick=r.pick, prob=float(r.pick_prob),
+                    **kw, pp=bool(r.dfs), **({"gap": _n(gap, 1)} if pd.notna(gap) else {}), **({"nb": int(nb)} if pd.notna(nb) else {}))
+    show = g.sort_values("game_date", kind="stable").tail(RECORD_ROWS)
+    picks = [pick(r, actual=_r(r.actual), result=r.result, units=round(float(r.units), 3)) for r in show.itertuples()]
+    wait = std[(std["result"] == "pending") & (std["kind"] == "play")]
+    pend = [pick(r, st="none" if upto and r.game_date < upto else "wait") for r in wait.itertuples()]
+    # leans: one per player and stat (PrizePicks' line first), and never a prop that was already a play that night
+    prop = ["game_date", "player", "stat"]
+    seen = set(map(tuple, pd.concat([g[prop], wait[prop]]).values))
+    ln = allg[allg["kind"] == "lean"].sort_values("dfs", ascending=False, kind="stable").drop_duplicates(prop)
+    ln = ln[[tuple(k) not in seen for k in ln[prop].values]] if len(ln) else ln
+    rows = {}
+    if len(ln):
+        for r in ln.sort_values(["game_date", "edge"], ascending=False, kind="stable").head(max(0, RECORD_ROWS - len(picks))).itertuples():
+            rows.setdefault(r.game_date, []).append([r.player, r.stat, _n(r.line), str(r.pick)[:1], round(float(r.pick_prob), 3),
+                                                     _n(r.actual), r.result[0], int(r.dfs)])
+    days = []
+    for day in sorted(set(allg["game_date"]) | set(wait["game_date"])):
+        x, y = _wl(g[g["game_date"] == day]), _wl(ln[ln["game_date"] == day])
+        days.append(dict(d=day, w=x["w"], l=x["l"], p=x["p"], u=round(float(g.loc[g["game_date"] == day, "units"].sum()), 3),
+                         lw=y["w"], ll=y["l"], lp=y["p"], props=len(std.loc[std["game_date"] == day, prop].drop_duplicates())))
+    proof = {"all": _proof(g)}
+    if g["dfs"].any():
+        proof["pp"] = _proof(g[g["dfs"]])
+    if len(alt):
+        proof["alt"] = _proof(alt, gaps=False)   # goblin/demon lines sit off the book line by design
+    try:
+        checks = _checks(allg) if len(allg) else {}
+    except Exception as e:  # noqa: BLE001  a record extra: never break the record
+        print("record checks skipped:", e)
+        checks = {}
+    try:   # the same checks on lines priced the new way only, so a change can be judged on its own
+        late = allg[allg["game_date"] >= NEW_PRICES_FROM]
+        after = dict(_checks(late), **{"from": NEW_PRICES_FROM}) if len(late) and since < NEW_PRICES_FROM else None
+    except Exception:  # noqa: BLE001
+        after = None
+    return dict(picks=picks, proof=proof, since=since, upto=upto, pend=pend, days=days,
+                tot=dict(_wl(g), units=round(float(g["units"].sum()), 3)), leans=dict(_wl(ln), rows=rows), lines=_wl(allg),
+                far=_wl(allg[allg["kind"] == "far"]), cal=checks.get("cal"), src=checks.get("src"), diff=checks.get("diff"), after=after,
+                clv=_closing(pd.concat([g, ln]) if len(ln) else g), res=_results(std, upto))
 
 
 def _blend_w():
