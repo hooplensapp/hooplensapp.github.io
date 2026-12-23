@@ -679,6 +679,17 @@ function togFav(id){const on=!FAV.has(id);on?FAV.add(id):FAV.delete(id);store.se
 const favFirst=a=>a.filter(r=>isFav(r.p.id)).concat(a.filter(r=>!isFav(r.p.id)));
 const favBtn=p=>`<button class="favb ${isFav(p.id)?'on':''}" data-fav="${p.id}" aria-label="${isFav(p.id)?'Unfavorite':'Favorite'} ${esc(p.name)}" aria-pressed="${isFav(p.id)}">${isFav(p.id)?'★':'☆'}</button>`;
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1600)}
+/* ---------- slip builder (PrizePicks-style) ----------
+ Standard payouts, per $1 entry, total returned (stake included). Source: PrizePicks "Ways to Pick"
+ (prizepicks.com/ways-to-pick) and the PrizePicks Playbook post introducing 2-Pick Flex, which lists the full
+ table "last updated Friday, Sept. 18" 2026 (prizepicks.com/playbook-article/2-pick-flex-plays-on-prizepicks-hit-one-pick-get-paid).
+ Power: 2→3x, 3→6x, 4→10x, 5→20x, 6→37.5x. Flex [all hit, 1 miss, 2 misses]: 2→2/0.5, 3→3/1, 4→6/1.5, 5→10/2/0.4, 6→25/2/0.4.
+ PrizePicks notes some lineups (Demons/Goblins, same-team / same-game combos) get different payouts, and rules vary by state.
+ Lineup rules (PrizePicks help center, "Player Picks"): picks from at least 2 different teams; the same player only once unless Stacks are offered. */
+const PAY={power:{2:3,3:6,4:10,5:20,6:37.5},flex:{2:[2,.5],3:[3,1],4:[6,1.5],5:[10,2,.4],6:[25,2,.4]}},MAXL=6,BE=.542,NSIM=40000;
+/* Checked again Dec 23, 2026 on prizepicks.com/help-center/payouts (updated Dec 10, 2026): same table. Goblin and demon payouts aren't published, so the
+ entry screen always counts. Settling (help-center/dnps-reboots-and-ties, Oct 19, 2026): a player who sits out or a tie takes the slip down one size
+ (3 Flex becomes 2 Power); a 2-pick slip with a sit-out is refunded, with a tie and a hit it pays 1.5x; at least 2 teams. */
 /* ================= SHEET: player sheet, slip, record, saved slips (down to "shell"; new names start with sx, rx or ms) ================= */
 const sxBK={DK:'DraftKings',FD:'FanDuel',MGM:'BetMGM',CZR:'Caesars',TSB:'theScore Bet',FAN:'Fanatics',HR:'Hard Rock',BR:'BetRivers',BOV:'Bovada'};
 const sxU={PTS:'points',REB:'rebounds',AST:'assists',PRA:'pts + reb + ast',PR:'pts + reb',PA:'pts + ast',RA:'reb + ast',FG3M:'threes',STL:'steals',BLK:'blocks',STOCKS:'steals + blocks',TOV:'turnovers',FPTS:'fantasy points',MIN:'minutes'};
@@ -703,13 +714,6 @@ function sxFair(p,s,L,b){const M=p.proj.MIN,r=[b,(p.pp||{})[s],(p.book||{})[s]].
 // a line on the board uses the board's own maths. Any other line is read off the sportsbooks' prices, not off our projection alone
 function sxPrice(p,s,L,m){const b=src(p,s,m);if(b&&b.line===L)return pick(p,s,L,m);const q=sxFair(p,s,L,b);if(q==null)return pick(p,s,L,m);
  const po=pOver(s,p.proj[s],L,p.proj.MIN),pf=W*po+(1-W)*q,o=pf>=.5,pr=o?pf:1-pf;return {side:o?'OVER':'UNDER',prob:pr,edge:pr-((m||S.mode)==='dfs'?BE:imp(-110)),model:o?po:1-po,market:o?q:1-q}}
-/* ---------- slip builder ----------
- Payouts per $1 entered, entry included. Checked Dec 23, 2026 on prizepicks.com/help-center/payouts (updated Dec 10, 2026).
- Power: all must hit. Flex [all hit, 1 miss, 2 misses]. PrizePicks may pay same-game slips differently, and does not publish goblin or
- demon payouts, so the entry screen is always the number that counts. Rules used below (help-center/dnps-reboots-and-ties, Oct 19, 2026):
- a player who sits out or a tie takes the slip down one size (3 Flex becomes 2 Power); a 2-pick slip with a sit-out is refunded, with a tie
- and a hit it pays 1.5x; players must come from at least 2 teams. */
-const PAY={power:{2:3,3:6,4:10,5:20,6:37.5},flex:{2:[2,.5],3:[3,1],4:[6,1.5],5:[10,2,.4],6:[25,2,.4]}},MAXL=6,BE=.542,NSIM=40000;
 const sxTab=(ty,n,x)=>{const a=ty==='power'?[PAY.power[n]]:PAY.flex[n],r=x?x/a[0]:1;return a.map(v=>v*r)};   // [all hit, 1 miss, 2 misses]
 const sxChoose=(n,k)=>{let c=1;for(let i=0;i<k;i++)c=c*(n-i)/(i+1);return c};
 // chance each pick needs for a slip of this type and size to break even (all picks equal, no link between them)
@@ -1041,7 +1045,7 @@ function sxBooksHTML(A){const {Q,two,yes,sw,L,fl,dfs,over,row,k,p,s}=A,N=two.len
  ${dfs&&A.row?`<tr class="pp"><th scope="row">PrizePicks</th><td>${A.row.line}</td><td colspan="2"></td><td>${A.kind==='alt'?'':`needs ${pct(BE)}`}</td></tr>`:''}
  ${Q.map(q=>`<tr><th scope="row">${esc(q.n)}</th><td class="${row&&q.line!==row.line?'df':''}">${q.line}</td>${[['o',1],['u',0]].map(([f,o])=>`<td class="${isB(q)&&!!o===over?'best':''}">${q[f]!=null?odd(q[f]):'–'}${isB(q)&&!!o===over?'<small>best</small>':''}</td>`).join('')}<td class="${q.c==null?'':q.c>.5?'y':'n'}">${q.c==null?'–':pct(q.c)}</td></tr>`).join('')}</tbody>
  ${N>1&&avg!=null?`<tfoot><tr><th scope="row">Together</th><td>${fl!=null?fl.toFixed(1):''}</td><td colspan="2"></td><td>${pct(avg)}</td></tr></tfoot>`:''}</table>
- <p class="tip">The last column is what each book's own prices say about ${sw} ${L} once its cut is removed.${two.some(q=>q.line!==L)?` Books with a different line are moved to ${L} first.`:''}${A.nb!=null&&N>2&&A.nb<N?' A price far from all the others is left out of the total.':''}${t&&!isNaN(t)?` Prices from ${t.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} ET.`:''}</p>`]}
+ <p class="tip">The last column is what each book's own prices say about ${sw} ${L} once its cut is removed.${two.some(q=>q.line!==L)?` Books with a different line are moved to ${L} first.`:''}${t&&!isNaN(t)?` Prices from ${t.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} ET.`:''}</p>`]}
 // game bars. Every bar keeps a readable label at any width: day number, opponent (turned on its side when bars get thin), month underneath
 function sxBars(g,s,L){const n=g.length;if(!n)return '';const mx=Math.max(L*1.25,...g.map(x=>x[s]),1),H=132,thin=n>8,val=v=>thin&&!Number.isInteger(v)?String(Math.round(v)):sxN(v),mo=[];g.forEach(x=>{const m=x.d.split('/')[0];mo.length&&mo[mo.length-1][0]===m?mo[mo.length-1][1]++:mo.push([m,1])});
  return `<div class="bc ${thin?'thin':''}${n>15?' dense':''}" id="bc" style="--n:${n}" tabindex="0" role="group" aria-label="${n} games, ${esc(sxU[s])} each: ${g.map(x=>sxN(x[s])).join(', ')}. The line is ${L}. Use the left and right arrow keys to read a game."><div class="bc-p" aria-hidden="true">${g.map((x,i)=>`<span data-bar="${i}"><i class="${x[s]>L?'o':x[s]<L?'u':'t'}" style="height:${Math.max(3,x[s]/mx*H).toFixed(1)}px"><b>${val(x[s])}</b></i></span>`).join('')}<em style="bottom:${(L/mx*H).toFixed(1)}px"><u>${L}</u></em></div>
