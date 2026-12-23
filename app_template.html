@@ -305,6 +305,7 @@ button,a,summary{touch-action:manipulation}
 #app:focus,.sheet:focus,.modal:focus{outline:0}
 .skip{position:fixed;left:12px;top:-60px;z-index:80;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:12px;font:700 14px var(--d);text-decoration:none}.skip:focus{top:12px}
 .pro{position:relative;min-height:36px;padding:0 16px;font-size:13px}.pro::after{content:"";position:absolute;inset:-5px}.pro:disabled{cursor:default;opacity:1}
+.cta,.pro:not(.on),.addb.on{color:#060810!important}
 #newb{position:sticky;top:66px;z-index:19;display:block;width:calc(100% - 28px);max-width:732px;min-height:44px;margin:10px auto 0;border-radius:12px;background:var(--grad);color:#060810;font:700 14px var(--d)}#newb[hidden]{display:none}
 /* off screen means out of reach too */
 .sheet{visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;overscroll-behavior:contain}.sheet.on{visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}.scrim{touch-action:none}
@@ -322,7 +323,7 @@ nav.tabs button{font-size:12px;gap:4px}
 .nmb{font:700 16px/1.22 var(--d);letter-spacing:-.1px;text-align:left;overflow-wrap:anywhere;color:var(--tx);padding:0}.nmb::after{content:"";position:absolute;inset:0;border-radius:18px}
 .nmb:focus-visible{outline:0}.nmb:focus-visible::after{outline:2px solid var(--ac2);outline-offset:-2px}
 #app .favb,#app .addb,.lmore{position:relative;z-index:1}
-#app .favb{flex:none;width:26px;font-size:15px;opacity:.7;padding:0;text-align:center}#app .favb::after{content:"";position:absolute;inset:-12px -9px}#app .favb.on{opacity:1}
+#app .favb{flex:none;width:26px;font-size:15px;opacity:.7;padding:0;text-align:center}#app .favb::after{content:"";position:absolute;inset:-15px -9px}#app .favb.on{opacity:1}
 #app .addb{width:44px;height:44px;border-radius:13px;font-size:22px;line-height:1}#app .addb.on{font-size:16px;color:#060810}
 #app .sub{font-size:13px;margin-top:3px;display:flex;align-items:center;gap:7px;overflow:hidden}#app .sub .tm{flex:none}#app .sub>span{flex:none}
 .tt{color:var(--soft)}.st .tt{color:var(--mu)}
@@ -335,6 +336,7 @@ nav.tabs button{font-size:12px;gap:4px}
 .dd{font-size:13px;line-height:1.4;margin-top:8px;padding:8px 10px;border-radius:9px;background:var(--s2);color:var(--tx)}
 .daily.none{padding-bottom:16px}.daily .btn{position:relative;z-index:1;font:700 14px var(--d);margin-top:14px}.daily .dmore{width:100%;margin:4px 0 8px}
 .shr{display:flex;align-items:center;gap:4px;border-top:1px solid var(--ln);padding:4px 0 0;font-size:13px;color:var(--mu)}.shr a{display:inline-flex!important;align-items:center;min-height:44px;padding:0 10px;color:var(--ac2)!important;font:600 14px var(--sans)!important;letter-spacing:0!important;background:none;border:0;text-decoration:none}.shr a[style*="none"]{display:none!important}
+.dp>.pi:first-child{grid-column:1/-1}.av2 .pos:empty{display:none}
 /* the list */
 .oldb{width:100%;font:700 14px var(--d);margin-bottom:8px}
 .lh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 6px;scroll-margin-top:72px}.lh h2{font:800 21px/1.1 var(--d);letter-spacing:-.2px}
@@ -356,7 +358,7 @@ nav.tabs button{font-size:12px;gap:4px}
 .hbar i.x{background:#5b698c}
 #app .play.pr{grid-template-columns:46px minmax(0,1fr) auto;padding:12px 14px;margin-bottom:8px}.prn{display:flex;gap:14px;text-align:center;font:600 11px var(--d);color:var(--mu)}.prn b{display:block;font:800 17px/1.1 var(--d);color:var(--tx);margin-bottom:2px}
 .lmore{width:100%;font:700 14px var(--d);margin:2px 0 12px}
-.locked{border-radius:18px;overflow:hidden}.lockbox h3{font-size:20px}
+.locked{border-radius:18px;overflow:hidden}.locked>[inert]{filter:blur(6px);opacity:.6}#app .locked .play{filter:none;opacity:1}.lock{z-index:2}.lockbox h3{font-size:20px}
 .hello{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;margin:0 0 20px;padding:14px;border-radius:16px;background:var(--s2);font-size:14px;line-height:1.5;color:var(--soft)}.hello b{color:var(--tx)}
 .hello .btn{justify-self:start;background:var(--tx);color:var(--bg);border:0;font:700 14px var(--d);min-height:44px}.hello .x{grid-column:2;grid-row:1;width:44px;height:44px;margin:-8px -8px 0 0;font-size:24px}
 /* line gaps */
@@ -369,8 +371,9 @@ nav.tabs button{font-size:12px;gap:4px}
 .fgrp h3{font:700 13px var(--d);color:var(--mu);margin:0 0 8px}.fos.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.fos.g3 .fo,.fos.g2 .fo{min-height:48px;justify-content:center}.fo span{font-size:13px}.seg.mini button{min-height:44px}.fmore summary{min-height:44px;display:flex;align-items:center;gap:6px;padding:0}
 .how dt{font:700 16px/1.2 var(--d);margin-top:16px}.how dt .vd{display:inline-block}.how dd{margin:5px 0 0;color:var(--soft);font-size:14.5px;line-height:1.5}.how dd b{color:var(--tx)}
 @media (hover:hover){.gr:hover,#app .dp:hover .nmb,#app .play:hover .nmb{color:var(--tx)}.gr:hover{background:var(--s2)}}
+@media (max-width:480px){.pr .tt{display:none}}
 @media (max-width:374px){.pj{display:none}.pvt{font-size:12px}.pvc{font-size:19px}.hd h1{font-size:28px}}
-@media (min-width:760px){#lo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#lo .play{margin:0!important}#lo>.sec,#lo>.lmore{grid-column:1/-1}.sheet{max-width:760px;margin:auto;border-radius:22px 22px 0 0}}
+@media (min-width:760px){#app .chips{flex-wrap:wrap}#lo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#lo .play{margin:0!important}#lo>.sec,#lo>.lmore{grid-column:1/-1}.sheet{max-width:760px;margin:auto;border-radius:22px 22px 0 0}}
 </style>
 </head><body>
 <a class="skip" href="#app">Skip to the board</a>
@@ -508,6 +511,7 @@ function official(){if(OFF)return OFF;
  const seen=new Set();
  return OFF=rowsOf(D.players.some(p=>Object.keys(p.pp||{}).length)?'dfs':'book').filter(r=>good(r)&&!isMuted(r.s)&&!(T.min_edge>PLAY&&r.k.edge<T.min_edge)).sort((a,b)=>rankRow(b)-rankRow(a)).filter(r=>!seen.has(r.p.id)&&seen.add(r.p.id))
   .map(({p,s,m,L,k,b})=>({p,name:p.name,s,m,L,side:k.side,prob:k.prob,need:k.prob-k.edge,b}))}
+const logged=()=>Array.isArray(D.card),inCard=r=>official().some(o=>o.name===r.p.name&&o.s===r.s&&o.m===r.m);
 /* one neutral line when the board no longer shows what was logged */
 function drift(o){const {p,s,m,L,side,b}=o;if(!o.logged||!p||started(p))return '';
  if(!b)return m==='dfs'?'PrizePicks isn\'t showing this line right now.':'No sportsbook is showing this line right now.';
@@ -561,7 +565,8 @@ function plainChips(r){const {p,k,L,b}=r,s=r.s||S.stat,c=p.ctx||{},over=k.side!=
  const m=mvChip(b,k.side);if(m)add(m[1]?'Line moving this way':'Line moving against',m[1]);
  if(isMuted(s))neg.push(['Cold stat for us lately',false]);else if(stState(s)==='winning')pos.push(['Winning stat for us',true]);
  const lg=b&&!alt&&D.logged?D.logged[`${p.name}|${s}|${b.dfs?'pp':'book'}`]:null;if(lg&&lg.line!==L)neu.push([`Was ${lg.line} earlier`,'mk']);
- const out=(neg.length?[pos[0],neg[0]].filter(Boolean):pos.slice(0,2)).concat(neu).slice(0,2);
+ if(v[1]==='g'&&r.m&&!alt&&logged()&&!inCard(r))neu.push(['Not in the logged picks','mk']);
+ const out=(neg.length?[pos[0],neg[0]].filter(Boolean):pos.slice(0,2)).slice(0,neu.length?1:2).concat(neu.slice(0,neg.length||pos.length?1:2));
  if(b&&!b.dfs){const o=over?b.over:b.under,bk=over?b.obk:b.ubk;if(o!=null)out.unshift([`${odd(o)} at ${bk?bookName(bk):b.book}`,'mk'])}   // the best price and who has it
  return out}
 /* plain-English reason for a pick, built only from the data on the card. The price comes first: that is where the edge is */
@@ -670,11 +675,12 @@ function dailyRow(o){const {p,s,m,L,side,b}=o,d=drift(o),st=p&&started(p),k=side
  <div class="dpb"><div class="pvr"><span class="pvc ${k}">${sideW(side,m)} ${L} <small>${esc(LAB[s]||s)}</small></span><span class="gc ok"><b>${pct(o.prob)}<small> to hit</small></b><span>needs ${pct(o.need)}</span></span></div>
  ${p?`<p class="dw">${esc(explain(p,s,L,side,b))}</p>`:''}${d?`<p class="dd">${esc(d)}</p>`:''}</div></article>`}
 function dailyHTML(off){if(MODES[0][0]==='proj'||!D.players.length)return '';
+ off=[...off].sort((a,b)=>C.ph!=='past'&&!!a.p&&!!b.p?started(a.p)-started(b.p):0);
  const past=C.ph==='past',at=[...new Set(off.map(o=>o.at).filter(Boolean))].map(hmET),n=off.length,vis=S.pro?(S.allp?n:5):FREE,more=n-Math.min(n,vis),gaps=gapRows().filter(r=>r.ch>=BE0).length;
  const title=past?`Picks from ${C.day}`:'Daily picks';
- if(!n)return `<section class="daily none" aria-labelledby="dpt"><h2 id="dpt">${title}</h2><p class="dw">${past?'No line cleared the bar that day, so nothing went on the record.':`A pick needs a ${pct(BE0+PLAY)} chance or better, with at least two sportsbooks behind the price. Nothing gets there ${C.word}, so nothing goes on the record.`}</p>${!past&&gaps?`<button class="btn" data-go="gaps" type="button">See the ${gaps} biggest line gaps</button>`:''}</section>`;
+ if(!n)return `<section class="daily none" aria-labelledby="dpt"><h2 id="dpt">${title}</h2><p class="dw">${past?'No line cleared the bar that day, so nothing went on the record.':`A PrizePicks pick needs a ${pct(BE0+PLAY)} chance or better, with at least two sportsbooks behind the price. ${logged()&&poolRows().some(good)?`Nothing got there when ${C.word==='tonight'||C.word==='today'?C.word+'\'s':'these'} lines were logged. The numbers have moved since, but later changes don't go on the record.`:`Nothing gets there ${C.word}, so nothing goes on the record.`}`}</p>${!past&&gaps?`<button class="btn" data-go="gaps" type="button">See ${gaps} line gap${gaps===1?'':'s'}</button>`:''}</section>`;
  return `<section class="daily" aria-labelledby="dpt"><h2 id="dpt">${title}</h2><p class="dsub">${at.length?`Logged ${at.length>2?`between ${at[0]} and ${at[at.length-1]}`:at.join(' and ')}. `:''}${past?'Results are in Record.':off[0].logged?'Graded in Record, win or lose.':'Logged before tip-off and graded in Record, win or lose.'}</p>
- ${off.slice(0,vis).map((o,i)=>(o.m!=='dfs'&&off[0].m==='dfs'&&(!i||off[i-1].m==='dfs')?'<h3 class="dg">At sportsbooks</h3>':'')+dailyRow(o)).join('')}
+ ${off.slice(0,vis).map((o,i)=>(o.m!=='dfs'&&off[0].m==='dfs'&&(!i||off[i-1].m==='dfs')&&!C.on?'<h3 class="dg">At sportsbooks</h3>':'')+dailyRow(o)).join('')}
  ${more?`<button class="btn dmore" type="button" ${S.pro?'data-allp':'data-pro'}>${S.pro?`Show ${more} more`:`${more} more with Pro`}</button>`:''}
  ${past?'<button class="btn dmore" data-go="record" type="button">See the record</button>':D.share?`<div class="shr"><span>Share</span><a href="../share/story.png" target="_blank" rel="noopener">Story</a><a href="../share/feed.png" target="_blank" rel="noopener">Feed</a>${vidBtn('daily')}</div>`:''}</section>`}
 /* share videos (made by make_video.py on some runs only): the link shows once the file is really there. Also used on the record tab */
