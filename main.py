@@ -35,6 +35,8 @@ from model import Predictor, backtest, implied_over, prob_over, quantile
 MIN_PLAY_MINUTES = 18   # bench players' stats are mostly noise: no picks below this
 LOCK_AT = (18, 50)      # 6:50 pm ET: a game's picks lock here when its tip-off time isn't known (normally: at tip-off)
 MAX_QUOTE_AGE = 90      # minutes: a later run doesn't log a new pick at a price pulled longer ago than this
+MOVE_AFTER = 45         # minutes: the evening re-pull skips prices younger than this (GitHub can start the first pull hours late)
+DEFAULT_STATS = ",".join(odds.DEFAULT_MARKETS)
 PICK_COLS = ["game_date", "player", "stat", "line", "over_odds", "under_odds", "projection", "p_over", "p_market", "p_blend",
              "pick", "pick_prob", "pick_odds", "edge", "book", "dfs", "pp_type", "ref_line", "book_gap", "open_line",
              "nb", "pc", "fl", "edge_raw", "pulled_at", "commence", "event_id", "note"]
@@ -416,7 +418,7 @@ def main():
     ap.add_argument("--scoring", default=DEFAULT_SCORING)
     ap.add_argument("--seasons", nargs="*")
     ap.add_argument("--no-snapshots", action="store_true")
-    ap.add_argument("--stats", default="PRA,PTS,REB,AST,PA,RA,PR,FG3M,STOCKS,STL,BLK", help="fetchprops: stats in priority order; trimmed to the credit budget")
+    ap.add_argument("--stats", default=DEFAULT_STATS, help="fetchprops: stats in priority order; trimmed to the credit budget")
     ap.add_argument("--books", default="", help="fetchprops: e.g. draftkings,fanduel or prizepicks")
     ap.add_argument("--alt", default=os.environ.get("HL_ALT_STATS", "PTS,PRA,REB,AST"),
                     help="fetchprops: stats whose PrizePicks goblins/demons to pull (alternate markets, +1 credit "
@@ -437,14 +439,8 @@ def main():
         if lines.empty:
             raise SystemExit("No prop lines posted yet - books usually post them by the afternoon.")
         a.file = str(OUT_DIR / f"props_{a.date}_lines.csv")
-        prev = OUT_DIR / f"props_{a.date}_lines.csv"
-        if prev.exists():  # an earlier pull today: keep its stats that this pull didn't re-check
-            old = pd.read_csv(prev)
-            fresh = set(zip(lines["player"], lines["stat"]))
-            old = old[[(p, s_) not in fresh and s_ not in set(lines["stat"]) for p, s_ in zip(old["player"], old["stat"])]]
-            lines = pd.concat([lines, old], ignore_index=True)
-        stamp = pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d %H:%M")
-        lines["pulled_at"] = lines["pulled_at"].fillna(stamp) if "pulled_at" in lines else stamp
+        if os.path.exists(a.file):  # an earlier pull today: keep its other stats, the games that have started and the first prices
+            lines, _ = odds.merge_moves(pd.read_csv(a.file), lines, odds.plan_of(lines))
         lines.to_csv(a.file, index=False)
         lines.to_csv(OUT_DIR.parent / "props_today.csv", index=False)
         a.cmd = "props"
@@ -453,7 +449,7 @@ def main():
         a.file = a.file or str(OUT_DIR / f"props_{a.date}_lines.csv")
         try:
             move_pull(a.date, a.file, [b.strip() for b in a.books.split(",") if b.strip()])
-        except SystemExit as e:  # never lose tonight's board over the optional re-pull
+        except (SystemExit, Exception) as e:  # noqa: BLE001 - never lose tonight's board over the optional re-pull
             print(f"Line-movement pull skipped: {e}")
         a.cmd = "props"
 
@@ -602,10 +598,44 @@ def log_day(date, L, res, fut, pred, disp, manual_outs=()):
     return m
 
 
+def repull_wants(lines, logged):
+    """What an evening re-pull should look at first: {(event_id, market key): (plays, best edge, leans, best edge, lines
+    where PrizePicks and the books differ)}, bigger = first. From the lines file and the day's logged picks, the two
+    things a fresh GitHub runner has. Always the main market: it carries every book's line and PrizePicks' standard one,
+    and a goblin or demon is priced from the same books."""
+    L = lines[lines["event_id"].notna() & lines["stat"].isin(list(odds.SHORT))]
+    where, names, want = {}, {}, {}
+    for r in L.itertuples():
+        k = tracker.name_key(r.player)
+        where.setdefault((k, r.stat), str(r.event_id))
+        names.setdefault(k, k)
+
+    def spelled(player):   # the file has the books' spelling, the log the box score's
+        k = tracker.name_key(player)
+        if k not in names:
+            names[k] = next((n for n in list(names) if tracker.same_player(k, n)), k)
+        return names[k]
+
+    def add(k, stat, i, edge=None):
+        if (k, stat) in where:
+            w = want.setdefault((where[(k, stat)], odds.SHORT[stat]), [0, 0.0, 0, 0.0, 0])
+            w[i] += 1
+            if edge is not None:
+                w[i + 1] = max(w[i + 1], float(edge))
+    if len(logged):
+        for r, play in zip(logged.to_dict("records"), tracker.play_mask(logged)):
+            if play or (_num(r.get("edge")) or -1) >= 0:
+                add(spelled(r["player"]), r["stat"], 0 if play else 2, r["edge"])
+    for r in L.itertuples():
+        rl = _num(getattr(r, "ref_line", None))
+        if r.dfs is not None and r.dfs == r.dfs and bool(r.dfs) and pp_kind(r) == "standard" and rl is not None and rl != float(r.line):
+            add(tracker.name_key(r.player), r.stat, 4)
+    return {k: tuple(v) for k, v in want.items()}
+
+
 def move_pull(date, lines_file, books=None):
-    """6 pm scratch-check run: re-pull only the games + markets that matter (plays with a 3%+ edge, and
-    PrizePicks lines that differ from the books), within a budget slice so the month's credits last.
-    Opening (first-pull, ~noon) prices are kept in open_* for line movement and closing-line value.
+    """Evening re-pull: fresh prices for the games + markets that matter (repull_wants), within the budget slice kept for
+    it. Gives the board line movement and the logged picks a real closing price. The first pull's prices stay in open_*.
     HL_MOVE_PULL=0 turns it off."""
     from pathlib import Path
     if os.environ.get("HL_MOVE_PULL", "1").strip() == "0":
@@ -614,56 +644,38 @@ def move_pull(date, lines_file, books=None):
     f = Path(lines_file)
     if not f.exists():
         raise SystemExit(f"no lines file {f}")
-    now = pd.Timestamp.now(tz="America/New_York")
-    if picks_locked(date, now):
-        raise SystemExit("picks are locked for this slate (after 6:50 pm ET) - a re-pull would change nothing")
     lines = pd.read_csv(f)
     if "event_id" not in lines or lines["event_id"].isna().all():
         raise SystemExit("this lines file predates game ids (pulled before this update) - nothing to re-pull")
-    prev = OUT_DIR / f"props_{date}.csv"
-    if not prev.exists():
-        raise SystemExit(f"no first-pull picks file ({prev.name}) to see which lines matter")
-    res = pd.read_csv(prev)
-    flagged = {}
-    if "edge" in res:
-        e = pd.to_numeric(res["edge"], errors="coerce")
-        for r in res[e >= tracker.PLAY_EDGE].itertuples():
-            k = (norm(r.player), r.stat)
-            flagged[k] = max(flagged.get(k, 0.0), float(r.edge))
-    if "ref_line" in res and "dfs" in res:
-        d = res[res["dfs"].fillna(False).astype(bool) & res["ref_line"].notna()]
-        for r in d[d["ref_line"].astype(float) != d["line"].astype(float)].itertuples():
-            k = (norm(r.player), r.stat)
-            flagged.setdefault(k, 0.0)
-    # lines-file names are the books' spelling: match them to the model's names
-    mp = match_names(lines["player"].unique(), {p for p, _ in flagged} | set(res["player"].map(norm)))
-    want = {}
-    for r in lines.dropna(subset=["event_id"]).itertuples():
-        k = (norm(mp.get(r.player) or r.player), r.stat)
-        if k not in flagged or not odds.SHORT.get(r.stat):
-            continue
-        pair = (str(r.event_id), odds.SHORT[r.stat])  # the main market: it carries the book line and PP's standard line
-        n, best = want.get(pair, (0, 0.0))
-        want[pair] = (n + 1, max(best, flagged[k]))
+    want = repull_wants(lines, tracker.day_picks(date))
     if not want:
-        print("Line-movement pull: no plays or off-market PrizePicks lines to re-check.")
+        print("Line-movement pull: no plays, leans or off-market PrizePicks lines to re-check.")
         return
     key = odds.api_key()
     events, hdr = odds._events_with_headers(key)  # free
-    live = {str(e["id"]) for e in events if pd.Timestamp(e["commence_time"]) > pd.Timestamp.now(tz="UTC") + pd.Timedelta(minutes=5)}
-    want = {k: v for k, v in want.items() if k[0] in live}
-    remaining = hdr.get("x-requests-remaining")
-    budget = odds.move_budget(remaining, date)
-    need = len(want)
-    if budget < 1 or not want:
-        print(f"Line-movement pull skipped: {remaining} credits left with {odds._days_left(date)} days to go "
-              f"(budget {budget} tonight, {need} game-markets wanted) - saving credits for the first pulls.")
+    live = {str(e["id"]) for e in odds.live_events(events)}
+    now, seen = now_et(), {}
+    if "pulled_at" in lines:
+        seen = lines.dropna(subset=["pulled_at"]).groupby([lines["event_id"].astype(str), "stat"])["pulled_at"].max().to_dict()
+    old = lambda t: t is None or now - pd.Timestamp(t).tz_localize("America/New_York") >= pd.Timedelta(minutes=MOVE_AFTER)  # noqa: E731
+    todo = {(e, mk): v for (e, mk), v in want.items() if e in live and old(seen.get((e, odds.MARKETS[mk])))}
+    if not todo:
+        print("Line-movement pull skipped: the lines that matter are for games that have started, or were pulled minutes ago.")
         return
-    plan = odds.move_plan(want, budget)
+    remaining = hdr.get("x-requests-remaining")
+    budget = odds.move_budget(remaining, date, lines["event_id"].nunique())
+    plan = odds.move_plan(todo, budget)
+    if not plan:
+        print(f"Line-movement pull skipped: {remaining} credits left with {odds.games_later(date)} games to go after tonight "
+              f"({len(todo)} game-markets wanted) - saving credits for the first pulls.")
+        return
     cost = sum(len(v) for v in plan.values())
-    print(f"Line-movement pull: {cost} of {need} game-markets wanted ({len(plan)} games), budget {budget} "
+    print(f"Line-movement pull: {cost} of {len(todo)} game-markets wanted ({len(plan)} games), budget {budget} "
           f"of {remaining} credits left.")
     new, left = odds.fetch_moves(plan, books or odds.DEFAULT_BOOKS, key)
+    tip = {str(e["id"]): e["commence_time"] for e in events}   # files from before tip-off times were kept
+    filled = lines["event_id"].astype(str).map(tip)
+    lines["commence"] = lines["commence"].astype(object).fillna(filled) if "commence" in lines else filled
     merged, info = odds.merge_moves(lines, new, plan)
     merged.to_csv(f, index=False)
     merged.to_csv(OUT_DIR.parent / "props_today.csv", index=False)

@@ -4,7 +4,7 @@ Your key stays on your computer: put it in a file named odds_key.txt in this fol
 (or set the ODDS_API_KEY environment variable). Never share it.
 
 Credit cost (free plan = 500/month): listing games is free; each game costs
-[number of markets] credits when using up to 10 bookmakers. Default = PRA + points = 2/game.
+[number of markets] credits when using up to 10 bookmakers. How many markets a night gets: affordable().
 """
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ import os
 import pandas as pd
 import requests
 
-from config import ROOT
-from tracker import book_code, main_line, market_over, name_key, payout, quotes_of, same_player
+from config import DATA_DIR, ROOT
+from tracker import book_code, main_line, market_over, name_key, payout, quotes_of, same_player, stamp_et
 
 API = "https://api.the-odds-api.com/v4/sports/basketball_nba"
 MARKETS = {"player_points": "PTS", "player_rebounds": "REB", "player_assists": "AST",
@@ -32,7 +32,10 @@ SHORT = {v: k for k, v in MARKETS.items()}
 ALT_MARKETS = {f"{k}_alternate": v for k, v in MARKETS.items() if v != "STOCKS"}
 ALT_SUFFIX = "_ALT"
 DEMON_PRICE = 100  # the API's placeholder price for a demon (see note above)
-DEFAULT_MARKETS = ["PRA", "PTS", "REB", "AST", "PA", "RA", "PR", "FG3M", "STOCKS", "STL", "BLK"]  # priority order: strongest first
+# Priority order = how many usable PrizePicks edges a credit has bought so far (PrizePicks lines whose sportsbook-implied
+# chance clears the 54.2% break-even, per market per game), measured on the four nights Dec 19-22. Four nights is little:
+# PTS leads clearly, the middle of the list could still swap places.
+DEFAULT_MARKETS = ["PTS", "RA", "PR", "REB", "PRA", "AST", "FG3M", "PA", "STOCKS", "STL", "BLK"]
 DFS_BOOKS = {"prizepicks", "underdog", "pick6", "parlayplay", "dabble_us_dfs", "betr_us_dfs"}
 DEFAULT_BOOKS = ["prizepicks", "draftkings", "fanduel", "betmgm", "williamhill_us",
                  "espnbet", "fanatics", "hardrockbet", "betrivers", "bovada"]  # 10 = same credit cost as 1 book
@@ -61,7 +64,10 @@ def api_key() -> str:
 
 
 def _get(url, params):
-    r = requests.get(url, params=params, timeout=30)
+    try:
+        r = requests.get(url, params=params, timeout=30)
+    except requests.RequestException as e:   # its own message holds the URL, and the URL holds the key
+        raise requests.ConnectionError(f"The Odds API can't be reached ({type(e).__name__})") from None
     if r.status_code in (401, 429):
         txt = r.text.lower()
         if "quota" in txt or "credits" in txt or "usage" in txt or r.status_code == 429:
@@ -70,33 +76,92 @@ def _get(url, params):
         raise SystemExit("The Odds API rejected the key (401). Check odds_key.txt.")
     if r.status_code == 422:
         return None, r.headers
-    r.raise_for_status()
+    if r.status_code >= 400:
+        raise requests.HTTPError(f"The Odds API answered {r.status_code}")
     return r.json(), r.headers
 
 
-def affordable(stats, n_games, remaining, date, reserve=10, pulls_per_day=None):
-    """How many markets we can pull tonight and still last the month (stats are in priority order)."""
+# ------------------------------------------------------------------ the month's credits
+# Every game left this month is worth the same: tonight gets its share by its number of games (a 15-game night 15 shares, a
+# 3-game night 3), REPULL_SHARE of it is kept for the evening re-pull, and RESERVE credits are never planned for.
+RESERVE = 10
+REPULL_SHARE = 0.12          # HL_REPULL_SHARE overrides it
+SEASON_AVG_GAMES = 7.5       # per calendar day, when there is no schedule file to count
+
+
+def now_utc():
+    return pd.Timestamp.now(tz="UTC")
+
+
+def games_later(date) -> int:
+    """NBA games after this date and before the credits reset on the 1st."""
+    d = pd.Timestamp(date).normalize()
+    end = d + pd.offsets.MonthEnd(0)
+    try:
+        g = pd.to_datetime(pd.read_csv(DATA_DIR / "schedule.csv.gz", usecols=["GAME_DATE"])["GAME_DATE"]).dt.normalize()
+        return int(((g > d) & (g <= end)).sum())
+    except (OSError, ValueError, KeyError):
+        return int(round(SEASON_AVG_GAMES * (end - d).days))
+
+
+def _repull_share():
+    return min(0.9, max(0.0, float(os.environ.get("HL_REPULL_SHARE") or REPULL_SHARE)))
+
+
+def pick_markets(stats, k, date):
+    """Tonight's k markets: the best k-1 every night, and a last slot that takes turns (by date, so a re-run asks for the
+    same) through the next four, so a tight month still shows more than the same few stats."""
+    if k < 2 or k >= len(stats):
+        return stats[:k]
+    turn = [s for s in stats[k - 1:] if not s.endswith(ALT_SUFFIX)][:4] or stats[k - 1:k]
+    return stats[:k - 1] + [turn[pd.Timestamp(date).dayofyear % len(turn)]]
+
+
+def affordable(stats, n_games, remaining, date, reserve=RESERVE, pulls_per_day=None, later=None):
+    """The markets we can pull tonight and still last the month (stats are in priority order)."""
     if remaining is None or n_games == 0:
         return stats[:2]
-    if int(float(remaining)) < n_games:  # can't afford even one market tonight
-        return []
-    d = pd.Timestamp(date)
-    days_left = (d + pd.offsets.MonthEnd(0)).day - d.day + 1
-    import os
+    later = games_later(date) if later is None else later
+    left = int(float(remaining))
+    spend = left - reserve
+    if spend < n_games:   # not even one market; on the month's last slate the reserve may still buy it
+        return stats[:1] if not later and left >= n_games else []
     pulls = pulls_per_day or int(os.environ.get("HL_PULLS_PER_DAY", "1"))
-    per_night = max(0, (int(remaining) - reserve)) / days_left / max(1, pulls)
-    k = int(per_night // n_games)
-    return stats[:max(1, min(len(stats), k))]
+    per_game = spend * (1 - _repull_share()) / (n_games + later) / max(1, pulls)
+    k = min(int(per_game + 0.5), (spend - later) // n_games)   # to the nearest market, leaving every later game one
+    return pick_markets(stats, max(1, min(len(stats), k)), date)
 
 
-def tonight_events(date: pd.Timestamp, key: str) -> list[dict]:
-    evs, _ = _get(f"{API}/events", {"apiKey": key})  # free: costs no credits
-    out = []
-    for e in evs or []:
-        et = pd.Timestamp(e["commence_time"]).tz_convert("America/New_York")
-        if et.date() == date.date():
-            out.append(e)
-    return out
+# ------------------------------------------------------------------ pulls
+TIP_BUFFER = pd.Timedelta(minutes=5)
+
+
+def live_events(events):
+    """Games that can still be priced: not started, and not starting within five minutes."""
+    return [e for e in events if pd.Timestamp(e["commence_time"]) > now_utc() + TIP_BUFFER]
+
+
+def _odds_for(events, markets_of, books, key):
+    """The paid calls: one per game. A game that errors is skipped, and if the credits run out half way, what was already
+    paid for is kept. Returns (rows, credits left)."""
+    rows, left = [], None
+    for e, markets in ((e, markets_of(e)) for e in events):
+        try:
+            js, hdr = _get(f"{API}/events/{e}/odds", {"apiKey": key, "markets": ",".join(markets), "oddsFormat": "american",
+                                                      "bookmakers": ",".join(books[:10])})
+        except SystemExit as err:
+            if not rows:
+                raise
+            print(f"  stopped early: {err}")
+            break
+        except requests.RequestException as err:
+            print(f"  one game skipped: {err}")
+            continue
+        left = hdr.get("x-requests-remaining", left)
+        rows += parse_event(js, books) if js else []
+    df = pd.DataFrame(rows, columns=LINE_COLS)
+    df["pulled_at"] = df["books_at"] = stamp_et()
+    return df, left
 
 
 def _events_with_headers(key):
@@ -234,79 +299,57 @@ def fetch_props(date: pd.Timestamp, stats=DEFAULT_MARKETS, books=DEFAULT_BOOKS) 
     events = [e for e in events if pd.Timestamp(e["commence_time"]).tz_convert("America/New_York").date() == date.date()]
     if not events:
         raise SystemExit(f"No NBA games found on {date.date()} at The Odds API.")
+    live = live_events(events)
+    if not live:
+        raise SystemExit(f"Every game on {date.date()} has started - no lines left to pull.")
     stats = [s for s in stats if market_key(s)]
     remaining = hdr.get("x-requests-remaining")
-    picked = affordable(stats, len(events), remaining, date)
+    later = games_later(date)
+    picked = affordable(stats, len(live), remaining, date, later=later)
     if os.environ.get("HL_SPLURGE") == "1" and remaining is not None:
         # one-off: spend credits past the nightly allowance (still keeps 20 in reserve)
-        can = (int(float(remaining)) - 20) // max(1, len(events))
+        can = (int(float(remaining)) - 20) // max(1, len(live))
         picked = stats[:max(0, min(len(stats), can))]
     if not picked:
         raise SystemExit(f"Credit budget: {remaining} credits left this month - not enough for one market on "
-                         f"{len(events)} games. Skipping the pull (projections only).")
+                         f"{len(live)} games. Skipping the pull (projections only).")
     if len(picked) < len(stats):
-        print(f"Credit budget: {remaining} left this month -> pulling {', '.join(picked)} tonight "
-              f"(skipping {', '.join(stats[len(picked):])} to last the month)")
-    stats = picked
-    markets = ",".join(market_key(s) for s in stats)
-    rows, left = [], None
-    print(f"{len(events)} games tonight; fetching {markets} "
-          f"(about {len(events) * len(stats)} credits) ...")
-    for e in events:
-        js, hdr = _get(f"{API}/events/{e['id']}/odds",
-                       {"apiKey": key, "markets": markets, "oddsFormat": "american",
-                        "bookmakers": ",".join(books[:10])})
-        left = hdr.get("x-requests-remaining", left)
-        if js:
-            rows += parse_event(js, books)
-    df = pd.DataFrame(rows, columns=LINE_COLS)
+        print(f"Credit budget: {remaining} left for {len(live)} games tonight and {later} later this month -> pulling "
+              f"{', '.join(picked)} (skipping {', '.join(s for s in stats if s not in picked)})")
+    markets = [market_key(s) for s in picked]
+    print(f"{len(live)} games tonight{f' ({len(events) - len(live)} already started)' if len(live) < len(events) else ''}; "
+          f"fetching {','.join(markets)} (about {len(live) * len(markets)} credits) ...")
+    df, left = _odds_for([e["id"] for e in live], lambda e: markets, books, key)
     print(f"Got {len(df)} player props. Credits left this month: {left}")
     return df
 
 
-# ------------------------------------------------------------------ 6 pm line-movement pull
-def _days_left(date):
-    d = pd.Timestamp(date)
-    return (d + pd.offsets.MonthEnd(0)).day - d.day + 1
-
-
-def move_budget(remaining, date, reserve=10, share=None, cap=None):
-    """Credits the 6 pm re-pull may spend tonight. It takes a slice of the same per-night allowance the
-    ~11:47 am pull uses (remaining / days left, which already reflects today's noon spend), so tomorrow's pulls
-    are recomputed from what's left and the month still lasts. HL_MOVE_SHARE (default 0.5) sets the
-    slice; HL_MOVE_MAX (default 30) is a hard cap."""
-    if remaining is None:
+# ------------------------------------------------------------------ evening line-movement pull
+def move_budget(remaining, date, n_games, later=None, reserve=RESERVE, share=None, cap=None):
+    """Credits the evening re-pull may spend: REPULL_SHARE of what tonight's games were worth (their first pull is already
+    paid, so what's left covers this slice plus every later game in full). On the month's last slate that is whatever is
+    left over. HL_MOVE_MAX (default 30) is a hard cap."""
+    if remaining is None or not n_games:
         return 0
-    share = float(os.environ.get("HL_MOVE_SHARE", "0.5")) if share is None else share
+    share = _repull_share() if share is None else share
     cap = int(os.environ.get("HL_MOVE_MAX", "30")) if cap is None else cap
-    per_night = max(0.0, int(float(remaining)) - reserve) / _days_left(date)
-    return int(max(0, min(cap, share * per_night)))
+    later = games_later(date) if later is None else later
+    spend = max(0, int(float(remaining)) - reserve)
+    return int(min(cap, spend * share * n_games / (later + share * n_games))) if share else 0
 
 
 def move_plan(wanted, budget):
-    """wanted: {(event_id, market_key): (n_flagged, best_edge)}. Greedy by importance until the budget
-    (1 credit per market per game) runs out. Returns {event_id: [market_key, ...]}."""
-    plan, spent = {}, 0
-    for (eid, mk), _ in sorted(wanted.items(), key=lambda kv: (-kv[1][0], -kv[1][1], str(kv[0]))):
-        if spent + 1 > budget:
-            break
+    """wanted: {(event_id, market_key): importance}, importance = any tuple, bigger first (main.repull_wants). Takes them in
+    that order until the budget (1 credit per market per game) runs out. Returns {event_id: [market_key, ...]}."""
+    plan = {}
+    for eid, mk in sorted(wanted, key=lambda k: ([-x for x in wanted[k]], str(k)))[:max(0, budget)]:
         plan.setdefault(eid, []).append(mk)
-        spent += 1
     return plan
 
 
 def fetch_moves(plan, books=DEFAULT_BOOKS, key=None):
     """Re-pull only the planned (game, market) pairs. Cost = number of pairs."""
-    key = key or api_key()
-    rows, left = [], None
-    for eid, mks in plan.items():
-        js, hdr = _get(f"{API}/events/{eid}/odds",
-                       {"apiKey": key, "markets": ",".join(mks), "oddsFormat": "american",
-                        "bookmakers": ",".join(books[:10])})
-        left = hdr.get("x-requests-remaining", left)
-        if js:
-            rows += parse_event(js, books)
-    return pd.DataFrame(rows, columns=LINE_COLS), left
+    return _odds_for(list(plan), lambda e: plan[e], books, key or api_key())
 
 
 def _nan(v):
