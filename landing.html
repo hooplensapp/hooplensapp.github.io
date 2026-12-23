@@ -131,7 +131,7 @@ footer p{max-width:44em}footer p+p{margin-top:12px}
 <p class="mu sm" style="margin-top:14px">Free to use. 21+. Not affiliated with PrizePicks.</p></div></div>
 
 <div class="lens" role="group" aria-label="Try it: move the PrizePicks line">
-<div class="rd" id="rd"><div class="vd g" id="vd">Good pick</div><p id="why">Less than 9.5 rebounds should hit about 61% of the time. A PrizePicks pick needs at least 54%.</p></div>
+<div class="rd" id="rd"><div class="vd g" id="vd">Good pick</div><p id="why">The sportsbooks' prices put Less than 9.5 rebounds at about 61%. A PrizePicks pick needs at least 54%.</p></div>
 <div class="sc" id="sc" style="--b:50%;--p:70%;--dir:90deg">
 <svg class="ax" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true" id="ax"></svg>
 <div class="gap"></div><div class="pin bk"></div><div class="pin pp"></div>
@@ -158,7 +158,7 @@ footer p{max-width:44em}footer p+p{margin-top:12px}
 <section class="sec" id="record"><div class="w"><h2>The record, losses included</h2>
 <div class="rec"><div><div class="wl"><small id="wls">Good picks graded so far</small><span id="wln">0-0</span></div>
 <p class="say" id="say">Each Good pick is logged before tip-off and graded on the final box score.</p>
-<p class="say mu">Where PrizePicks and the sportsbooks have disagreed, the sportsbooks' side has hit 54 times in 100. That's from 172 lines in December, about break-even, and too few to prove anything.</p>
+<p class="say mu">Where PrizePicks and the sportsbooks have disagreed, the sportsbooks' side has hit 54 times in 100. That's from 172 lines in December, about break-even, and too few to prove anything. In a bigger test on past seasons, picks like ours came out about even too.</p>
 <p style="margin-top:16px"><a class="lk" href="app/#record">See each graded pick</a></p></div>
 <table class="last" id="last" hidden><thead><tr><th scope="col">Latest results</th><th scope="col">Final</th><th scope="col">Result</th></tr></thead><tbody></tbody></table></div></div></section>
 
@@ -202,7 +202,7 @@ function show(){const v=+inp.value,m=MORE[v],up=m>=50,p=up?m:100-m,e=p-BE,side=u
  s.setProperty('--b',X(8.5));s.setProperty('--p',X(v));s.setProperty('--dir',v<8.5?'270deg':'90deg');$('#pv').textContent=v;inp.setAttribute('aria-valuetext',v+' rebounds');
  const [a,c,t]=v===8.5?['Pass','','Same number at the sportsbooks. Each side is a coin flip, and a PrizePicks pick needs at least 54%.']
   :e>15?['Check the news','w','A gap this big usually means an injury or an old line. Look it up before you touch it.']
-  :e>=3?['Good pick','g',`${side} than ${v} rebounds should hit about ${p}% of the time. A PrizePicks pick needs at least 54%.`]
+  :e>=3?['Good pick','g',`The sportsbooks' prices put ${side} than ${v} rebounds at about ${p}%. A PrizePicks pick needs at least 54%.`]
   :['Lean','l',`${side} than ${v} rebounds is about ${p}%. That's just over the 54% a PrizePicks pick needs, so it's thin.`];
  const d=$('#vd');d.textContent=a;d.className='vd '+c;$('#why').textContent=t}
 let mine=false;inp.addEventListener('input',()=>{mine=true;$('#rd').setAttribute('aria-live','polite');$('#sc').classList.remove('an');show()});

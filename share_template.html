@@ -53,7 +53,7 @@ function pOver0(s,mu,L,mins,raw){const d=D.disp[s];mu=Math.max(mu,.05);if(d.kind
  if(d.pa!=null&&!raw){const q=Math.min(1-1e-4,Math.max(1e-4,r));r=1/(1+Math.exp(-(d.pa*Math.log(q/(1-q))+d.pb)))}return r}
  const sd=d.a+d.b*mu;return .5*(1-erf((L-mu)/(sd*Math.SQRT2)))}
 const imp=o=>o==null?.5238:(o>0?100/(o+100):-o/(-o+100));
-const W=D.blend??.35,CAP=.15,TU=D.tuning||{},PLAY=Math.max(.03,TU.min_edge||.03),BE=(D.ppbe||{}).standard||.542;
+const W=D.blend??.35,CAP=D.max_edge??.15,TU=D.tuning||{},PLAY=Math.max(.03,TU.min_edge||.03),BE=(D.ppbe||{}).standard||.542;
 function mkt(b){const io=b.over!=null?imp(b.over):null,iu=b.under!=null?imp(b.under):null;return io!=null&&iu!=null?io/(io+iu):io!=null?io-.024:iu!=null?1-(iu-.024):.5}
 /* one sportsbook's fair chance of OVER at line L: its price with the cut taken out, moved from its own line to L */
 function fairAt(line,over,under,s,L,mins){const pr=mkt({over,under});if(line===L)return pr;let lo=.05,hi=400;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pOver(s,m,line,mins,1)<pr)lo=m;else hi=m}return pOver(s,(lo+hi)/2,L,mins,1)}
