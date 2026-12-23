@@ -45,7 +45,7 @@ def test_a_good_evening(out):
     h = check(out, waiting=["ATL"])
     assert h["ok"] and h["problems"] == [] and h["today"] == D and h["games_today"] == 2 and h["slate"] == D and h["next_slate"] == "2026-12-25"
     assert h["lines"] == dict(rows=2, games=2, pulled_at="2026-12-23 00:19", age_hours=17.4, books_median=2) and h["picks"] == dict(card=2, plays=1)
-    assert h["credits"]["left"] == 180 and h["last_graded"] == "2026-12-22" and h["injuries"]["not_reported"] == ["ATL"]
+    assert h["credits"]["left"] == 180 and h["last_graded"] == "2026-12-22" and h["last_success"]["board"].startswith("2026-12-23T17:40") and h["injuries"]["not_reported"] == ["ATL"]
 
 
 @pytest.mark.parametrize("now, age, bad", [(at(17, 40), 3.5, True), (at(17, 40), None, True), (at(10), 9, False), (at(20), 4, True), (at(22, 30), 9, False)])

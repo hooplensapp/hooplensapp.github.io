@@ -92,7 +92,8 @@ def assess(out: Path, now: datetime, slate: str, injury_age=None, waiting=(), ex
                 first_tip=tips[0].isoformat() if tips else None, last_tip=tips[-1].isoformat() if tips else None,
                 slate=slate, next_slate=nxt, lines=lines, picks=dict(card=len(card), plays=sum(num(r.get("edge")) >= 0.03 for r in card)),
                 injuries=dict(age_hours=None if injury_age is None else round(injury_age, 1), not_reported=list(waiting)),
-                last_graded=max((d for d in days if days[d].get("grade")), default=None), credits=st.get("credits"), last_success=st.get("last") or {})
+                last_graded=max((d for d in days if days[d].get("grade")), default=None), credits=st.get("credits"),
+                last_success={**(st.get("last") or {}), "board": now.astimezone(ET).isoformat(timespec="seconds")})   # this file is only online if this publish worked
 
 
 def injuries_now(day):
