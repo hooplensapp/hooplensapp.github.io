@@ -31,8 +31,8 @@ h3{font-size:18px;font-weight:600;line-height:1.4}p+p,p+ul,p+ol,ul+p,ol+p,table+
 .li{padding-left:20px;display:grid;gap:10px}.li li::marker{color:#7f93c4}
 table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:12px 0;border-bottom:1px solid var(--ln);vertical-align:top}th{font-weight:600}thead th{font-size:14px;color:var(--mu)}td:last-child,th:last-child{text-align:right;white-space:nowrap}tbody th{font-weight:400}
 footer{border-top:1px solid var(--ln);margin-top:76px;padding:36px 0 56px;color:var(--mu);font-size:15px}footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:16px}footer li a{display:inline-flex;align-items:center;min-height:44px;color:var(--tx);text-decoration:none}footer li a:hover{text-decoration:underline}footer p{max-width:44em}
-main{padding-top:26px}
-@media(min-width:900px){.w{padding:0 32px}main{padding-top:52px}}
+main.w{padding-top:26px}
+@media(min-width:900px){.w{padding:0 32px}main.w{padding-top:52px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -43,7 +43,7 @@ main{padding-top:26px}
 
 <h2>How a pick gets made</h2>
 <ol class="st">
-<li><h3>1. Load the lines</h3><p>In the afternoon we pull PrizePicks' NBA lines and the same players' lines from up to nine sportsbooks. Line data costs money, so on a busy night we may only load a few stats.</p></li>
+<li><h3>1. Load the lines</h3><p>Once a day we pull PrizePicks' NBA lines and the same players' lines from up to nine sportsbooks. Line data costs money, so on a busy night we may only load a few stats.</p></li>
 <li><h3>2. Find the fair chance</h3><p>A sportsbook's odds have its cut built in. We take that out, then combine the books into one fair chance for each side of the PrizePicks number.</p></li>
 <li><h3>3. Compare it with the bar</h3><p>A standard PrizePicks pick has to hit at least 54.2% of the time to break even. The verdict comes from how far a pick sits from that bar.</p></li>
 <li><h3>4. Log it before tip-off</h3><p>Good picks are saved with the line, the chance and the time. That saved version is the one we grade.</p></li>
@@ -52,10 +52,10 @@ main{padding-top:26px}
 
 <h2>What the verdicts mean</h2>
 <table><tbody>
-<tr><th scope="row"><b style="color:var(--g)">Good pick</b><br><span class="mu">At least two sportsbooks behind it</span></th><td>57.2% or more</td></tr>
-<tr><th scope="row"><b>Lean</b><br><span class="mu">Just over the bar, or only one sportsbook to go on</span></th><td>54.2% or more</td></tr>
+<tr><th scope="row"><b style="color:var(--g)">Good pick</b><br><span class="mu">At least two sportsbooks behind it</span></th><td>57.2% to 60%</td></tr>
+<tr><th scope="row"><b>Lean</b><br><span class="mu">Just over the bar, or only one sportsbook to go on</span></th><td>54.2% to 57.2%</td></tr>
 <tr><th scope="row"><b>Pass</b><br><span class="mu">Most lines land here</span></th><td>Under 54.2%</td></tr>
-<tr><th scope="row"><b style="color:#ffd166">Check news</b><br><span class="mu">Too good to be true. Usually an injury or an old line</span></th><td>Far over the bar</td></tr>
+<tr><th scope="row"><b style="color:#ffd166">Check news</b><br><span class="mu">Looks too good. It can mean an injury or an old line</span></th><td>60% or more</td></tr>
 </tbody></table>
 
 <h2>What a pick needs to hit</h2>
@@ -87,7 +87,7 @@ main{padding-top:26px}
 <li>We combine the prices of all the sportsbooks we can see. Before this, the price behind a pick usually came from a single one.</li>
 <li>A Good pick needs at least two sportsbooks behind it. One sportsbook's opinion is a Lean at most.</li>
 <li>Our own model now gets about a 5% say in the chance to hit, down from 15%, because testing didn't support more.</li>
-<li>We shrink our percentages to match what past picks really did, and we skip gaps that look too good to be true.</li>
+<li>We pull our percentages a little toward 50%, because past prices were a bit too sure, and we skip gaps that look too good to be true.</li>
 <li>Each game's picks close at its own tip-off. Before this there was one fixed time for the whole night.</li>
 <li>We removed a 5% boost we'd added to projections on December 21. It was a mistake, based on too few games.</li></ul>
 

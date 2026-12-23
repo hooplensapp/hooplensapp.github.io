@@ -131,13 +131,13 @@ footer p{max-width:44em}footer p+p{margin-top:12px}
 <p class="mu sm" style="margin-top:14px">Free to use. 21+. Not affiliated with PrizePicks.</p></div></div>
 
 <div class="lens" role="group" aria-label="Try it: move the PrizePicks line">
-<div class="rd" id="rd"><div class="vd g" id="vd">Good pick</div><p id="why">The sportsbooks' prices put Less than 9.5 rebounds at about 61%. A PrizePicks pick needs at least 54%.</p></div>
-<div class="sc" id="sc" style="--b:50%;--p:70%;--dir:90deg">
+<div class="rd" id="rd"><div class="vd g" id="vd">Good pick</div><p id="why">The sportsbooks' prices put Less than 16 points at about 58%. A PrizePicks pick needs at least 54%.</p></div>
+<div class="sc" id="sc" style="--b:50%;--p:80%;--dir:90deg">
 <svg class="ax" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true" id="ax"></svg>
 <div class="gap"></div><div class="pin bk"></div><div class="pin pp"></div>
 <div class="fb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<div class="mk bk">Sportsbooks<b>8.5</b></div><div class="mk pp"><b id="pv">9.5</b>PrizePicks</div>
-<input type="range" id="pp" min="6.5" max="10.5" step="0.5" value="9.5" aria-label="PrizePicks line, rebounds"></div>
+<div class="mk bk">Sportsbooks<b>14.5</b></div><div class="mk pp"><b id="pv">16</b>PrizePicks</div>
+<input type="range" id="pp" min="12.5" max="16.5" step="0.5" value="16" aria-label="PrizePicks line, points"></div>
 <p class="sn">Sample player, made-up lines. Drag the PrizePicks line to see what the app would say.</p></div>
 </section>
 
@@ -150,7 +150,7 @@ footer p{max-width:44em}footer p+p{margin-top:12px}
 
 <section class="sec" id="how"><div class="w"><h2>How a pick gets made</h2>
 <ol class="steps">
-<li><h3>1. Compare</h3><p>In the afternoon we load PrizePicks lines and the same lines from the sportsbooks we can see, then turn each book's odds into a fair chance.</p></li>
+<li><h3>1. Compare</h3><p>Once a day we load PrizePicks lines and the same lines from the sportsbooks we can see, then turn each book's odds into a fair chance.</p></li>
 <li><h3>2. Decide</h3><p>A Good pick needs at least two sportsbooks behind it and a clear cushion over the 54% a PrizePicks pick has to hit. Anything less is a Lean or a Pass.</p></li>
 <li><h3>3. Grade</h3><p>Picks are logged with a time stamp before tip-off. The next morning the box score decides, and the result goes on the record either way.</p></li>
 </ol><p style="margin-top:30px"><a class="lk" href="how-it-works.html">Read the full method and what we've tested</a></p></div></section>
@@ -192,24 +192,25 @@ footer p{max-width:44em}footer p+p{margin-top:12px}
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* the scale: chance of MORE at each PrizePicks line when the sportsbooks sit at 8.5, a coin flip there.
-   Worked out with the app's own rebound formula for a 26-32 minute player (a tie counts as neither). */
-const MORE={6.5:72,7:69,7.5:61,8:56,8.5:50,9:44,9.5:39,10:33,10.5:30},BE=54.2,X=v=>((v-6)/5*100)+'%';
+/* the scale: chance of MORE at each PrizePicks line when two sportsbooks sit at 14.5, -110 each way.
+   Worked out with tracker.price (points, 30 minutes), the numbers and verdict marks the app uses (a tie counts as neither). */
+const MORE={12.5:59.2,13:57,13.5:54,14:51.7,14.5:49.1,15:46.6,15.5:44.4,16:41.8,16.5:39.9},BE=54.2,GOOD=57.2,HOT=60,X=v=>((v-12)/5*100)+'%';
 $('#ax').innerHTML=Array.from({length:51},(_,i)=>`<line x1="${i*20}" x2="${i*20}" y1="0" y2="${i%10?i%5?9:17:26}"${i%10?'':' class="M"'}/>`).join('');
-$('#sc').insertAdjacentHTML('beforeend',[6,7,8,9,10,11].map(n=>`<span class="nu" style="left:${X(n)}" aria-hidden="true">${n}</span>`).join(''));
+$('#sc').insertAdjacentHTML('beforeend',[12,13,14,15,16,17].map(n=>`<span class="nu" style="left:${X(n)}" aria-hidden="true">${n}</span>`).join(''));
 const inp=$('#pp');
-function show(){const v=+inp.value,m=MORE[v],up=m>=50,p=up?m:100-m,e=p-BE,side=up?'More':'Less',s=$('#sc').style;
- s.setProperty('--b',X(8.5));s.setProperty('--p',X(v));s.setProperty('--dir',v<8.5?'270deg':'90deg');$('#pv').textContent=v;inp.setAttribute('aria-valuetext',v+' rebounds');
- const [a,c,t]=v===8.5?['Pass','','Same number at the sportsbooks. Each side is a coin flip, and a PrizePicks pick needs at least 54%.']
-  :e>15?['Check the news','w','A gap this big usually means an injury or an old line. Look it up before you touch it.']
-  :e>=3?['Good pick','g',`The sportsbooks' prices put ${side} than ${v} rebounds at about ${p}%. A PrizePicks pick needs at least 54%.`]
-  :['Lean','l',`${side} than ${v} rebounds is about ${p}%. That's just over the 54% a PrizePicks pick needs, so it's thin.`];
+function show(){const v=+inp.value,m=MORE[v],up=m>=50,p=up?m:100-m,n=Math.abs(p-BE)<.5?p.toFixed(1):Math.round(p),side=up?'More':'Less',s=$('#sc').style;
+ s.setProperty('--b',X(14.5));s.setProperty('--p',X(v));s.setProperty('--dir',v<14.5?'270deg':'90deg');$('#pv').textContent=v;$$('.nu').forEach(e=>e.style.opacity=+e.textContent===v?0:1);inp.setAttribute('aria-valuetext',v+' points');
+ const [a,c,t]=v===14.5?['Pass','','Same number at the sportsbooks. Each side is about a coin flip, and a PrizePicks pick needs at least 54%.']
+  :p>=HOT?['Check news','w',`That puts ${side} at about ${n}%, which looks too good. It can mean an injury or an old line, so look it up first.`]
+  :p>=GOOD?['Good pick','g',`The sportsbooks' prices put ${side} than ${v} points at about ${n}%. A PrizePicks pick needs at least 54%.`]
+  :p>=BE?['Lean','l',`${side} than ${v} points is about ${n}%. That's just over the 54.2% a PrizePicks pick needs, so it's thin.`]
+ :['Pass','',`${side} than ${v} points is about ${n}%. A PrizePicks pick needs 54.2%, so the difference is too small.`];
  const d=$('#vd');d.textContent=a;d.className='vd '+c;$('#why').textContent=t}
 let mine=false;inp.addEventListener('input',()=>{mine=true;$('#rd').setAttribute('aria-live','polite');$('#sc').classList.remove('an');show()});
 ['pointerdown','keydown'].forEach(e=>inp.addEventListener(e,()=>{mine=true}));
 /* one small demonstration when it first comes into view: the line drifts off, the verdict changes */
-if(!calm&&'IntersectionObserver' in window){inp.value=8.5;show();
- new IntersectionObserver((en,ob)=>{if(!en[0].isIntersecting)return;ob.disconnect();$('#sc').classList.add('an');[9,9.5].forEach((v,i)=>setTimeout(()=>{if(!mine){inp.value=v;show()}},900+i*620))},{threshold:.45}).observe($('#sc'))}else show();
+if(!calm&&'IntersectionObserver' in window){inp.value=14.5;show();
+ new IntersectionObserver((en,ob)=>{if(!en[0].isIntersecting)return;ob.disconnect();$('#sc').classList.add('an');[15,15.5,16].forEach((v,i)=>setTimeout(()=>{if(!mine){inp.value=v;show()}},900+i*620))},{threshold:.45}).observe($('#sc'))}else show();
 
 const tick='<svg class="ok" viewBox="0 0 20 20" role="img" aria-label="Yes"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#46f59a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 $$('[data-y]').forEach(e=>e.innerHTML=tick);$$('[data-n]').forEach(e=>e.innerHTML='<span class="no">No</span>');
