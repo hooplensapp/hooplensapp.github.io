@@ -39,7 +39,7 @@ MOVE_AFTER = 45         # minutes: the evening re-pull skips prices younger than
 DEFAULT_STATS = ",".join(odds.DEFAULT_MARKETS)
 PICK_COLS = ["game_date", "player", "stat", "line", "over_odds", "under_odds", "projection", "p_over", "p_market", "p_blend",
              "pick", "pick_prob", "pick_odds", "edge", "book", "dfs", "pp_type", "ref_line", "book_gap", "open_line",
-             "nb", "pc", "fl", "edge_raw", "pulled_at", "commence", "event_id", "note"]
+             "play", "nb", "pc", "fl", "edge_raw", "pulled_at", "commence", "event_id", "note"]
 
 
 def now_et():
@@ -118,7 +118,8 @@ def lock_updates(date, logged, pred, outs, market, disp):
     if todo:
         ms = [m for _, m, _, _ in todo]
         p = tracker.price(disp, [m["stat"] for m in ms], [ln for _, _, ln, _ in todo], [m["mins"] for m in ms], [m["quotes"] for m in ms])
-        for (k, m, ln, was), pc, nb in zip(todo, p["pc"], p["nb"]):
+        for (k, m, ln, was), pc, raw, nb in zip(todo, p["pc"], p["raw"], p["nb"]):
+            pc = raw if was is None else pc   # a pick from before Dec 23 was logged at the plain price
             if nb >= min(tracker.MIN_BOOKS, 1 if was is None else was):   # one book left is no match for a consensus
                 close[k] = dict(p=pc, nb=nb, line=min(m["lines"], key=lambda x: abs(x - ln)), at=m["at"])
     return remove, close
@@ -395,11 +396,11 @@ def pick_rows(L, fut, disp, w=None):
         best = None if r.dfs else r.over_book if side == "OVER" else r.under_book   # who offers the price we log
         rows.append(dict(game_date=day[r.who], player=r.who, stat=r.stat, line=float(r.line), over_odds=oo, under_odds=uo,
                          projection=round(r.mu, 1), p_over=round(r.po, 3), p_market=round(pmkt, 3), p_blend=round(pblend, 3),
-                         pick=side, pick_prob=round(prob, 3), pick_odds=price, edge=tracker.log_edge(edge, r.nb),
+                         pick=side, pick_prob=round(prob, 3), pick_odds=price, edge=tracker.log_edge(edge, r.nb, r.pc, side, r.kind),
                          book=tracker.book_title(best) if isinstance(best, str) else r.book, dfs=r.dfs, pp_type=r.kind,
                          ref_line=_num(r.ref_line) if r.dfs else None,
                          book_gap=tracker.book_gap(r.line, r.ref_line, side) if r.dfs else None, open_line=_num(r.open_line),
-                         nb=int(r.nb), pc=r.pc, fl=r.fl, edge_raw=round(edge, 4),
+                         play=tracker.is_play(edge, r.nb, r.pc, side, r.kind), nb=int(r.nb), pc=r.pc, fl=r.fl, edge_raw=round(edge, 4),
                          pulled_at=r.pulled_at, commence=r.commence, event_id=r.event_id, note=None))
     return pd.DataFrame(rows, columns=PICK_COLS)
 
@@ -603,8 +604,8 @@ def log_day(date, L, res, fut, pred, disp, manual_outs=()):
 
 
 def repull_wants(lines, logged):
-    """What an evening re-pull should look at first: {(event_id, market key): (plays, best edge, leans, best edge, lines
-    where PrizePicks and the books differ)}, bigger = first. From the lines file and the day's logged picks, the two
+    """What an evening re-pull should look at first: {(event_id, market key): (plays, leans, best lean, lines where
+    PrizePicks and the books differ)}, bigger = first. From the lines file and the day's logged picks, the two
     things a fresh GitHub runner has. Always the main market: it carries every book's line and PrizePicks' standard one,
     and a goblin or demon is priced from the same books."""
     L = lines[lines["event_id"].notna() & lines["stat"].isin(list(odds.SHORT))]
@@ -622,18 +623,18 @@ def repull_wants(lines, logged):
 
     def add(k, stat, i, edge=None):
         if (k, stat) in where:
-            w = want.setdefault((where[(k, stat)], odds.SHORT[stat]), [0, 0.0, 0, 0.0, 0])
+            w = want.setdefault((where[(k, stat)], odds.SHORT[stat]), [0, 0, 0.0, 0])
             w[i] += 1
             if edge is not None:
-                w[i + 1] = max(w[i + 1], float(edge))
+                w[2] = max(w[2], float(edge))
     if len(logged):
         for r, play in zip(logged.to_dict("records"), tracker.play_mask(logged)):
             if play or (_num(r.get("edge")) or -1) >= 0:
-                add(spelled(r["player"]), r["stat"], 0 if play else 2, r["edge"])
+                add(spelled(r["player"]), r["stat"], 0 if play else 1, None if play else r["edge"])
     for r in L.itertuples():
         rl = _num(getattr(r, "ref_line", None))
         if r.dfs is not None and r.dfs == r.dfs and bool(r.dfs) and pp_kind(r) == "standard" and rl is not None and rl != float(r.line):
-            add(tracker.name_key(r.player), r.stat, 4)
+            add(tracker.name_key(r.player), r.stat, 3)
     return {k: tuple(v) for k, v in want.items()}
 
 

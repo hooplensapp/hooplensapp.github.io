@@ -110,6 +110,8 @@ def test_repull_budget():
     b = odds.move_budget
     assert b("163", "2026-12-23", 15) == 5                        # 12% of what these games are worth
     assert b("18", "2026-12-31", 9) == 8                          # last slate: whatever is left over
+    assert b("190", "2026-12-28", 4) >= 1 and b("120", "2026-12-22", 3) == 1      # a small night still gets one check
+    assert b("60", "2026-12-22", 3) == 0                          # but not out of the later games' only market
     assert b("10000", "2026-12-23", 15) == 30 and b(None, "2026-12-23", 15) == 0
     os.environ["HL_REPULL_SHARE"] = "0"
     try:
@@ -188,6 +190,40 @@ def test_the_key_never_reaches_the_log():
             assert "SECRET" not in str(e) and e.__suppress_context__ | (e.__context__ is None)
         finally:
             requests.get = real
+
+
+def test_a_refused_book_list_falls_back_to_the_old_one(capsys=None):
+    schedule({25: 2})
+    a, b = (ev(i, "2026-12-25T22:00:00Z") for i in "ab")
+    asked = []
+    real = odds._get, odds.api_key, odds.now_utc
+
+    def get(url, params):
+        if url.endswith("/events"):
+            return [a[0], b[0]], {"x-requests-remaining": "208"}
+        asked.append(params["bookmakers"])
+        return (None if "novig" in params["bookmakers"] else dict(a=a[1], b=b[1])[url.split("/")[-2]]), {}
+    odds._get, odds.api_key, odds.now_utc = get, (lambda: "k"), (lambda: pd.Timestamp("2026-12-25T15:00Z"))
+    try:
+        d = odds.fetch_props(pd.Timestamp("2026-12-25"), ["PTS"])
+    finally:
+        odds._get, odds.api_key, odds.now_utc = real
+    assert set(d.event_id) == {"a", "b"} and asked == [",".join(x) for x in (odds.DEFAULT_BOOKS, odds.OLD_BOOKS, odds.OLD_BOOKS)]
+    # what counts as a refusal; a bad key still stops the pull
+    answer = lambda code, text: lambda *a, **k: type("R", (), dict(status_code=code, text=text, headers={}))()  # noqa: E731
+    real = requests.get
+    try:
+        for code, text in ((422, "INVALID"), (400, "Unknown bookmaker novig"), (401, "bookmakers not available on your plan")):
+            requests.get = answer(code, text)
+            assert odds._get("u", {})[0] is None
+        requests.get = answer(401, "invalid api key")
+        try:
+            odds._get("u", {})
+            raise AssertionError("should stop")
+        except SystemExit:
+            pass
+    finally:
+        requests.get = real
 
 
 if __name__ == "__main__":

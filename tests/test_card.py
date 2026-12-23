@@ -38,11 +38,16 @@ def put(*rows):
 def test_plays_first_then_the_best_leans():
     put(logged("Lean Low", edge=.004), logged("Play Small", edge=.031), logged("Pass", edge=-.02), logged("One Book", edge=.029, nb=1),
         logged("Play Big", edge=.06, dfs=False), logged("Lean High", edge=.02), logged("No Book", edge=.02, nb=0),
-        logged("Way Off", edge=.3), logged("Gob", edge=.09, kind="goblin"))
+        logged("Way Off", edge=.3), logged("Too Good", edge=.029, pc=.63, play=False), logged("Gob", edge=.09, kind="goblin"))
     c = tracker.official_card(DATE)
-    assert [x["player"] for x in c] == ["Play Big", "Play Small", "One Book", "Lean High", "Lean Low"]
-    assert c[1] == dict(player="Play Small", stat="PTS", line=20.5, pick="OVER", prob=.58, edge=.031, pp=True, nb=3, at="14:31")
-    assert c[0]["pp"] is False and tracker.official_card("2026-01-01") == []
+    assert [x["player"] for x in c] == ["Play Small", "Play Big", "Lean High", "Lean Low", "One Book"]
+    assert c[0] == dict(player="Play Small", stat="PTS", line=20.5, pick="OVER", prob=.58, edge=.031, pp=True, nb=3, at="14:31")
+    assert c[1]["pp"] is False and tracker.official_card("2026-01-01") == []
+
+
+def test_plays_are_not_ranked_by_edge():
+    put(logged("Bigger edge", edge=.09, nb=2, play=True), logged("More books", edge=.031, nb=8, play=True))
+    assert [x["player"] for x in tracker.official_card(DATE)] == ["More books", "Bigger edge"]
 
 
 def test_card_is_short_and_shows_a_lean_once():

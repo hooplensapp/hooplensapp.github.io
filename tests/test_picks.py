@@ -57,7 +57,7 @@ def reset():
 def test_books_two_points_higher_is_a_play():
     p = picks(slate(["draftkings", "fanduel", "betmgm"]))
     r = p[p.dfs].iloc[0]
-    assert (r["pick"], r.nb, r.fl) == ("OVER", 3, 24.5) and 0.58 < r.pc < 0.62
+    assert (r["pick"], r.nb, r.fl) == ("OVER", 3, 24.5) and 0.56 < r.pc < 0.60 and r.play
     assert abs(r.p_blend - (0.05 * r.p_over + 0.95 * r.pc)) < 1e-3
     assert r.edge == r.edge_raw == round(r.edge, 4) and tracker.PLAY_EDGE <= r.edge <= 0.15
     assert r.commence == "2026-12-24T00:30:00Z" and r.event_id == "e1" and r.pulled_at == f"{DATE} 14:30"
@@ -69,6 +69,14 @@ def test_one_book_is_a_lean_at_most():
     r = p[p.dfs].iloc[0]
     assert r.nb == 1 and r.edge_raw >= tracker.PLAY_EDGE and r.edge < tracker.PLAY_EDGE       # the real number is kept next to it
     assert not tracker.play_mask(p).any()
+
+
+def test_too_good_to_be_true_is_not_a_play():
+    books = ["draftkings", "fanduel", "betmgm"]
+    r = picks(slate(books, pp=20.5)).set_index("dfs").loc[True]           # four points off: PrizePicks knows something
+    assert r.pc >= 0.60 and r.nb == 3 and not r.play and r.edge < 0.03 <= r.edge_raw
+    r = picks(slate(books, pp=28.5)).set_index("dfs").loc[True]
+    assert r["pick"] == "UNDER" and r.pc <= 0.40 and not r.play and r.edge < 0.03
 
 
 def test_no_book_at_all_is_never_a_play():
@@ -90,13 +98,19 @@ def test_a_sportsbook_pick_is_logged_at_the_best_price_and_the_book_that_offers_
 
 def test_edge_never_rounds_up_into_a_play():
     e = tracker.log_edge
+    assert e(0.05, 5, 0.59, "OVER") == 0.05 and e(0.05, 5, 0.60, "OVER") < 0.03 and e(0.05, 5, 0.40, "UNDER") < 0.03   # too good
+    assert e(0.09, 5, 0.75, "OVER", "goblin") == 0.09 and e(0.09, 1, 0.75, "OVER", "goblin") < 0.03
     assert e(0.02996, 5) < 0.03 and e(0.03, 5) == 0.03 and e(0.05123, 2) == 0.0512 and e(0.2, 4) == 0.2
     assert e(0.05, 1) < 0.03 and e(0.05, 0) < 0.03 and e(-0.021, 1) == -0.021 and e(0.012, 1) == 0.012
 
 
 def test_play_mask():
-    m = tracker.play_mask(pd.DataFrame(dict(edge=[.03, .15, .151, .029, .05, .05, .05, np.nan], nb=[2, 9, 9, 9, 1, 0, np.nan, 9])))
-    assert list(m) == [True, True, False, False, False, False, True, False]     # nb missing = logged before Dec 23: today's rule
+    e = [.03, .15, .151, .029, .05, .05, .05, np.nan]
+    m = tracker.play_mask(pd.DataFrame(dict(edge=e, play=[np.nan, np.nan, np.nan, np.nan, False, "False", True, np.nan])))
+    assert list(m) == [True, True, False, False, False, False, True, False]     # no `play` = logged before Dec 23: the old rule
+    f = tracker.is_play
+    assert f(.03, 2, .57) and f(.15, 2, .57) and not f(.0299, 9, .57) and not f(.151, 9, .57) and not f(.05, 1, .57) and not f(.05, 0, None)
+    assert f(.05, 5, .5999) and not f(.05, 5, .60) and not f(.05, 5, .40, "UNDER") and f(.05, 5, .41, "UNDER") and not f(.05, 5, .57, "OVER", "goblin")
     assert list(tracker.play_mask(pd.DataFrame(dict(edge=[.05, .01])))) == [True, False]
 
 
@@ -109,8 +123,8 @@ def graded(n=1, **kw):
 def test_the_public_record_counts_old_picks_as_before_and_new_one_book_picks_never():
     reset()
     old = graded(3, player="Old", game_date="2026-12-20")                                                      # no nb column yet
-    one = [dict(r, edge=tracker.log_edge(.06, 1), edge_raw=.06, nb=1) for r in graded(4, player="One")]
-    two = [dict(r, edge=tracker.log_edge(.06, 2), edge_raw=.06, nb=2) for r in graded(2, player="Two")]
+    one = [dict(r, edge=tracker.log_edge(.06, 1), edge_raw=.06, nb=1, play=False) for r in graded(4, player="One")]
+    two = [dict(r, edge=tracker.log_edge(.06, 2), edge_raw=.06, nb=2, play=True) for r in graded(2, player="Two")]
     pd.DataFrame(old).to_csv(tracker.OUT_DIR / "tracker_graded.csv", index=False)
     before = dashboard.load_record()
     pd.DataFrame(old + one + two).to_csv(tracker.OUT_DIR / "tracker_graded.csv", index=False)

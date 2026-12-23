@@ -27,8 +27,8 @@ DISP = {"PTS": dict(kind="nb", k=3.3, tiers=T, kt=[1.0, 2.9, 5.2, 10.4], pa=0.99
 
 def p1(stat, line, quotes, minutes=34.0):
     """One row: (pc, nb, fl)."""
-    r = tracker.price(DISP, [stat], [line], [minutes], [quotes]).iloc[0]
-    return float(r.pc), int(r.nb), float(r.fl)
+    r = tracker.price(DISP, [stat], [line], [minutes], [quotes]).iloc[0]   # the plain average; SHRINK has its own test
+    return float(r.raw), int(r.nb), float(r.fl)
 
 
 def even(code, line):
@@ -48,7 +48,7 @@ def test_one_book_reproduces_the_old_number():
             S.append(stat), L.append(line), M.append(m), Q.append([("DK", ref, o, u)])
             want.append(model.implied_over(DISP[stat], ref, tracker.market_over(o, u), line, m))
     got = tracker.price(DISP, S, L, M, Q)
-    assert np.allclose(got["pc"], want, atol=1e-9) and (got["nb"] == 1).all()
+    assert np.allclose(got["raw"], want, atol=1e-9) and (got["nb"] == 1).all()
     # and exactly the vig-free price when the lines match
     assert p1("PTS", 24.5, [("DK", 24.5, -142, 108)])[0] == tracker.market_over(-142, 108)
 
@@ -94,6 +94,16 @@ def test_fair_line():
     assert 25.3 < two < 25.7
     steals = p1("STL", 0.5, [("DK", 0.5, 130, -165)])[2]                 # less than even money to get one steal
     assert 0 < steals < 0.5
+
+
+def test_the_average_is_pulled_in_before_anyone_uses_it():
+    lg = lambda p: np.log(p / (1 - p))  # noqa: E731
+    r = tracker.price(DISP, ["PTS", "AST"], [24.5, 5.5], [34.0, 34.0], [[("DK", 24.5, -150, 125)], [("DK", 5.5, -150, 125)]])
+    assert abs(lg(r.pc[0]) - (0.925 * lg(r.raw[0]) - 0.037)) < 1e-9 and abs(lg(r.pc[1]) - 0.925 * lg(r.raw[1])) < 1e-9
+    d = pd.DataFrame([dict(player="A B", stat="PTS", line=24.5, over_odds=-150, under_odds=125, book="DraftKings", dfs=False)])
+    out = tracker.price_lines(d, DISP, [34.0])
+    assert out["pc"][0] == round(r.pc[0], 4)                             # the app gets the pulled-in number ...
+    assert abs(out["fl"][0] - p1("PTS", 24.5, [("DK", 24.5, -150, 125)])[2]) < 0.051     # ... and the books' own fair line
 
 
 def test_no_book_no_price():

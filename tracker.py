@@ -91,7 +91,9 @@ def same_player(a, b) -> bool:
 # (The Odds API key, our short code, the name it shows) - the codes are what books_json and the app use
 BOOKS = [("draftkings", "DK", "DraftKings"), ("fanduel", "FD", "FanDuel"), ("betmgm", "MGM", "BetMGM"),
          ("williamhill_us", "CZR", "Caesars"), ("espnbet", "TSB", "theScore Bet"), ("fanatics", "FAN", "Fanatics"),
-         ("hardrockbet", "HR", "Hard Rock Bet"), ("betrivers", "BR", "BetRivers"), ("bovada", "BOV", "Bovada")]
+         ("hardrockbet", "HR", "Hard Rock Bet"), ("betrivers", "BR", "BetRivers"), ("bovada", "BOV", "Bovada"),
+         ("betonlineag", "BOL", "BetOnline.ag"), ("pinnacle", "PIN", "Pinnacle"), ("novig", "NOV", "Novig")]
+FAIR_ONLY = {"BOL", "PIN", "NOV"}   # count toward the fair price, never shown as the price to take
 _CODES = {x.lower(): c for k, c, t in BOOKS for x in (k, t)}
 _TITLES = {c: t for _, c, t in BOOKS}
 
@@ -177,6 +179,8 @@ BLEND_PRIOR_SD = 0.05    # one player-game says ~0.04 about the weight (1/varian
 BLEND_W_DEFAULT = BLEND_PRIOR
 PLAY_EDGE = 0.03         # a blended edge this big is a "play" ...
 MAX_EDGE = 0.15          # ... unless it's bigger than this: the line looks wrong, usually news we don't have
+TOO_GOOD = 0.60          # same when the books alone give our side this much ("Check news"): on 3 seasons of points lines, sides
+#                          said to be 58%+ won about half the time (research history.md)
 
 
 def blend_w():
@@ -219,12 +223,24 @@ def market_over(over_odds=None, under_odds=None, dfs=False):
 #   leaving out a book that sits far from the others made the log loss WORSE at every cut-off tried (0.15-0.5 logit), and so
 #   did the median: the odd one out is more often early than stale. Against DraftKings alone (31,259 props) the average of
 #   all books was better in each of three seasons; two books already bring most of that.
+#   Shrink: the average is a little too sure of itself and overs land a little less often than priced, so its logit is
+#   pulled in before anything else uses it: SHRINK = (slope, intercept), fitted on those same points props (research
+#   history.md). Points only, so other stats get the slope without the over/under tilt.
+SHRINK = {"PTS": (0.925, -0.037), None: (0.925, 0.0)}
 MIN_BOOKS = 2          # a play needs at least this many sportsbooks behind its price: one book is one opinion
 
 
 def _logit(p):
     p = np.clip(p, 1e-4, 1 - 1e-4)
     return np.log(p / (1 - p))
+
+
+def shrink_pc(stats, p):
+    """The books' average, pulled in by SHRINK (one stat per probability)."""
+    ab = np.array([SHRINK.get(s, SHRINK[None]) for s in stats], float).reshape(-1, 2)
+    p = np.asarray(p, float)
+    x = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.where(np.isfinite(p), 1 / (1 + np.exp(-(ab[:, 0] * np.log(x / (1 - x)) + ab[:, 1]))), np.nan)
 
 
 def _mean_for(d, line, p, minutes):
@@ -256,7 +272,8 @@ def _fair_line(d, mu, minutes):
 
 def price(disp, stats, lines, minutes, quotes) -> pd.DataFrame:
     """The books' fair price for many rows at once. stats / lines / minutes / quotes (see quotes_of) are one per row.
-      pc  consensus P(over the row's line), whole-number lines without the push; NaN when no book quotes it
+      pc  consensus P(over the row's line) after SHRINK, whole-number lines without the push; NaN when no book quotes it
+      raw the same before SHRINK
       nb  how many sportsbooks are in it
       fl  the books' fair line: where that probability is 50%"""
     n = len(lines)
@@ -287,7 +304,7 @@ def price(disp, stats, lines, minutes, quotes) -> pd.DataFrame:
                 pc[i], mid[j] = (1 / (1 + np.exp(-x[a:b].mean())) for x in (lh, lm))
         first = np.cumsum(size) - size
         fl[rows] = _fair_line(d, _mean_for(d, ref[first], mid, m[first]), m[first])
-    return pd.DataFrame(dict(pc=pc, nb=nb, fl=fl))
+    return pd.DataFrame(dict(pc=shrink_pc(stats, pc), nb=nb, fl=fl, raw=pc))
 
 
 def price_lines(df, disp, minutes) -> pd.DataFrame:
@@ -305,24 +322,39 @@ def price_lines(df, disp, minutes) -> pd.DataFrame:
     return out
 
 
-# The two-book rule, and how it is stored. `edge` is what every reader selects plays by (dashboard.load_record, tune_plays,
-# the 6 pm re-pull), so a pick that may not count as a play is logged with an edge below PLAY_EDGE and its real number in
-# edge_raw. That holds for one book's opinion (nb 1) and for a PrizePicks line no sportsbook prices at all (nb 0: there is
-# nothing to measure it against but a made-up 50%). Rows logged before Dec 23 have no nb and keep the rule they were made
-# under. Nothing already logged is rewritten.
-def log_edge(edge, nb):
-    """The edge a pick is logged with: 4 decimals, and never rounded or allowed up into play territory."""
-    edge = float(edge)
-    if edge >= PLAY_EDGE and nb >= MIN_BOOKS:
-        return round(edge, 4)
-    return min(round(edge, 4), PLAY_EDGE - (0.001 if edge >= PLAY_EDGE else 0.0001))
+# What counts as a play is decided once, when the pick is logged, and stored in the `play` column; every count reads that.
+# Rows from before Dec 23 have no `play` and keep the rule they were made under (edge 3-15%). Nothing logged is rewritten.
+# Anything that still selects by `edge` alone must reach the same answer, so a pick that clears the bar but isn't a play
+# (one book, no book, too good) is logged with an edge just under it and its real number in edge_raw.
+def is_play(edge, nb, pc=None, side="OVER", kind="") -> bool:
+    """A standard line with a 3-15% edge, MIN_BOOKS sportsbooks behind the price, and not too good to be true."""
+    return kind not in ALT_TYPES and PLAY_EDGE <= edge <= MAX_EDGE and nb >= MIN_BOOKS and not too_good(pc, side, kind)
+
+
+def too_good(pc, side, kind="") -> bool:
+    """The books' price gives our side TOO_GOOD or more. Goblins are meant to be likely: exempt, like demons."""
+    pc = _num(pc)
+    return kind not in ALT_TYPES and pc is not None and (pc if side == "OVER" else 1 - pc) >= TOO_GOOD
+
+
+def log_edge(edge, nb, pc=None, side="OVER", kind=""):
+    """The edge a pick is logged with: 4 decimals, never rounded or allowed up over the bar. (Goblins and demons are
+    judged in their own block, by edge, so there it's only the number of books that holds them under it.)"""
+    e = round(float(edge), 4)
+    if edge < PLAY_EDGE:
+        return min(e, PLAY_EDGE - 0.0001)
+    return PLAY_EDGE - 0.001 if nb < MIN_BOOKS or too_good(pc, side, kind) else e
 
 
 def play_mask(d) -> pd.Series:
-    """Which logged rows are plays: edge 3-15% and, for rows that recorded it, at least MIN_BOOKS sportsbooks."""
+    """Which logged rows are plays: the stored `play`; for rows from before it was stored, edge 3-15%."""
     e = pd.to_numeric(d["edge"], errors="coerce") if "edge" in d else pd.Series(np.nan, index=d.index)
-    nb = pd.to_numeric(d["nb"], errors="coerce") if "nb" in d else pd.Series(np.nan, index=d.index)
-    return (e >= PLAY_EDGE) & (e <= MAX_EDGE) & (nb.isna() | (nb >= MIN_BOOKS))
+    old = (e >= PLAY_EDGE) & (e <= MAX_EDGE)
+    if "play" not in d:
+        return old
+    said = d["play"].map(lambda x: {"true": 1.0, "1.0": 1.0, "1": 1.0, "false": 0.0, "0.0": 0.0, "0": 0.0}.get(str(x).lower()))
+    said = pd.to_numeric(said, errors="coerce")
+    return said.eq(1.0).where(said.notna(), old).astype(bool)
 
 
 def make_pick(po, over_odds=None, under_odds=None, dfs=False, w=None, pm=None, pp_type=None):
@@ -461,16 +493,20 @@ def day_picks(date) -> pd.DataFrame:
 def official_card(date, most=12) -> list:
     """The slate's locked picks for the app, straight from the pick log: plays first (every one of them counts in the
     record, so both copies of a play show), then the best leans (edge from 0, at least one book, once per player+stat).
-    Goblins and demons have their own record and are left out."""
+    Plays are NOT ordered by edge: past the bar a bigger edge hasn't won more. PrizePicks first, then the most books.
+    Goblins and demons have their own record and are left out, and so is anything too good to be true."""
     d = day_picks(date)
     if not len(d):
         return []
     d = d[~d["pp_type"].isin(ALT_TYPES)].copy()
-    e, nb = pd.to_numeric(d["edge"], errors="coerce"), pd.to_numeric(d["nb"], errors="coerce") if "nb" in d else pd.Series(np.nan, index=d.index)
-    d["play"], d["nb"], d["k"] = play_mask(d), nb, d["player"].map(name_key)
-    d = d[d["play"] | ((e >= 0) & (e < PLAY_EDGE) & ~(nb < 1))].sort_values(["play", "edge", "dfs"], ascending=False, kind="stable")
-    plays = d[d["play"]]
-    leans = d[~d["play"] & ~(d["k"] + d["stat"]).isin(plays["k"] + plays["stat"])].drop_duplicates(["k", "stat"])
+    e = pd.to_numeric(d["edge"], errors="coerce")
+    d["isplay"], d["nb"] = play_mask(d), pd.to_numeric(d["nb"], errors="coerce") if "nb" in d else np.nan
+    d["k"], d["two"] = d["player"].map(name_key), d["nb"].fillna(MIN_BOOKS) >= MIN_BOOKS
+    odd = [too_good(p, s) for p, s in zip(d["pc"], d["pick"])] if "pc" in d else False
+    plays = d[d["isplay"]].sort_values(["dfs", "nb"], ascending=False, kind="stable")
+    leans = d[~d["isplay"] & (e >= 0) & (e < PLAY_EDGE) & ~(d["nb"] < 1) & ~pd.Series(odd, index=d.index)]
+    leans = leans.sort_values(["two", "edge", "dfs"], ascending=False, kind="stable")   # one book's opinion last
+    leans = leans[~(leans["k"] + leans["stat"]).isin(plays["k"] + plays["stat"])].drop_duplicates(["k", "stat"])
     return [dict(player=str(r.player), stat=str(r.stat), line=float(r.line), pick=str(r.pick), prob=float(r.pick_prob), edge=float(r.edge),
                  pp=bool(r.dfs), nb=None if pd.isna(r.nb) else int(r.nb), at=str(r.logged_at)[11:16])
             for r in pd.concat([plays, leans]).head(most).itertuples()]

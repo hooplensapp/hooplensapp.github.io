@@ -97,7 +97,7 @@ def test_noon_lock_then_evening_merge():
     for c in ("line", "pick", "over_odds", "under_odds", "p_over", "p_market", "p_blend", "pick_prob", "pick_odds", "edge"):
         assert a[c] == n0[c], c
     assert a.p_market_open == 0.50 and a.pick_open == "OVER" and a.close_line == 23.5
-    assert a.p_market_close > 0.55     # books moved the line up past our over: market P(over 22.5) rose
+    assert a.p_market_close > 0.53     # books moved the line up past our over: market P(over 22.5) rose
     pp = after[(after.player == "Alpha Guard") & after.dfs.astype(bool)].iloc[0]
     assert pp.line == 21.5 and pp.close_line == 22.5 and pp.p_market == 0.58
     # new key: added at its current price, CLV starts at its own logged price
@@ -106,7 +106,7 @@ def test_noon_lock_then_evening_merge():
     assert len(m["added"]) == 1 and m["kept"] == 3 and m["closed"] == 3
     # CLV from the locked noon price to the latest price; positive = market moved toward our pick
     g = tracker.add_clv(after).set_index(["player", "stat", "dfs"])
-    assert g.loc[("Alpha Guard", "PTS", False), "clv"] > 0.05 and g.loc[("Alpha Guard", "PTS", False), "clv_beat"] == 1
+    assert g.loc[("Alpha Guard", "PTS", False), "clv"] > 0.03 and g.loc[("Alpha Guard", "PTS", False), "clv_beat"] == 1
     c = g.loc[("Charlie Center", "AST", False)]
     expect = -(tracker.market_over(-130, 110) - 0.48)            # under pick, books moved toward the over
     assert abs(c.clv - expect) < 1e-3 and c.clv < 0 and c.clv_beat == 0

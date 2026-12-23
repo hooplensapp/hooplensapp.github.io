@@ -15,7 +15,7 @@ import pandas as pd
 import requests
 
 from config import DATA_DIR, ROOT
-from tracker import book_code, main_line, market_over, name_key, payout, quotes_of, same_player, stamp_et
+from tracker import FAIR_ONLY, american_to_prob, book_code, main_line, market_over, name_key, payout, quotes_of, same_player, stamp_et
 
 API = "https://api.the-odds-api.com/v4/sports/basketball_nba"
 MARKETS = {"player_points": "PTS", "player_rebounds": "REB", "player_assists": "AST",
@@ -37,8 +37,13 @@ DEMON_PRICE = 100  # the API's placeholder price for a demon (see note above)
 # PTS leads clearly, the middle of the list could still swap places.
 DEFAULT_MARKETS = ["PTS", "RA", "PR", "REB", "PRA", "AST", "FG3M", "PA", "STOCKS", "STL", "BLK"]
 DFS_BOOKS = {"prizepicks", "underdog", "pick6", "parlayplay", "dabble_us_dfs", "betr_us_dfs"}
-DEFAULT_BOOKS = ["prizepicks", "draftkings", "fanduel", "betmgm", "williamhill_us",
-                 "espnbet", "fanatics", "hardrockbet", "betrivers", "bovada"]  # 10 = same credit cost as 1 book
+# 10 names = the credit cost of 1 book. Caesars and Fanatics are paid-plan only and never answered us; BetOnline, Pinnacle
+# and Novig are here for the fair price (tracker.FAIR_ONLY). Bovada is first in line if one of them turns out empty.
+DEFAULT_BOOKS = ["prizepicks", "draftkings", "fanduel", "betmgm", "espnbet",
+                 "hardrockbet", "betrivers", "betonlineag", "pinnacle", "novig"]
+OLD_BOOKS = ["prizepicks", "draftkings", "fanduel", "betmgm", "williamhill_us",
+             "espnbet", "fanatics", "hardrockbet", "betrivers", "bovada"]   # known to work: used if the API refuses the list
+MAX_VIG = 0.10   # a two-sided quote adding up to more than 110% is a placeholder, not an opinion
 
 
 def market_key(token: str) -> str | None:
@@ -68,8 +73,10 @@ def _get(url, params):
         r = requests.get(url, params=params, timeout=30)
     except requests.RequestException as e:   # its own message holds the URL, and the URL holds the key
         raise requests.ConnectionError(f"The Odds API can't be reached ({type(e).__name__})") from None
+    txt = r.text.lower() if r.status_code >= 400 else ""
+    if r.status_code in (400, 401, 403) and "bookmaker" in txt:   # it doesn't know, or won't sell us, a book on the list
+        return None, r.headers
     if r.status_code in (401, 429):
-        txt = r.text.lower()
         if "quota" in txt or "credits" in txt or "usage" in txt or r.status_code == 429:
             raise SystemExit("The Odds API says this month's credits are used up - skipping the pull "
                              "(projections only until the 1st).")
@@ -146,9 +153,15 @@ def _odds_for(events, markets_of, books, key):
     paid for is kept. Returns (rows, credits left)."""
     rows, left = [], None
     for e, markets in ((e, markets_of(e)) for e in events):
+        ask = lambda b: _get(f"{API}/events/{e}/odds", {"apiKey": key, "markets": ",".join(markets), "oddsFormat": "american",  # noqa: B023,E731
+                                                        "bookmakers": ",".join(b[:10])})
         try:
-            js, hdr = _get(f"{API}/events/{e}/odds", {"apiKey": key, "markets": ",".join(markets), "oddsFormat": "american",
-                                                      "bookmakers": ",".join(books[:10])})
+            js, hdr = ask(books)
+            if js is None and books != OLD_BOOKS:   # refused (free): the list we know works, for this game and the rest
+                js, hdr = ask(OLD_BOOKS)
+                if js is not None:
+                    print("  The Odds API refused the book list - using the old one for this pull")
+                    books = OLD_BOOKS
         except SystemExit as err:
             if not rows:
                 raise
@@ -161,6 +174,15 @@ def _odds_for(events, markets_of, books, key):
         rows += parse_event(js, books) if js else []
     df = pd.DataFrame(rows, columns=LINE_COLS)
     df["pulled_at"] = df["books_at"] = stamp_et()
+    if len(df):
+        got = {}
+        for q in df.drop_duplicates(["player", "stat", "event_id"])["books_json"]:
+            for x in json.loads(q):
+                got[x[0]] = got.get(x[0], 0) + 1
+        got = {"PRIZEPICKS": int(df["dfs"].sum()), **got}
+        asked = [book_code(b) for b in books[:10]]
+        print("Usable lines by book: " + ", ".join(f"{c} {got[c]}" for c in asked if got.get(c))
+              + "".join(f" | nothing from {', '.join(x)}" for x in [[c for c in asked if not got.get(c)]] if x))
     return df, left
 
 
@@ -201,7 +223,8 @@ def parse_event(js: dict, books: list[str]) -> list[dict]:
     Per player+stat, books_json lists every sportsbook's main two-sided line, [[code, line, over, under], ...] in
     `books` order (a book listing several lines: the one priced closest to even). Then:
       * one sportsbook row at the books' main line (tracker.main_line) with the BEST price on each side and who
-        offers it (over_book / under_book); `book` is the first book at that line, for display
+        offers it (over_book / under_book); `book` is the first book at that line, for display. Books that are only here
+        for the fair price (FAIR_ONLY) set neither the line nor the price
       * one PrizePicks/pick'em row per line, with the books' main line and ONE real book's quote at it as ref_*
     Books spell some players differently: spellings that are the same person become one player here.
 
@@ -249,7 +272,7 @@ def parse_event(js: dict, books: list[str]) -> list[dict]:
                         alts.setdefault(k, {})[pt] = pr.get("over")
                     continue
                 ov, un = _am(pr.get("over")), _am(pr.get("under"))
-                if ov is None or un is None:
+                if ov is None or un is None or american_to_prob(ov) + american_to_prob(un) - 1 > MAX_VIG:
                     continue
                 off, mine = abs(market_over(ov, un) - 0.5), quotes.setdefault(k, {})
                 if bk["key"] not in mine or off < mine[bk["key"]][0]:
@@ -257,14 +280,16 @@ def parse_event(js: dict, books: list[str]) -> list[dict]:
     out, ref = [], {}
     for k, by in quotes.items():
         q = [by[b][1] for b in sorted(by, key=lambda b: (rank.get(b, 99), b))]
-        ln = main_line(q)
-        at = [x for x in q if x[1] == ln]
+        ours = [x for x in q if x[0] not in FAIR_ONLY]   # books you can bet at
+        ln = main_line(ours or q)
+        at = [x for x in ours or q if x[1] == ln]
         over, under = max(at, key=lambda x: payout(x[2])), max(at, key=lambda x: payout(x[3]))   # ties: first book
         js_ = json.dumps(q, separators=(",", ":"))
         ref[k] = dict(ref_line=ln, ref_over=at[0][2], ref_under=at[0][3], ref_book=title[at[0][0]], books_json=js_)
-        out.append(dict(base, player=spell[k[0]][1], stat=k[1], line=ln, over_odds=over[2], under_odds=under[3],
-                        book=title[at[0][0]], over_book=over[0], under_book=under[0], dfs=False, pp_type=None,
-                        books_json=js_))
+        if ours:
+            out.append(dict(base, player=spell[k[0]][1], stat=k[1], line=ln, over_odds=over[2], under_odds=under[3],
+                            book=title[at[0][0]], over_book=over[0], under_book=under[0], dfs=False, pp_type=None,
+                            books_json=js_))
     none = dict(ref_line=None, ref_over=None, ref_under=None, ref_book=None, books_json="[]")
 
     def dfs_row(k, pt, book, t):
@@ -335,7 +360,10 @@ def move_budget(remaining, date, n_games, later=None, reserve=RESERVE, share=Non
     cap = int(os.environ.get("HL_MOVE_MAX", "30")) if cap is None else cap
     later = games_later(date) if later is None else later
     spend = max(0, int(float(remaining)) - reserve)
-    return int(min(cap, spend * share * n_games / (later + share * n_games))) if share else 0
+    if not share or not spend:
+        return 0
+    n = int(spend * share * n_games / (later + share * n_games) + 0.5)
+    return min(cap, max(n, 1 if spend > later else 0))   # a small night still gets one, unless a later game needs it
 
 
 def move_plan(wanted, budget):

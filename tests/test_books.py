@@ -54,11 +54,11 @@ def one(d, dfs, player="Jalen Brunson"):
     return x.iloc[0]
 
 
-def test_every_book_is_kept_in_order_with_codes():
+def test_every_book_is_kept_in_order_with_codes(books=odds.OLD_BOOKS):
     q = {k: {"Jalen Brunson": [(27.5, -110 - i, -110 + 0)]} for i, k in enumerate(
         ["bovada", "betrivers", "hardrockbet", "fanatics", "espnbet", "williamhill_us", "betmgm", "fanduel", "draftkings"])}
     q["lowvig"] = {"Jalen Brunson": [(27.5, -105, -105)]}                  # a book we have no short code for
-    b = json.loads(one(rows(event(q)), False).books_json)
+    b = json.loads(one(rows(event(q), books), False).books_json)
     assert [x[0] for x in b] == ["DK", "FD", "MGM", "CZR", "TSB", "FAN", "HR", "BR", "BOV", "LOWVIG"]
     assert b[0] == ["DK", 27.5, -118, -110] and all(isinstance(v, int) for x in b for v in x[2:])
     assert " " not in one(rows(event(q)), False).books_json                 # compact
@@ -216,6 +216,29 @@ def test_repull_into_a_file_from_before_every_book_was_kept():
     b = one(m, False)
     assert b.line == 28.5 and json.loads(b.open_books) == [["DK", 27.5, -110, -105]]       # all that file knew
     assert pd.isna(one(m, False, "Trae Young").pulled_at)
+
+
+def test_the_books_we_ask_for():
+    assert len(odds.DEFAULT_BOOKS) == len(odds.OLD_BOOKS) == 10          # 10 names cost the same credit as one
+    assert [tracker.book_code(b) for b in odds.DEFAULT_BOOKS[1:]] == ["DK", "FD", "MGM", "TSB", "HR", "BR", "BOL", "PIN", "NOV"]
+
+
+def test_fair_price_books_never_set_the_price_or_the_line():
+    d = rows(event({"prizepicks": {"Jalen Brunson": [(27.5, -137, -137)]}, "draftkings": {"Jalen Brunson": [(27.5, -115, -105)]},
+                    "pinnacle": {"Jalen Brunson": [(28.5, 104, -118)]}, "novig": {"Jalen Brunson": [(28.5, 110, -112)]},
+                    "betonlineag": {"Jalen Brunson": [(27.5, 105, -125)]}}))
+    b, pp = one(d, False), one(d, True)
+    assert (b.line, b.over_odds, b.over_book, b.under_odds, b.under_book, b.book) == (27.5, -115, "DK", -105, "DK", "DraftKings")
+    assert [x[0] for x in json.loads(b.books_json)] == [x[0] for x in json.loads(pp.books_json)] == ["DK", "BOL", "PIN", "NOV"]
+    # nobody to bet with: no sportsbook row, but PrizePicks' line still has a fair price behind it
+    d = rows(event({"prizepicks": {"Jalen Brunson": [(27.5, -137, -137)]}, "pinnacle": {"Jalen Brunson": [(28.5, -110, -110)]}}))
+    assert d.dfs.all() and one(d, True).ref_line == 28.5 and one(d, True).ref_book == "Pinnacle"
+
+
+def test_a_quote_with_a_huge_vig_is_not_an_opinion():
+    d = rows(event({"novig": {"Jalen Brunson": [(27.5, -175, -175)]}, "draftkings": {"Jalen Brunson": [(27.5, -115, -115)]},
+                    "fanduel": {"Jalen Brunson": [(27.5, -122, -122)]}, "betmgm": {"Jalen Brunson": [(27.5, -123, -123)]}}))
+    assert [x[0] for x in json.loads(one(d, False).books_json)] == ["DK", "FD"]         # 107.0%, 109.9%, 110.3%, 127%
 
 
 if __name__ == "__main__":
