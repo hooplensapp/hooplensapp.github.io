@@ -245,9 +245,10 @@ def card_picks(date):
     fn = getattr(tracker, "official_card", None)
     if callable(fn):
         try:
-            c = fn(date)
+            c = fn(date, 1000)   # its default stops at 12 rows: the headline has to count every play the record will
             if c is not None:
-                return c
+                play = [e for e in c if tracker.PLAY_EDGE <= e["edge"] <= MAX_EDGE and (e.get("nb") is None or e["nb"] >= 2)]
+                return play + [e for e in c if e not in play][:max(0, 12 - len(play))]
         except Exception as e:  # noqa: BLE001  the log below still has them
             print("tracker.official_card failed, reading the log instead:", e)
     num = lambda c: pd.to_numeric(d[c], errors="coerce") if c in d else pd.Series(np.nan, index=d.index)  # noqa: E731

@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-os.environ.setdefault("NBA_HOME", tempfile.mkdtemp())
+os.environ["NBA_HOME"] = tempfile.mkdtemp()  # nothing here writes into the real output/
 sys.path.insert(0, str(HERE.parent))
 
 import numpy as np  # noqa: E402
