@@ -625,3 +625,16 @@ def test_lag_report(capsys):
     gate.main(["lags"], get=Web(**{"event=schedule": json.dumps({"workflow_runs": runs})}), nap=None, clock=None)
     o = capsys.readouterr().out
     assert "5.2 h" in o and "5.5 h" in o and "2 runs" in o and "longest gap 23 min" in o
+
+
+def test_an_early_pull_by_hand_is_that_days_one_pull():
+    now = datetime(2026, 12, 24, 4, 20, tzinfo=ET)
+    slate = {"2026-12-24": [], "2026-12-25": [{"tip": "2026-12-25T17:00:00Z", "status": "pre"}], "2026-12-26": []}
+    base = gate.decide(now, {}, slate, None, "workflow_dispatch", "pull")
+    a = gate.early(base, now, "2026-12-25", {}, slate, "pull")
+    assert a["run"] and "pull" in a["do"] and a["day"] == a["show"] == "2026-12-25"
+    for day, want, done in (("2026-12-26", "pull", {}), ("2026-12-24", "pull", {}), ("2026-12-29", "pull", {}), ("x; rm", "pull", {}), ("", "pull", {}),
+                            ("2026-12-25", "board", {}), ("2026-12-25", "pull", {"days": {"2026-12-25": {"pull": "2026-12-24T04:00:00-05:00"}}})):
+        assert gate.early(base, now, day, done, slate, want) == base
+    later = gate.decide(datetime(2026, 12, 25, 0, 30, tzinfo=ET), {"days": {"2026-12-25": {"pull": "2026-12-24T04:25:00-05:00"}}}, slate)
+    assert "pull" not in later["do"]

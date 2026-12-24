@@ -130,7 +130,8 @@ def board(do, day, show, out: Path, now, main, credits) -> dict:
 
     if not res["built"] and ("board" in do or ("pull" in do and have)):
         show = show or next_slate(st, day)
-        cmd = ("props", "--file", str(f), "--date", day) if show == day and have else ("project", "--date", show)
+        g = out / f"props_{show}_lines.csv"      # lines pulled early for the next slate stay on its board
+        cmd = ("props", "--file", str(g), "--date", show) if show and games_in(g) else ("project", "--date", show)
         ok, text = run(*cmd) if show else (False, "no upcoming games on the schedule")
         if not ok and "No unplayed games" in text and show == day and next_slate(st, day):
             ok, text = run("project", "--date", next_slate(st, day))
@@ -174,7 +175,15 @@ def media_key(out: Path, slate: str) -> str:
             return False
     card = rows("tracker_picks.csv", lambda r: r["game_date"][:10] == slate and play(r), ("player", "stat", "line", "pick", "dfs"))
     done = rows("tracker_graded.csv", lambda r: r.get("result") in ("win", "loss", "push") and play(r), ("game_date", "player", "stat", "line", "result"))
-    return hashlib.sha1(json.dumps([slate, (out / f"props_{slate}_lines.csv").exists(), card, done]).encode()).hexdigest()[:16]
+    now = {}      # where PrizePicks has each pick's line now: a moved line needs a new graphic
+    f = out / f"props_{slate}_lines.csv"
+    if card and f.exists():
+        with f.open(newline="", encoding="utf-8") as h:
+            for r in csv.DictReader(h):
+                if r.get("dfs") == "True" and (r.get("pp_type") or "standard") == "standard":
+                    now[r["player"], r["stat"]] = r["line"]
+    moved = [now.get((c[0], c[1]), "") for c in card if c[4] == "True"]
+    return hashlib.sha1(json.dumps([slate, f.exists(), card, done, moved]).encode()).hexdigest()[:16]
 
 
 # ------------------------------------------------------------------ command line

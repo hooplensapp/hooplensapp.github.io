@@ -273,6 +273,22 @@ def lags(repo, token, get=fetch):
         print(f"{len(rows)} runs, median {sorted(h for *_, h in rows)[len(rows) // 2]:.1f} h late, longest gap {max(gaps):.0f} min")
 
 
+def early(a, now, day, done, slate, want):
+    """A pull run by hand for a slate one or two days ahead (HL_FOR): it becomes that day's one pull, so nothing is bought twice."""
+    try:
+        d = date.fromisoformat((day or "").strip())
+    except ValueError:
+        return a
+    today = now.astimezone(ET).date()
+    if want != "pull" or not today < d <= today + timedelta(days=2) or done.get("bad"):
+        return a
+    m = (done.get("days") or {}).get(str(d)) or {}
+    if not [g for g in slate.get(str(d)) or [] if g.get("status") != "off"] or {"pull", "thin", "broke", "paid_fail"} & set(m):
+        return a
+    do = [x for x in a["do"] if x == "grade"] + ["pull", "board"]
+    return {**a, "run": True, "do": do, "day": str(d), "show": str(d), "wait": 0, "why": f"early pull for {d}"}
+
+
 def _now():
     fake = os.environ.get("HL_NOW", "").strip()      # tests and dry runs only
     return (datetime.fromisoformat(fake).replace(tzinfo=ET) if fake else datetime.now(ET))
@@ -291,7 +307,7 @@ def main(argv, get=fetch, nap=time.sleep, clock=_now):
     def ask():
         now = clock()
         done, slate, fails = gather(now, repo, token, get, nap)
-        return now, decide(now, done, slate, config(env), event, want, fails)
+        return now, early(decide(now, done, slate, config(env), event, want, fails), now, env.get("HL_FOR") if event == "workflow_dispatch" else "", done, slate, want)
     now, a = ask()
     late = lag(env.get("HL_CRON"), now)
     if late is not None:

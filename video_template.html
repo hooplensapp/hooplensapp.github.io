@@ -46,7 +46,7 @@ function ruler(a,b,o={}){const id='r'+(++nid),g=Math.abs(a.v-b.v),w=896,room=m=>
 const R={},scale=(at,a,b,o)=>{const id=ruler(a,b,o);return `<div data-r="${id}" data-i="${at}" data-k="none"></div>`};
 const wl=r=>`${r.w}-${r.l}${r.p?'-'+r.p:''}`,call=p=>`${p.side[0]}${p.side.slice(1).toLowerCase()} ${p.line}`,col=p=>/MORE|OVER/i.test(p.side)?'var(--g)':'var(--r)';
 const S=[],add=(d,html,cls='')=>S.push({d,html,cls});
-const picked=p=>p.dfs!==false&&p.book_line!=null&&p.book_line!==p.line?scale(.35,{v:p.book_line,t:'Sportsbooks',c:CY},{v:p.line,t:'PrizePicks',c:VI})
+const picked=p=>p.now!=null?scale(.35,{v:p.line,t:'Logged',c:'#eef4ff'},{v:p.now,t:'Now',c:VI}):p.dfs!==false&&p.book_line!=null&&p.book_line!==p.line?scale(.35,{v:p.book_line,t:'Sportsbooks',c:CY},{v:p.line,t:'PrizePicks',c:VI})
  :scale(.35,{v:Math.round((p.prob-p.edge)*100),t:'Needs',n:pc(p.prob-p.edge),c:'#c9d4ee'},{v:Math.round(p.prob*100),t:'Estimate',n:pc(p.prob),c:/MORE|OVER/i.test(p.side)?GR:RE},{span:22,step:5,unit:'%'});
 const lean=p=>p.lean?`${p.lean[0]===p.lean[1]?'All '+p.lean[1]:p.lean[0]+' of '+p.lean[1]} sportsbooks lean ${call(p).split(' ')[0]}.`:p.nb>=2?`${p.nb} sportsbooks checked.`:'';
 const form=p=>p.last10&&p.last10[0]/p.last10[1]>=.5?`${/MORE|OVER/i.test(p.side)?'Over':'Under'} in ${p.last10[0]} of the last ${p.last10[1]} games.`:p.last10?`Only ${p.last10[0]} of the last ${p.last10[1]} games went this way.`:'';
@@ -56,7 +56,7 @@ function record(r){if(!r||!(r.w+r.l))return add(2.4,el('big',0,'We grade every p
 const end=line=>add(2.9,`<img src="logo.svg" alt="" data-i="0" data-k="pop">`+el('stk fit',.12,line,'pop','font-size:66px;align-self:center')+el('url',.3,'hooplensapp.github.io')+el('fine',.45,'Estimates, not guarantees. 21+. Not affiliated with PrizePicks.<br>Gambling problem? Call 1-800-GAMBLER.'),'end');
 if(X.kind==='daily'&&T.mode==='picks'){const P=T.plays,n=T.total||P.length,k=P.length;
  add(2.7,(T.checked?el('stk',0,'We checked','pop','transform-origin:0 50%')+el('',.05,`<span data-c="${T.checked}">0</span>`,'up','font:400 300px/.9 var(--d);letter-spacing:-.05em')+el('big',.05,'PrizePicks lines','up','font-size:88px'):el('big',0,'Today on PrizePicks'))
-  +el('stk',1.25,`${n} made it`,'pop',`background:${GR};margin-top:10px`));
+  +el('stk',1.25,`${n} made it`+(P.some(p=>p.now!=null)?', lines moved':''),'pop',`background:${GR};margin-top:10px`));
  P.forEach((p,i)=>{add(k===1?4.6:k===2?4:3.3,el('lab',0,n===1?'Today\'s one pick':n>k?`Top ${k} of ${n}: number ${i+1}`:`Pick ${i+1}`)+head(p)+picked(p)+el('pct',1.5,`<b>${pc(p.prob)}</b><span>our estimate<br>needs ${pc(p.prob-p.edge)}</span>`)+el('ev',1.9,esc(lean(p)||form(p))),'top" style="--col:'+col(p));
   if(k===1&&p.games&&p.games.length>=5){const mx=Math.max(p.line*1.12,...p.games),ov=/MORE|OVER/i.test(p.side);
    add(3.1,el('nm fit',0,esc(p.player),'none')+el('ev',0,`Last ${p.games.length} games against ${p.line}`,'none')+`<div class="bars">${p.games.map((v,j)=>`<i data-i="${.1+j*.08}" data-k="bar" data-h="${Math.max(2,v/mx*100)}" style="background:${v===p.line?'#56688f':(ov?v>p.line:v<p.line)?'#2fbf7d':'#7a4a72'}"></i>`).join('')}<u style="bottom:${p.line/mx*100}%"></u></div><div class="vals">${p.games.map(v=>`<b>${num(v)}</b>`).join('')}</div>`+el('ev',1,esc(form(p))),'top')}});

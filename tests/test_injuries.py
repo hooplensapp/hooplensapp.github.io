@@ -134,7 +134,7 @@ def test_yesterdays_rows_survive_the_midnight_rollover(data, monkeypatch):
     """At midnight the report lists only the new day; a team that hasn't reported yet still needs its last one."""
     now = pd.Timestamp.now(tz="America/New_York")
     y, t = (now - pd.Timedelta(days=1)).strftime("%m/%d/%Y"), now.strftime("%m/%d/%Y")
-    old = TEXT.replace("12/22/2026", y).replace("12/23/2026", t)
+    old = TEXT.replace("12/22/2026", "@@").replace("12/23/2026", t).replace("@@", y)
     rep = now.strftime("%Y-%m-%d %I:%M%p")
     store(data, old, rep, now.strftime("%Y-%m-%d %H:%M"))
     new = injuries.parse_pdf_text(f"{t} 10:30 (ET) GSW@LAC Golden State Warriors NOT YET SUBMITTED LA Clippers Towns, Karl- Anthony Out Rest").assign(source="NBA official", report=rep)

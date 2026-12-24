@@ -75,8 +75,8 @@ const isGood=(k,b,s)=>k.edge>=PLAY&&k.edge<=CAP&&(V4||b.nb!=null?nBooks(b)>=2:tr
    card null = nothing logged for this slate, so there is nothing to post, whatever the board shows */
 const V4='card' in D;
 function official(){return (D.card||[]).filter(c=>c.edge>=.03&&c.edge<=CAP&&(c.nb==null||c.nb>=2)).map(c=>{
-  const p=who.get(norm(c.player))||{name:c.player,proj:{},games:[],ctx:{}},cur=((c.pp?p.pp:p.book)||{})[c.stat],b=cur&&cur.line===c.line?{...cur,dfs:!!c.pp}:{line:c.line,dfs:!!c.pp,nb:c.nb};
-  return{p,s:c.stat,b:{...b,nb:c.nb??b.nb},k:{side:c.pick,prob:c.prob,edge:c.edge},at:c.at}}).sort((a,b)=>b.b.dfs-a.b.dfs)}
+  const p=who.get(norm(c.player))||{name:c.player,proj:{},games:[],ctx:{}},cur=((c.pp?p.pp:p.book)||{})[c.stat],b=cur&&cur.line===c.line?{...cur,dfs:!!c.pp}:{line:c.line,dfs:!!c.pp,nb:c.nb},now=c.pp&&cur&&!cur.type&&cur.line!==c.line?cur.line:null;
+  return{p,now,s:c.stat,b:{...b,nb:c.nb??b.nb},k:{side:c.pick,prob:c.prob,edge:c.edge},at:c.at}}).sort((a,b)=>b.b.dfs-a.b.dfs)}
 /* a payload from before the official card existed: work the picks out here, one per player */
 function worked(){const o=[];for(const [mode,dfs] of [['pp',true],['book',false]]){if(o.length>=3)break;
   for(const p of P){if(!(p.proj.MIN>=18))continue;for(const s in p[mode]||{}){const b={...p[mode][s],dfs};if(b.type)continue;const k=pick(p,s,b);if(isGood(k,b,s))o.push({p,s,b,k})}}}
@@ -120,7 +120,8 @@ function scale(a,b,{w=896,span,step=1,unit=''}={}){const H=110,ax=46,g=Math.abs(
 ${t.join('')}<rect x="${xl}" y="${ax-3}" width="${Math.max(0,xr-xl)}" height="6" fill="url(#${id})"/><rect x="${xl-2.5}" y="${ax-20}" width="5" height="44" rx="2.5" fill="${l.c}"/><rect x="${xr-2.5}" y="${ax-20}" width="5" height="44" rx="2.5" fill="${r.c}"/>
 <g fill="none" stroke="#eef4ff" stroke-width="5" stroke-linecap="round">${k(xl-p,bt,1,1)}${k(xr+p,bt,-1,1)}${k(xl-p,bb,1,-1)}${k(xr+p,bb,-1,-1)}</g>${lb(l,xl-p-18,'end')}${lb(r,xr+p+18,'start')}</svg>`}
 /* different numbers: show the two lines. Same number: show the chance against what the pick needs. */
-function look(x,w){const m=mainLine(x.b),L=x.b.line;
+function look(x,w){if(x.now!=null)return scale({v:x.b.line,t:'We logged',c:'#eef4ff'},{v:x.now,t:'PrizePicks now',c:'#bd93ff'},{w});
+ const m=mainLine(x.b),L=x.b.line;
  if(m!=null&&m!==L&&x.b.dfs)return scale({v:m,t:'Sportsbooks',c:'#3cf0ff'},{v:L,t:'PrizePicks',c:'#bd93ff'},{w});
  const need=Math.round((x.k.prob-x.k.edge)*100),c=Math.round(x.k.prob*100);return scale({v:need,t:'Needs',n:need+'%',c:'#a8b5d2'},{v:c,t:'Our estimate',n:c+'%',c:x.k.side==='OVER'?'#46f59a':'#ff5b78'},{w,span:Math.max(22,Math.abs(c-need)*2.6),step:5,unit:'%'})}
 
@@ -137,9 +138,10 @@ const V={...(story?{h:1920,pt:92,pb:52,h1:124,g1:48,g2:42,cf:46,fm:40,lg:72}:{h:
   :{0:{nf:48,sf:31,tf:35,pf:62,nd:25,sm:12,em:8,ef:31,rp:22,fn:46,fs:31,fp:11},1:{rp:28,nf:66,sf:34,tf:42,pf:92,nd:29,sm:22,em:14,ef:31,bh:96},2:{rg:20,rp:26,nf:54,sf:33,tf:40,pf:76,nd:27,sm:18,em:14,ef:30},3:{pt:34,pb:28,lg:56,h1:72,g1:18,g2:18,rg:13,rp:15,nf:43,sf:28,tf:32,pf:60,nd:23,sm:6,em:0,ef:27,fm:16}})[big]};
 for(const k in V)document.documentElement.style.setProperty('--'+k,typeof V[k]==='number'?V[k]+'px':V[k]);
 const court=`<svg class="court" viewBox="0 0 1080 450" preserveAspectRatio="none"><defs><linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a15eff" stop-opacity="0"/><stop offset=".4" stop-color="#8a7fff" stop-opacity=".34"/><stop offset="1" stop-color="#3cf0ff" stop-opacity=".5"/></linearGradient></defs><rect y="60" width="1080" height="390" fill="#0f0826" opacity=".5"/><g fill="none" stroke="url(#cl)" stroke-width="3"><path d="M-60 450 L350 60 L730 60 L1140 450M540 60V450M60 450Q540 250 1020 450"/><ellipse cx="540" cy="230" rx="200" ry="56"/></g><path d="M0 60H1080" stroke="#a15eff" stroke-width="2" opacity=".5"/></svg>`;
-const title={picks:`${n} pick${n>1?'s':''} today`,none:'No picks today',waiting:"Lines aren't in yet"}[mode];
+const mv=plays.filter(x=>x.now!=null).length;
+const title={picks:`${n} pick${n>1?'s':''} ${mv?'logged':'today'}`,none:'No picks today',waiting:"Lines aren't in yet"}[mode];
 const games=(D.meta||{}).matchups||0;
-const sub={picks:n>3?`<b>${checked||'All'}</b> PrizePicks lines checked. Here are 3 of the ${n}.`:checked?`<b>${checked}</b> PrizePicks line${checked>1?'s':''} checked against the sportsbooks`:'Checked against the sportsbooks',none:odd?'We checked every line we could. None made the list.':'We checked every line we could. Nothing cleared the bar.',waiting:`Next up: ${games} game${games===1?'':'s'} on ${esc(D.slate||'')}. We post picks once PrizePicks and the sportsbooks have lines up.`}[mode];
+const sub={picks:mv?`<b>${mv===n?(n>1?'Every line has':'The line has'):mv+' of '+n+' lines '+(mv>1?'have':'has')} moved since.</b> Check the number in your app.${n>3?` Here are 3 of the ${n}.`:''}`:n>3?`<b>${checked||'All'}</b> PrizePicks lines checked. Here are 3 of the ${n}.`:checked?`<b>${checked}</b> PrizePicks line${checked>1?'s':''} checked against the sportsbooks`:'Checked against the sportsbooks',none:odd?'We checked every line we could. None made the list.':'We checked every line we could. Nothing cleared the bar.',waiting:`Next up: ${games} game${games===1?'':'s'} on ${esc(D.slate||'')}. We post picks once PrizePicks and the sportsbooks have lines up.`}[mode];
 const E=(x,m)=>{const a=facts(x),keep=a.filter(y=>y[0]!=='gap'||mainLine(x.b)===x.b.line||m>2),r=keep.filter(y=>y[0]!=='risk').slice(0,m).concat(m>2?keep.filter(y=>y[0]==='risk'):[]);return r.map(y=>y[0]==='books'?`<b>${esc(y[1])}</b>`:esc(y[1])).join(' ')};
 let body='';
 if(mode==='picks')body=`<div class="rows">${top.map(x=>`<div class="row" style="--col:${col(x)}">${head(x)}${look(x,[0,760,800,story?896:930][big])}<div class="ev">${big<3?E(x,big===1?3:2):brief(x)}</div>${big===1?bars(x):''}</div>`).join('')}</div>`;
@@ -156,7 +158,7 @@ ${story||big<2?`<div class="stk cta fit">${cta}</div>`:''}
 
 /* what this card shows, as data: make_share.py saves it as top3.json for the video, the captions and the Discord post */
 const books=b=>quotes(b).map(q=>[q[0],q[1]]);
-const out=x=>{const q=lean(x.p,x.s,x.b,x.k.side,x.b.line),g=l10(x);return{id:x.p.id,player:x.p.name,team:x.p.team||'',opp:x.p.opp||'',home:!!x.p.home,stat:x.s,label:LAB[x.s]||x.s,long:LONG[x.s]||x.s,line:x.b.line,side:x.b.dfs?word(x).toUpperCase():x.k.side,dfs:!!x.b.dfs,book:x.b.book||'',
+const out=x=>{const q=lean(x.p,x.s,x.b,x.k.side,x.b.line),g=l10(x);return{id:x.p.id,player:x.p.name,team:x.p.team||'',opp:x.p.opp||'',home:!!x.p.home,stat:x.s,label:LAB[x.s]||x.s,long:LONG[x.s]||x.s,line:x.b.line,now:x.now??null,side:x.b.dfs?word(x).toUpperCase():x.k.side,dfs:!!x.b.dfs,book:x.b.book||'',
  odds:x.b.dfs?null:(x.k.side==='OVER'?x.b.over:x.b.under)??null,prob:Math.round(x.k.prob*1e4)/1e4,edge:Math.round(x.k.edge*1e4)/1e4,nb:nBooks(x.b)||null,book_line:mainLine(x.b),books:books(x.b),lean:q.of>=2?[q.n,q.of]:null,last10:g.n>=5?[g.h,g.n]:null,games:g.g.map(y=>y[x.s]),
  tip:(D.tips||{})[x.p.team]||null,at:x.at||null,why:why(x)}};
 document.body.dataset.top=JSON.stringify({slate:D.slate||'',date:D.slate_date||'',mode,total:n,checked,differ,near,games,lines_at:D.lines_at||'',last_tip:Object.values(D.tips||{}).sort().pop()||null,official:V4,bar:Math.round((BE+PLAY)*1e4)/1e4,need:BE,

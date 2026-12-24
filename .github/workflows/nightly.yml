@@ -46,6 +46,10 @@ on:
         description: "Retrain the model this run"
         type: boolean
         default: false
+      day:
+        description: "With pull: a slate one or two days ahead, e.g. 2026-12-25 (becomes that day's one pull)"
+        type: string
+        default: ""
       splurge:
         description: "ONE-OFF: extra stats to pull now past the credit budget, e.g. REB,AST,PA (keeps 20 credits; today's saved lines are kept)"
         type: string
@@ -97,6 +101,7 @@ jobs:
           HL_EVENT: ${{ github.event_name }}
           HL_CRON: ${{ github.event.schedule }}
           HL_WANT: ${{ inputs.do }}
+          HL_FOR: ${{ inputs.day }}
         run: python3 gate.py decide
 
   run:

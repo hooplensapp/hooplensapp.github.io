@@ -80,6 +80,13 @@ def pick_day(t, k):
     p = ps[0]
     who, what, pct, need = p["player"], call(p), round(p["prob"] * 100), round((p["prob"] - (p.get("edge") if p.get("edge") is not None else p["prob"] - .542)) * 100)
     pp, bl = p.get("dfs", True), p.get("book_line")
+    if any(q.get("now") is not None for q in ps):      # don't advertise a number people can't get any more
+        q = next(q for q in ps if q.get("now") is not None)
+        whoq, w, z = q["player"], call(q), num(q["now"])
+        r0 = f"Record since {nice(r['since'])}: {wl(r['w'], r['l'], r.get('p'))}. " if r.get("since") and r["w"] + r["l"] else ""
+        return ([f"We logged {whoq} at {num(q['line'])}. Now it's {z}.", "The lines moved after we logged them.", "Check the line before you play it.", f"{whoq}: {num(q['line'])} is now {z}."],
+                [f"Logged: {whoq}, {w}. PrizePicks is at {z} now.", "Our picks keep the line we logged. Yours may be different now.", "Lines move. Check the number in your app first.", f"{whoq} moved from {num(q['line'])} to {z}. We grade the line we logged."],
+                [f"{r0}Misses stay up. These are estimates.", f"{r0}We grade the line we logged, hit or miss."])
     gap = pp and bl is not None and bl != p["line"]
     rec = f"Record since {nice(r['since'])}: {wl(r['w'], r['l'], r.get('p'))}. " if r.get("since") and r["w"] + r["l"] else ""
     them = "it does" if n == 1 else "they do"
