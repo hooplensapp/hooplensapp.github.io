@@ -47,7 +47,7 @@ on:
         type: boolean
         default: false
       day:
-        description: "With pull: a slate one or two days ahead, e.g. 2026-12-25 (becomes that day's one pull)"
+        description: "With pull or splurge: a slate one or two days ahead, e.g. 2026-12-25 (becomes that day's one pull)"
         type: string
         default: ""
       splurge:
@@ -191,7 +191,8 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           HL_SPLURGE: "1"
           SPLURGE_STATS: ${{ inputs.splurge }}
-        run: python main.py fetchprops --stats "$SPLURGE_STATS" --alt "" || echo "::warning::Extra pull did not complete"
+          SPLURGE_DAY: ${{ inputs.day }}
+        run: python main.py fetchprops --stats "$SPLURGE_STATS" --date "${SPLURGE_DAY:-$DAY}" --alt "" || echo "::warning::Extra pull did not complete"
 
       - name: Lines and board
         id: board
