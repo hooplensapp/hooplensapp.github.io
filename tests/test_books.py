@@ -249,3 +249,12 @@ if __name__ == "__main__":
             print("ok", name)
             n += 1
     print(f"{n} tests passed")
+
+
+def test_far_off_leftover_quotes_are_not_opinions():
+    import json as _j
+    import tracker as _t
+    junk, good = ["NOV", 29.5, 2028, -19900], ["DK", 15.5, -115, -111]
+    assert not _t.real_quote(2028, -19900) and not _t.real_quote(-99900, 900) and _t.real_quote(-115, -111) and _t.real_quote(230, -310)
+    assert [q[0] for q in _t.quotes_of(dict(books_json=_j.dumps([good, junk]), line=15.5, dfs=True))] == ["DK"]
+    assert _t.quotes_of(dict(books_json=_j.dumps([junk]), line=15.5, dfs=True)) == []

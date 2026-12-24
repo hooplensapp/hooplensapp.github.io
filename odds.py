@@ -16,7 +16,7 @@ import pandas as pd
 import requests
 
 from config import DATA_DIR, ROOT
-from tracker import FAIR_ONLY, american_to_prob, book_code, main_line, market_over, name_key, payout, quotes_of, same_player, stamp_et
+from tracker import FAIR_ONLY, american_to_prob, book_code, main_line, market_over, name_key, payout, quotes_of, real_quote, same_player, stamp_et
 
 API = "https://api.the-odds-api.com/v4/sports/basketball_nba"
 MARKETS = {"player_points": "PTS", "player_rebounds": "REB", "player_assists": "AST",
@@ -280,7 +280,7 @@ def parse_event(js: dict, books: list[str]) -> list[dict]:
                         alts.setdefault(k, {})[pt] = pr.get("over")
                     continue
                 ov, un = _am(pr.get("over")), _am(pr.get("under"))
-                if ov is None or un is None or american_to_prob(ov) + american_to_prob(un) - 1 > MAX_VIG:
+                if ov is None or un is None or american_to_prob(ov) + american_to_prob(un) - 1 > MAX_VIG or not real_quote(ov, un):
                     continue
                 off, mine = abs(market_over(ov, un) - 0.5), quotes.setdefault(k, {})
                 if bk["key"] not in mine or off < mine[bk["key"]][0]:

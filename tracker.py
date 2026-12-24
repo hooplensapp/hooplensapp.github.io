@@ -107,6 +107,12 @@ def book_title(code) -> str:
     return _TITLES.get(code, str(code))
 
 
+def real_quote(over, under) -> bool:
+    """A main line sits near 50/50. A quote whose fair chance is past 80/20 is a leftover offer at some far-off number
+    (Novig, Dec 23-24: 107 of them, like 29.5 at -19900 for a 15.5-point scorer), not an opinion on the line."""
+    return over is None or under is None or 0.20 <= market_over(over, under) <= 0.80
+
+
 def quotes_of(r) -> list:
     """The sportsbook quotes behind a lines-file row: [(code, line, over, under), ...].
     Files pulled before every book was kept (Dec 23) have one: ref_* on a PrizePicks row, the row itself on a
@@ -115,7 +121,7 @@ def quotes_of(r) -> list:
     j = g("books_json", None)
     if isinstance(j, str):
         try:
-            return [(str(c), float(ln), _num(o), _num(u)) for c, ln, o, u in json.loads(j)]
+            return [q for q in ((str(c), float(ln), _num(o), _num(u)) for c, ln, o, u in json.loads(j)) if real_quote(q[2], q[3])]
         except (TypeError, ValueError):
             pass
     d = g("dfs", False)
