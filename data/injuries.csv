@@ -1,0 +1,158 @@
+player,status,row,team,game_date,reason,source,report,fetched
+Vít Krejčí,Out,2,POR,2026-12-26,Injury/Illness - Left Ankle Fracture,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Damian Lillard,Out,3,POR,2026-12-26,Injury/Illness - Right Calf Injury Management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Ja Morant,Available,4,POR,2026-12-26,Injury/Illness - Face Mask,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Shaedon Sharpe,Out,5,POR,2026-12-26,Injury/Illness - Right Meniscus Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Chris Youngblood,Out,6,POR,2026-12-26,G League - Two-Way Washington Wizards,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Justin Champagnie,Out,7,POR,2026-12-26,Injury/Illness - Right Foot Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Anthony Davis,Questionable,8,POR,2026-12-26,Injury/Illness - Mid back soreness,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Kyshawn George,Questionable,9,POR,2026-12-26,Injury/Illness - Right Groin Soreness,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Tristan Vukcevic,Out,10,POR,2026-12-26,Injury/Illness - Left Hip Impingement,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jamir Watkins,Out,11,POR,2026-12-26,Injury/Illness - Left ACL Repair / Surgery 03:30 (ET) CHA@ATL Charlotte Hornets,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Grayson Allen,Questionable,12,POR,2026-12-26,Injury/Illness - Right Knee Inflammation,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Moussa Diabaté,Out,13,POR,2026-12-26,Injury/Illness - Concussion-Like Symptoms,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Kon Knueppel,Out,14,POR,2026-12-26,Injury/Illness - Left Hamstring Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Coby White,Out,15,POR,2026-12-26,Injury/Illness - Left Groin Strain Injury Report: 12/26/26 01:15 AM Page 2 of 7,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Rafael Castro,Questionable,17,ATL,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Mouhamed Gueye,Out,18,ATL,2026-12-26,Injury/Illness - Left Foot Fracture,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jalen Johnson,Out,19,ATL,2026-12-26,Injury/Illness - Left Ankle Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+CJ McCollum,Out,20,ATL,2026-12-26,Injury/Illness - Left Calf Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Asa Newell,Out,21,ATL,2026-12-26,Injury/Illness - Left Great Toe Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Henri Veesaar,Out,22,ATL,2026-12-26,Injury/Illness - Right ACL Repair / Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Henri Surgery Veesaar,Out,22,ATL,2026-12-26,Injury/Illness - Right ACL Repair / Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Henri Toe Surgery Veesaar,Out,22,ATL,2026-12-26,Injury/Illness - Right ACL Repair / Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Aaron Wiggins,Out,23,ATL,2026-12-26,Injury/Illness - Left Achilles Tendinitis / Tendinopathy 05:00 (ET) IND@UTA Indiana Pacers,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Tyrese Haliburton,Out,24,ATL,2026-12-26,Injury/Illness - Left Hamstring Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Quenton Jackson,Out,25,ATL,2026-12-26,Injury/Illness - Left 5th Metatarsal Fracture (Jones Fracture),NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Ben Sheppard,Out,26,ATL,2026-12-26,Injury/Illness - Left Meniscus Tear Utah Jazz,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jonas Aidoo,Out,27,ATL,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Kobe Bufkin,Out,28,ATL,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Josh Green,Out,29,ATL,2026-12-26,Injury/Illness - Right Ankle Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Harrison Ingram,Out,30,ATL,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Lauri Markkanen,Questionable,31,ATL,2026-12-26,Injury/Illness - Left Calf Contusion,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jusuf Nurkić,Questionable,32,ATL,2026-12-26,Injury/Illness - Right Foot injury management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Darryn Peterson,Out,33,ATL,2026-12-26,Injury/Illness - Right Adductor Strain Injury Report: 12/26/26 01:15 AM Page 3 of 7 06:00 (ET) NOP@BKN,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Malik Dia,Out,35,NOP,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+AJ Johnson,Out,36,NOP,2026-12-26,G League - On Assignment,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Bennedict Mathurin,Questionable,37,NOP,2026-12-26,Injury/Illness - Left Plantar Fasciitis,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Karlo Matković,Questionable,38,NOP,2026-12-26,Injury/Illness - Left Achilles Tendinitis Pierre,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jaron Pierre Jr.,Out,39,NOP,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Julian Reese,Out,40,NOP,2026-12-26,G League - Two-Way Brooklyn Nets,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Chaney Johnson,Out,41,NOP,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Drake Powell,Out,42,NOP,2026-12-26,G League - On Assignment,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Ben Saraf,Out,43,NOP,2026-12-26,G League - On Assignment,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Nolan Traore,Out,44,NOP,2026-12-26,Injury/Illness - Right Hamstring Strain 07:00 (ET) TOR@ORL Toronto Raptors,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Scottie Barnes,Out,45,NOP,2026-12-26,Injury/Illness - Right Knee Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jamison Battle,Questionable,46,NOP,2026-12-26,Injury/Illness - Left Ankle Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jaden Bradley,Out,47,NOP,2026-12-26,G League - On Assignment,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Trayce Jackson-Davis,Out,48,NOP,2026-12-26,Injury/Illness - Left Ankle Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Kawhi Leonard,Out,49,NOP,2026-12-26,Injury/Illness - Left Knee Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jakob Poeltl,Questionable,50,NOP,2026-12-26,Injury/Illness - Right Oblique Strain Orlando Magic,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Paolo Banchero,Out,51,NOP,2026-12-26,Injury/Illness - Right High Ankle Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Goga Bitadze,Out,52,NOP,2026-12-26,Injury/Illness - Left Ruptured pectoral tendon Injury Report: 12/26/26 01:15 AM Page 4 of 7,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jonathan Isaac,Out,53,NOP,2026-12-26,Injury/Illness - Left Knee Injury Management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Izaiyah Nelson,Out,54,NOP,2026-12-26,Injury/Illness - Left Ankle injury recovery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Izaiyah Management Nelson,Out,54,NOP,2026-12-26,Injury/Illness - Left Ankle injury recovery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Izaiyah Injury Management Nelson,Out,54,NOP,2026-12-26,Injury/Illness - Left Ankle injury recovery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Noah Penda,Out,55,NOP,2026-12-26,Injury/Illness - Right Partially torn hamstring,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jase Richardson,Questionable,56,NOP,2026-12-26,Injury/Illness - Concussion Protocol,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Franz Wagner,Out,57,NOP,2026-12-26,Injury/Illness - Left Ankle Sprain 08:00 (ET) DET@CHI Detroit Pistons,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Cade Cunningham,Out,58,NOP,2026-12-26,Injury/Illness - Right Knee Tendinopathy,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jalen Duren,Out,59,NOP,2026-12-26,Injury/Illness - Right Hamstring Injury Management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Isaac Jones,Out,60,NOP,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Ugonna Onyenso,Out,61,NOP,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Ugonna Two-Way Onyenso,Out,61,NOP,2026-12-26,G League - Two-Way,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Taurean Prince,Out,62,NOP,2026-12-26,Injury/Illness - Right Knee Arthroscopy Chicago Bulls,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Noa Essengue,Questionable,63,NOP,2026-12-26,Injury/Illness - Left Hip Contusion,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jalen Smith,Out,64,NOP,2026-12-26,Injury/Illness - Left Calf Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Patrick Williams,Questionable,65,NOP,2026-12-26,Injury/Illness - Right Hamstring Tightness / Soreness,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Caleb Wilson,Questionable,66,NOP,2026-12-26,Injury/Illness - Right Metacarpal Fracture Injury Report: 12/26/26 01:15 AM Page 5 of 7 PHX@DAL Phoenix Suns,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Dillon Brooks,Out,67,NOP,2026-12-26,Injury/Illness - Left Knee Tendon Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Collin Gillespie,Questionable,68,NOP,2026-12-26,Injury/Illness - Right Ankle Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Koa Peat,Out,69,NOP,2026-12-26,Injury/Illness - Left Ankle Boney Edema,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Mark Williams,Out,70,NOP,2026-12-26,Injury/Illness - Left Shoulder Surgery Dallas Mavericks,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Tarik Biberovic,Questionable,71,NOP,2026-12-26,Injury/Illness - Right Heel Bursitis,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Tarik Mavericks Biberovic,Questionable,71,NOP,2026-12-26,Injury/Illness - Right Heel Bursitis,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Tarik Dallas Mavericks Biberovic,Questionable,71,NOP,2026-12-26,Injury/Illness - Right Heel Bursitis,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jett Howard,Out,72,NOP,2026-12-26,Injury/Illness - Right Knee Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Kyrie Irving,Out,73,NOP,2026-12-26,Injury/Illness - Left Knee Injury Management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Tobi Lawal,Questionable,74,NOP,2026-12-26,Injury/Illness - Right Ankle Impingement Lively,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Dereck Lively II,Out,75,NOP,2026-12-26,Injury/Illness - Right Foot Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Naji Marshall,Questionable,76,NOP,2026-12-26,Injury/Illness - Right Shoulder Stinger,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Caleb Martin,Available,77,NOP,2026-12-26,Injury/Illness - Right Thumb Splint,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+P.J. Washington,Out,78,NOP,2026-12-26,Injury/Illness - Left Fourth Finger Sprain 10:30 (ET) MEM@LAC Memphis Grizzlies,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+GG Jackson,Out,79,NOP,2026-12-26,Injury/Illness - Left 5th Metatarsal Fracture,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Ty Jerome,Out,80,NOP,2026-12-26,Injury/Illness - Right Hamstring Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Karim López,Out,81,NOP,2026-12-26,Injury/Illness - Right Hamstring Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Quinten Post,Out,82,NOP,2026-12-26,Injury/Illness - Left Ankle Sprain Injury Report: 12/26/26 01:15 AM Page 6 of 7,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Richie Saunders,Out,83,NOP,2026-12-26,Injury/Illness - Right Knee Surgery LA Clippers,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Bradley Beal,Out,84,NOP,2026-12-26,Injury/Illness - Right Knee Injury Management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Darius Garland,Out,85,NOP,2026-12-26,Injury/Illness - Left Ankle Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Isaiah Jackson,Out,86,NOP,2026-12-26,Injury/Illness - Illness,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jordan Miller,Out,87,NOP,2026-12-26,Injury/Illness - Left Rotator Cuff Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,90,OKC,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,92,HOU,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,94,BKN,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,96,NYK,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,98,CHA,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,100,MIA,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,102,MIL,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,104,ORL,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,106,UTA,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,108,SAC,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,110,WAS,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,112,CLE,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,114,ATL,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,116,SAS,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,118,POR,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,120,DET,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,122,IND,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,124,DEN,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,126,MIN,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,128,GSW,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,130,MEM,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,132,LAL,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,134,PHI,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+,Not yet submitted,136,LAC,2026-12-27,,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Andrew Wiggins,Available,1,,2026-12-25,Injury/Illness - Low Back Spasms Boston Celtics,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Amari Williams,Out,2,,2026-12-25,Injury/Illness - Wisdom Teeth Extraction 05:00 (ET) PHI@LAL,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Adem Bona,Available,4,PHI,2026-12-25,Injury/Illness - Right Hamstring Tightness / Soreness,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Joel Embiid,Out,5,PHI,2026-12-25,Injury/Illness - Left Ankle Sprain/Bone Bruise,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Ariel Hukporti,Out,6,PHI,2026-12-25,Injury/Illness - Right Achilles Tendon Rupture / Tear,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+LeBron James,Available,7,PHI,2026-12-25,Injury/Illness - Low Back/Sciatica Management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Luka Dončić,Out,9,LAL,2026-12-25,Injury/Illness - Right Quadriceps Contusion,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Quentin Grimes,Available,10,LAL,2026-12-25,Injury/Illness - Right Finger Splint,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Adou Thiero,Available,11,LAL,2026-12-25,Injury/Illness - Face Mask 08:00 (ET) OKC@MIN,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Chet Holmgren,Out,13,OKC,2026-12-25,Injury/Illness - Right Knee/ Injury Recovery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Ajay Mitchell,Out,14,OKC,2026-12-25,Injury/Illness - Left Knee/ Torn ACL-MCL,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Thomas Sorber,Out,15,OKC,2026-12-25,Injury/Illness - Right Knee Surgery Injury Report: 12/25/26 09:00 PM Page 2 of 8,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Thomas ACL-MCL Sorber,Out,15,OKC,2026-12-25,Injury/Illness - Right Knee Surgery Injury Report: 12/25/26 09:00 PM Page 2 of 8,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Thomas Torn ACL-MCL Sorber,Out,15,OKC,2026-12-25,Injury/Illness - Right Knee Surgery Injury Report: 12/25/26 09:00 PM Page 2 of 8,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Cason Wallace,Out,16,OKC,2026-12-25,Injury/Illness - Left Shoulder Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jalen Williams,Out,17,OKC,2026-12-25,Injury/Illness - Left Ankle Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jaylin Williams,Out,18,OKC,2026-12-25,Injury/Illness - Illness Minnesota Timberwolves,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Joan Beringer,Out,19,OKC,2026-12-25,Injury/Illness - Left Knee Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Donte DiVincenzo,Available,20,OKC,2026-12-25,Injury/Illness - Right Achilles Tendon Repair / Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Anthony Edwards,Out,21,OKC,2026-12-25,Injury/Illness - Right Knee Arthroscopy,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Bones Hyland,Out,22,OKC,2026-12-25,Injury/Illness - Right Ankle Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jonathan Kuminga,Out,23,OKC,2026-12-25,Injury/Illness - Right Foot / Heel Injury Management Shannon,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Terrence Shannon Jr,Out,24,OKC,2026-12-25,Injury/Illness - Left Wrist Contusion 10:30 (ET) DEN@GSW Denver Nuggets,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Trevon Brazile,Out,25,OKC,2026-12-25,Injury/Illness - Right Thumb Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+DeMar DeRozan,Out,26,OKC,2026-12-25,Personal Reasons,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Rui Hachimura,Out,27,OKC,2026-12-25,Injury/Illness - Illness,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Spencer Jones,Out,28,OKC,2026-12-25,Injury/Illness - Left Thumb Sprain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jimmy Butler III,Out,30,GSW,2026-12-25,Injury/Illness - Right ACL Repair / Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Stephen Curry,Questionable,31,GSW,2026-12-25,Injury/Illness - Right Elbow Injury Management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Draymond Green,Probable,32,GSW,2026-12-25,Injury/Illness - Left Abdominal Injury Management Injury Report: 12/25/26 09:00 PM Page 3 of 8,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+De'Anthony Melton,Out,33,GSW,2026-12-25,Injury/Illness - Left Knee Injury Management,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Moses Moody,Out,34,GSW,2026-12-25,Injury/Illness - Left Patellar Tendon Repair / Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Kristaps Porziņģis,Out,35,GSW,2026-12-25,Not With Team 12:00 (ET) SAS@NYK,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+De'Aaron Fox,Out,37,SAS,2026-12-25,Injury/Illness - Right Hamstring Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Keldon Johnson,Out,38,SAS,2026-12-25,Injury/Illness - Right Hamstring Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jayden Quaintance,Out,39,SAS,2026-12-25,Injury/Illness - Right Knee Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jayden Strain Quaintance,Out,39,SAS,2026-12-25,Injury/Illness - Right Knee Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jayden Hamstring Strain Quaintance,Out,39,SAS,2026-12-25,Injury/Illness - Right Knee Surgery,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Jordan Clarkson,Available,41,NYK,2026-12-25,Injury/Illness - Right Plantar Fasciitis,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Mohamed Diawara,Out,42,NYK,2026-12-25,Injury/Illness - Left Calf Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Miles McBride,Out,43,NYK,2026-12-25,Injury/Illness - Left Athletic Pubalgia,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
+Landry Shamet,Out,44,NYK,2026-12-25,Injury/Illness - Right Calf Strain,NBA official,2026-12-26 01:15AM,2026-12-26 01:27
