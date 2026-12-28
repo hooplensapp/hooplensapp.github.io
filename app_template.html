@@ -698,10 +698,10 @@ function plainChips(r){const {p,k,L,b}=r,s=r.s||S.stat,c=p.ctx||{},over=k.side!=
 /* plain-English reason for a pick, built only from the data on the card. The price comes first: that is where the edge is */
 function explain(p,s,L,side,b){const over=side!=='UNDER',c=p.ctx||{},mu=p.proj[s],out=[],risk=[],n=nBooks(b),r1=x=>Math.round(x*10)/10;
  if(p.status)risk.push(`listed as ${String(p.status).toLowerCase()}`);
- if(hasMkt(b)&&b.dfs&&b.rl!=null){const one=n===1||(n==null&&b.rb),who=one?(n===1&&b.bk?bookName(b.bk[0][0]):b.rb||'One sportsbook'):booksTxt(n),gp=r1(over?b.rl-L:L-b.rl),f=fair(b,s,p.proj.MIN);
-  if(gp>0)out.push(`${who} ${one?'has':'have'} this at ${b.rl}, ${gp} ${over?'higher':'lower'}.`);
-  else if(gp<0)risk.push(`${one?who:who[0].toLowerCase()+who.slice(1)} ${one?'is':'are'} at ${b.rl}`);
-  else if(b.line===L&&(over?f:1-f)>=.53)out.push(`${who} ${one?'has':'have'} the same line and ${one?'prices':'price'} ${over?'More':'Less'} as the likelier side.`)}
+ if(hasMkt(b)&&b.dfs&&b.rl!=null){const one=n===1||(n==null&&b.rb),at=b.bk&&b.bk.length?b.bk.filter(q=>+q[1]===+b.rl).length:n,who=one?(n===1&&b.bk?bookName(b.bk[0][0]):b.rb||'One sportsbook'):at>0&&at<n?`${at} of ${n} sportsbooks`:booksTxt(n),gp=r1(over?b.rl-L:L-b.rl),f=fair(b,s,p.proj.MIN);
+  if(gp>0)out.push(`${who} ${one||at===1?'has':'have'} this at ${b.rl}, ${gp} ${over?'higher':'lower'}.`);
+  else if(gp<0)risk.push(`${one?who:who[0].toLowerCase()+who.slice(1)} ${one||at===1?'is':'are'} at ${b.rl}`);
+  else if(b.line===L&&(over?f:1-f)>=.53)out.push(one||!(at>0&&at<n)?`${who} ${one?'has':'have'} the same line and ${one?'prices':'price'} ${over?'More':'Less'} as the likelier side.`:`${who} ${at===1?'has':'have'} the same line. Together, all ${n} make ${over?'More':'Less'} the likelier side.`)}
  else if(b&&!b.dfs){const o=over?b.over:b.under,bk=over?b.obk:b.ubk;if(o!=null&&!fairOnly(bk))out.push(`${odd(o)} at ${bk?bookName(bk):b.book} is ${n>1?`the best price of ${n} sportsbooks`:'the price'}.`)}
  if(mu!=null){if((mu>L)===over)out.push(`Our projection is ${mu.toFixed(1)}.`);else risk.push(`our own projection is ${mu.toFixed(1)}`)}
  const g=(p.games||[]).filter(x=>x[s]!=null).slice(-10);if(g.length>=5){const h=g.filter(x=>over?x[s]>L:x[s]<L).length;if(h>=6)out.push(`${over?'Over':'Under'} ${L} in ${h} of the last ${g.length}.`);else if(h<=3)risk.push(`${over?'over':'under'} ${L} in only ${h} of the last ${g.length}`)}
