@@ -680,6 +680,7 @@ function verdict(r){const k=r.k,st=r.s||S.stat,e=k.edge;
  if(e>=PLAY)return thin(r.b)?['Lean','l','Only one sportsbook has this line']:isMuted(st)||(T.min_edge>PLAY&&k.edge<T.min_edge)?['Lean','l','Beats the break-even, but this stat hasn\'t been winning for us']:['Good pick','g','Beats the break-even by a clear margin'];
  return e>=0?['Lean','l','Only just beats the break-even']:['Pass','x','Doesn\'t beat the break-even']}
 const isGood=r=>verdict(r)[1]==='g';
+const atRl=b=>b&&b.bk&&b.bk.length?b.bk.filter(q=>+q[1]===+b.rl).length:nBooks(b);   // how many sportsbooks are really at the common line
 const booksTxt=n=>n==null?'Sportsbooks':n===1?'1 sportsbook':`${n} sportsbooks`;
 // at most 2 short reasons, plain words: the best reason for, plus the biggest risk if there is one
 function plainChips(r){const {p,k,L,b}=r,s=r.s||S.stat,c=p.ctx||{},over=k.side!=='UNDER',alt=b&&b.type,pos=[],neg=[],neu=[],v=verdict(r),n=nBooks(b);
@@ -687,7 +688,7 @@ function plainChips(r){const {p,k,L,b}=r,s=r.s||S.stat,c=p.ctx||{},over=k.side!=
  if(p.status)neg.push([`${p.status}, check before you play`,false]);
  if(v[1]==='w')neg.unshift(['Looks too good, check the news',false]);
  if(b&&b.dfs&&!hasMkt(b))neu.push(['No sportsbook line to compare','mk']);else if(n===1)neg.push(['Only one sportsbook has this line',false]);
- if(b&&b.dfs&&!alt&&b.rl!=null&&n!==1){if(b.rl!==b.line)add(`${booksTxt(n)} say ${b.rl}`,(over?b.rl-b.line:b.line-b.rl)>0);
+ if(b&&b.dfs&&!alt&&b.rl!=null&&n!==1){if(b.rl!==b.line)add(atRl(b)&&atRl(b)<n?`${atRl(b)} of ${n} sportsbooks say ${b.rl}`:`${booksTxt(n)} say ${b.rl}`,(over?b.rl-b.line:b.line-b.rl)>0);
   else if(k.market!=null&&Math.abs(k.market-.5)>=.03)add(k.market>.5?'Sportsbooks lean this way':'Sportsbooks lean the other way',k.market>.5)}
  const g=(p.games||[]).filter(x=>x[s]!=null).slice(-10);if(g.length>=5){const h=g.filter(x=>over?x[s]>L:x[s]<L).length,w=over?'Over':'Under';
   if(h>=7)add(`${w} in ${h} of last ${g.length}`,true);else if(h<=3)add(`${w} in only ${h} of last ${g.length}`,false)}
@@ -889,7 +890,7 @@ function drawList(){const box=$('#list');if(!box)return;const qt=qTokens(S.q),hi
  const mark=open.length&&gone.length&&C.ph!=='past'?gone[0]:null;feed($('#lo'),open.concat(gone),r=>(r===mark?'<div class="sec">Already started</div>':'')+boardCard(r))}
 /* ---------- line gaps: PrizePicks lines that are off from the sportsbooks. Prices only: our model has no say here ---------- */
 function gapRows(){return RC.gaps||(RC.gaps=rowsOf('dfs').filter(r=>hasMkt(r.b)).map(r=>{const o=fair(r.b,r.s,r.p.proj.MIN),side=o>=.5?'OVER':'UNDER';const ch=Math.max(o,1-o);return {p:r.p,s:r.s,b:r.b,L:r.L,m:'dfs',side,ch,hot:ch>=HOT}}).sort((a,b)=>a.hot-b.hot||thin(a.b)-thin(b.b)||b.ch-a.ch))}
-const booksAt=b=>{const n=nBooks(b),ln=b.rl??b.fl;return n==null?`${b.rb||'Books'}: ${ln}`:n===1?`${b.bk?bookName(b.bk[0][0]):b.rb||'One book'}: ${ln} (only book)`:`Books: ${ln} (${n} books)`};
+const booksAt=b=>{const n=nBooks(b),ln=b.rl??b.fl;return n==null?`${b.rb||'Books'}: ${ln}`:n===1?`${b.bk?bookName(b.bk[0][0]):b.rb||'One book'}: ${ln} (only book)`:`Books: ${ln} (${b.rl!=null&&atRl(b)&&atRl(b)<n?`${atRl(b)} of ${n}`:n} books)`};
 function gapRow(r){const {p,s,b,L,side,ch}=r,st=started(p),k=side==='OVER'?'o':'u',c=callTxt(side,L,s,'dfs');
  return `<article class="gr${st?' st':''}" data-open="${p.id}" data-st="${s}" data-src="dfs"><div class="gm"><button class="nmb" type="button" aria-label="${esc(p.name)}, ${esc(c)}, fair chance ${pct(ch)}">${esc(p.name)}</button><span class="pvc ${k}">${sideW(side,'dfs')} ${L} <small>${esc(LAB[s]||s)}</small></span><span class="gb">${esc(booksAt(b))}${b.rl===L?`, leaning ${side==='OVER'?'More':'Less'}`:''}</span><span class="sub">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${tipTxt(p)?`<span class="tt">${tipTxt(p)}</span>`:''}</span></div>
  <div class="gc${ch>=BE0?' ok':''}"><b>${pct(ch)}</b><span>needs ${pct(BE0)}</span></div>${st?'<span></span>':addHTML(p,s,L,side,'dfs')}${booksRow(b,side)}</article>`}
