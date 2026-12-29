@@ -491,16 +491,25 @@ nav.tabs button{font-size:12px;gap:4px}
 .how dt{font:700 16px/1.2 var(--d);margin-top:16px}.how dt .vd{display:inline-block}.how dd{margin:5px 0 0;color:var(--soft);font-size:14.5px;line-height:1.5}.how dd b{color:var(--tx)}
 @media (hover:hover){.gr:hover,#app .dp:hover .nmb,#app .play:hover .nmb{color:var(--tx)}.gr:hover{background:var(--s2)}}
 @media (max-width:480px){.pr .tt{display:none}}@media (max-width:400px){#app .play .sub{gap:5px;letter-spacing:-.1px}#app .play.pr .nmb{font-size:14.5px;letter-spacing:-.3px}.prn{gap:10px}#app .play.pr{gap:8px}#app .play.pr .favb{width:20px}}@media (max-width:374px){#app .play.pr .nmb{font-size:12.5px}.prn{gap:7px}.prn b{font-size:16px}}
+.bks{list-style:none;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1;margin:2px -2px 0;padding:0 2px 2px}.bks::-webkit-scrollbar{display:none}
+.bks li{flex:none;min-width:86px;background:var(--s2);border:1px solid var(--ln);border-radius:10px;padding:7px 9px;font:600 12.5px/1.45 var(--sans);color:var(--mu);font-variant-numeric:tabular-nums}
+.bks i{display:block;font-style:normal;font-size:11.5px;color:var(--soft)}.bks b{display:block;font:800 17px/1.25 var(--d);color:var(--tx)}.bks span{display:block;white-space:nowrap}.bks abbr{text-decoration:none}.bks .on{font-weight:700}.bks .on.o{color:var(--g)}.bks .on.u{color:var(--r)}
+.dpb .bks{margin-top:11px}.gr .bks{grid-column:1/-1}
+.hq{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px;margin:0 0 24px}.hq button{display:flex;flex-direction:column;justify-content:flex-start;padding:13px 12px;border-radius:16px;text-align:left}.hq span,.hq small{display:block;font:600 12.5px/1.3 var(--sans);color:var(--mu)}.hq b{display:block;font:800 25px/1.2 var(--d);margin:2px 0}
+.hg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:4px 0 24px}.hg button{padding:12px;border-radius:14px;min-height:62px;text-align:left}.hg span{display:flex;align-items:center;gap:6px}.hg .tm{display:inline-block}.hg i{font-style:normal;color:var(--mu);font-size:12px}.hg small{display:block;margin-top:6px;color:var(--mu);font:500 13px var(--sans)}
+.hr2{border-radius:16px;padding:4px 14px 10px;margin:4px 0 20px}.hr2>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln)}.hr2 b{display:block;font:700 15px var(--d)}.hr2 small{color:var(--mu);font-size:13px}.hr2 em{font:800 14px var(--d);font-style:normal}.hr2 em.g{color:var(--g)}.hr2 em.r{color:var(--r)}.hr2 em.x{color:var(--mu)}.hr2 p{color:var(--mu);font-size:12.5px;margin-top:9px}
+#nl{margin-bottom:24px}@media (min-width:760px){.hg{grid-template-columns:repeat(4,minmax(0,1fr))}#nl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#nl .play{margin:0}}
 @media (max-width:374px){.pj{display:none}.pvt{font-size:12px}.pvc{font-size:19px}.hd h1{font-size:28px}}
 @media (min-width:760px){#app .chips{flex-wrap:wrap}#lo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}#lo .play{margin:0!important}#lo>.sec,#lo>.lmore{grid-column:1/-1}.sheet{max-width:760px;margin:auto;border-radius:22px 22px 0 0}}
 </style>
 </head><body>
-<a class="skip" href="#app">Skip to the board</a>
+<a class="skip" href="#app">Skip to the content</a>
 <header class="top"><div class="bar"><div class="logo" aria-hidden="true"></div><div><div class="brand">HOOP<b>LENS</b></div><div class="date" id="date"></div></div><button class="pro" id="probtn" type="button">Go Pro</button></div></header>
 <button id="newb" type="button" hidden>A newer board is out. Tap to load it.</button>
-<main id="app" tabindex="-1" data-view="board"><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div><noscript><p class="empty"><b>Hoop Lens needs JavaScript</b>Turn it on to see tonight's board.</p></noscript></main>
+<main id="app" tabindex="-1" data-view="home"><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div><noscript><p class="empty"><b>Hoop Lens needs JavaScript</b>Turn it on to see tonight's board.</p></noscript></main>
 <div class="tray" id="tray" hidden><button id="trayb" aria-label="Open slip"></button></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <nav class="tabs" aria-label="Main"><div>
+<button data-t="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
 <button data-t="board" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg>Board</button>
 <button data-t="gaps" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 18h9M12 6h9M12 18V6"/></svg>Line gaps</button>
 <button data-t="record" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>Record</button>
@@ -551,7 +560,7 @@ const D=unpack(JSON.parse(document.getElementById('hl-data').textContent));
 const $=s=>document.querySelector(s),app=$('#app'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('hl_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hl_'+k,JSON.stringify(v))}catch(e){}}};
 const QS=new URLSearchParams(location.search);
-let S={tab:'board',stat:'ALL',mode:null,q:'',lt:'std',old:false,sort:store.get('sort','edge'),dir:store.get('dir',-1),minE:store.get('minE',0),pro:!!D.pro||QS.has('pro')||store.get('pro',false)};
+let S={tab:'home',game:null,stat:'ALL',mode:null,q:'',lt:'std',old:false,sort:store.get('sort','edge'),dir:store.get('dir',-1),minE:store.get('minE',0),pro:!!D.pro||QS.has('pro')||store.get('pro',false)};
 const FREE=3,LAB=D.labels,ORDER=D.order,MINP=18,CAP=.15;
 const rankKey=k=>(k.edge>CAP?CAP-2*(k.edge-CAP):k.edge)+k.prob*.02;  // a huge edge usually means news the model doesn't know (minutes limit, injury): rank it lower, not higher
 const short=s=>s==='FG3M'?'3PM':s;
@@ -721,11 +730,11 @@ const SORTS_FOR=()=>[['edge','Best picks','Most value first: chance vs. what it 
  ['name','A–Z','By player name'],['gap','Projection gap','Biggest gap between our projection and the line'],['form','Hot streak','Picked side hit most in the last 10 games']].filter(x=>x[0]!=='tip'||Object.keys(TIPS).length);
 const LTN={std:'Normal',goblin:'Goblins',demon:'Demons',all:'All line types'};
 const curSort=()=>SORTS_FOR().some(x=>x[0]===S.sort)?S.sort:'edge';
-function actF(){const o=[];if(S.mode==='proj')return o;if(S.mode==='dfs'&&S.lt!=='std')o.push(['lt',LTN[S.lt]]);
+function actF(){const o=[];if(S.game)o.push(['game',S.game.join(' @ ')]);if(S.mode==='proj')return o;if(S.mode==='dfs'&&S.lt!=='std')o.push(['lt',LTN[S.lt]]);
  const sk=curSort();if(sk!=='edge')o.push(['sort',SORTS_FOR().find(x=>x[0]===sk)[1]]);if(S.dir!==-1)o.push(['dir','Reversed']);
  if(S.minE)o.push(['minE',S.minE>PLAY?`Good picks, ${pct(S.minE)}+ edge`:'Good picks only']);return o}
-function clrF(k){if(k==='lt')S.lt='std';else if(k==='sort'){S.sort='edge';S.dir=-1}else if(k==='dir')S.dir=-1;else if(k==='minE')S.minE=0;
- else{S.lt='std';S.sort='edge';S.dir=-1;S.minE=0;S.mode=MODES[0][0]}store.set('sort',S.sort);store.set('dir',S.dir);store.set('minE',S.minE)}
+function clrF(k){if(k==='game'){S.game=null;return}if(k==='lt')S.lt='std';else if(k==='sort'){S.sort='edge';S.dir=-1}else if(k==='dir')S.dir=-1;else if(k==='minE')S.minE=0;
+ else{S.game=null;S.lt='std';S.sort='edge';S.dir=-1;S.minE=0;S.mode=MODES[0][0]}store.set('sort',S.sort);store.set('dir',S.dir);store.set('minE',S.minE)}
 function ltInfo(){const g='<span class="tag gob">GOBLIN</span>',d='<span class="tag dem">DEMON</span>';
  const head=S.lt==='goblin'?`${g}= easier line, smaller payout.`:S.lt==='demon'?`${d}= harder line, bigger payout.`:`${g}easier, pays less · ${d}harder, pays more`;
  return `<details class="ltinfo"><summary><span>${head} <u>What's this?</u></span><i aria-hidden="true">i</i></summary><p>A <b>goblin</b> line is set lower than normal, so it hits more often, but PrizePicks pays less for it. A <b>demon</b> line is set higher: it hits less often but pays more. Both are <b>More only</b>. PrizePicks doesn't publish what they pay, so we show the chance to hit and can't say if a line is worth it. Add it to your slip and type in the payout from your entry screen to check.</p></details>`}
@@ -740,6 +749,7 @@ function openHow(){sheetKind='how';store.set('hello',1);const be=pct(BE0),alt=al
  <dt><span class="vd x">Pass</span></dt><dd>Under what it needs. On most nights most lines are a Pass.</dd>
  <dt><span class="vd w">Check news</span></dt><dd>Looks too good. ${HOTWHY} It can mean news one side hasn't priced in yet.</dd>
  <dt>Daily picks</dt><dd>Good picks are logged before tip-off at the line and chance shown, then graded against the box score. Wins and losses both stay in Record.</dd>
+ <dt>Sportsbook boxes</dt><dd>Each sportsbook's own line, with its odds for the over (O) and the under (U). A minus number is what you risk to win $100, a plus number is what $100 wins. The colored one is the side we lean.</dd>
  <dt>Line gaps</dt><dd>PrizePicks lines that are off from what the sportsbooks say. This is where most of our picks come from.</dd>
  <dt>How good is this, really?</dt><dd>On three seasons of past points lines, picks at our bar won <b>54.8%</b> (likely range 52% to 58%) when the prices said 58.4%. Break-even is 54.2%. So any edge is small and not proven. That test compared sportsbooks with each other, not PrizePicks.</dd>
  ${alt?`<dt>Goblins and demons</dt><dd>Easier lines that pay less, and harder lines that pay more. PrizePicks doesn't publish by how much, so we show the chance and leave the verdict out. Find them under Filter.</dd>`:''}</dl>
@@ -800,7 +810,7 @@ function headline(off){const n=off.length,has=MODES[0][0]!=='proj',g=C.games?`${
 function dailyRow(o){const {p,s,m,L,side,b}=o,d=drift(o),st=p&&started(p),k=side==='OVER'?'o':'u',c=callTxt(side,L,s,m),live=b?b.line:L;
  return `<article class="dp${st?' st':''}"${p?` data-open="${p.id}" data-st="${s}" data-src="${m}"`:''}>${p?whoHTML(p,k,`${c}, ${pct(o.prob)} chance to hit`)+(st||!b?'<span></span>':addHTML(p,s,live,side,m)):`<div class="pi"><div class="nm">${esc(o.name)}</div></div>`}
  <div class="dpb"><div class="pvr"><span class="pvc ${k}">${sideW(side,m)} ${L} <small>${esc(LAB[s]||s)}</small></span><span class="gc ok"><b>${pct(o.prob)}<small> to hit</small></b><span>needs ${pct(o.need)}</span></span></div>
- ${p?`<p class="dw">${esc(explain(p,s,L,side,b))}</p>`:''}${d?`<p class="dd">${esc(d)}</p>`:''}</div></article>`}
+ ${booksRow(b,side)}${p?`<p class="dw">${esc(explain(p,s,L,side,b))}</p>`:''}${d?`<p class="dd">${esc(d)}</p>`:''}</div></article>`}
 function dailyHTML(off){if(MODES[0][0]==='proj'||!D.players.length)return '';
  off=[...off].sort((a,b)=>C.ph!=='past'&&!!a.p&&!!b.p?started(a.p)-started(b.p):0);
  const past=C.ph==='past',at=[...new Set(off.map(o=>o.at).filter(Boolean))].map(hmET),n=off.length,vis=S.pro?(S.allp?n:5):FREE,more=n-Math.min(n,vis),gaps=gapRows().filter(r=>r.ch>=BE0&&!r.hot).length;
@@ -823,10 +833,17 @@ function statNote(s){const t=TS[s];if(!t)return '';
 function poolRows(){if(S.mode==='proj')return [];
  let a=isAlt()?altRows().filter(r=>S.lt==='all'||r.b.type===S.lt):rowsOf(S.mode);if(S.lt==='all'&&S.mode==='dfs')a=a.concat(rowsOf('dfs'));
  return [...a].sort((x,y)=>started(x.p)-started(y.p)||rankRow(y)-rankRow(x))}
+/* every sportsbook's own line and odds, under the PrizePicks line. The three books used only for the fair price stay in the player sheet */
+const BKO=['DK','FD','MGM','CZR','HR','BR','TSB','FAN','BOV'],bkShort=c=>({HR:'Hard Rock',TSB:'theScore'})[c]||bookName(c);
+function booksRow(b,side){if(!b)return '';let a=(b.bk||[]).filter(q=>!fairOnly(q[0])).sort((x,y)=>(BKO.indexOf(x[0])+99)%99-(BKO.indexOf(y[0])+99)%99);
+ if(!a.length&&!(b.bk||[]).length&&b.dfs&&b.rl!=null&&(b.ro!=null||b.ru!=null))a=[[b.rb||'Sportsbook',b.rl,b.ro,b.ru]];if(!a.length)return '';
+ const o=(v,k,l)=>`<span class="${side===k?'on '+(k==='OVER'?'o':'u'):''}"><abbr title="${k==='OVER'?'Over':'Under'}">${l}</abbr> ${v==null?'n/a':odd(v)}</span>`;
+ return `<ul class="bks" tabindex="0" aria-label="Sportsbook lines and odds">${a.map(q=>`<li><i>${esc(bkShort(q[0]))}</i><b>${q[1]}</b>${o(q[2],'OVER','O')}${o(q[3],'UNDER','U')}</li>`).join('')}</ul>`}
 function boardCard(r){const {p,s,k,L,b}=r,alt=b&&b.type,st=started(p),v=verdict(r),k1=k.side==='OVER'?'o':'u',pr=Math.round(k.prob*100),need=needOf(k),ws=plainChips(r),c=callTxt(k.side,L,s,r.m);
  return `<article class="card play pv${st?' st':''}" data-id="${p.id}" data-st="${s}" data-src="${r.m}"${alt?` data-t="${alt}" data-l="${L}"`:''}>${whoHTML(p,!st&&k.edge>=PLAY?k1:'',`${c}, ${v[0]}, ${pr}% chance to hit`,r.m==='dfs'?`<span class="pj">proj ${p.proj[s].toFixed(1)}</span>`:'')}${st?'<span></span>':addHTML(p,s,L,k.side,r.m,alt)}
  <div class="pvb"><div class="pvr"><span class="pvc ${k1}">${alt?`<span class="tag ${alt==='goblin'?'gob':'dem'}">${alt==='goblin'?'GOBLIN':'DEMON'}</span>`:''}${sideW(k.side,r.m)} ${L} <small>${esc(LAB[s]||s)}</small></span><span class="vd ${st?'x':v[1]}">${st?C.ph==='past'?'Played':'Started':v[0]}</span></div>
  <div class="pvm"><span class="hbar" aria-hidden="true"><i class="${st?'x':v[1]}" style="width:${pr}%"></i>${alt?'':`<b style="left:${Math.round(need*100)}%"></b>`}</span><span class="pvt"><b>${pr}%</b> chance to hit${alt?'':` · needs ${pct(need)}`}</span></div>
+ ${booksRow(b,k.side)}
  ${ws.length&&!st?`<ul class="why">${ws.map(w=>`<li class="${w[1]==='mk'?'mk':w[1]?'':'neg'}">${w[1]==='mk'?'':w[1]?'✓ ':'! '}${esc(w[0])}</li>`).join('')}</ul>`:''}</div></article>`}
 const PSH=['PTS','REB','AST'];
 const projCard=r=>{const {p}=r,s=r.s;return `<article class="card play pr" data-id="${p.id}" data-st="${s}" data-src="proj">${whoHTML(p,'',`projected ${p.proj[s].toFixed(1)} ${LAB[s]}`,'')}
@@ -834,13 +851,12 @@ const projCard=r=>{const {p}=r,s=r.s;return `<article class="card play pr" data-
 const otherCard=p=>`<article class="card play pr xp" data-id="${p.id}" data-st="${S.stat==='ALL'?'PTS':S.stat}" data-src="${S.mode}">${whoHTML(p,'','projection only','')}<div class="prn">${(S.stat==='ALL'?PSH:[S.stat]).map(x=>`<span><b>${(p.proj[x]??0).toFixed(1)}</b>${short(x)}</span>`).join('')}</div></article>`;
 function statTabs(){const proj=S.mode==='proj',in_=new Set(poolRows().map(r=>r.s)),have=ORDER.filter(s=>proj?s!=='MIN':in_.has(s)).sort((a,b)=>proj?0:isMuted(a)-isMuted(b));
  if(S.stat!=='ALL'&&!have.includes(S.stat))S.stat='ALL';return have.length>1?['ALL',...have]:have.length?(S.stat=have[0],[]):[]}
-function board(){const off=official(),[h,sub]=headline(off),past=C.ph==='past',list=D.players.length&&(!past||S.old),tabs=list?statTabs():[],nF=actF().length,M=MODES.find(m=>m[0]===S.mode),fresh=!store.get('hello',0);
+function board(){const [h0,sub]=headline(official()),h=D.players.length&&C.ph!=='past'&&MODES[0][0]!=='proj'?'The board':h0,past=C.ph==='past',list=D.players.length&&(!past||S.old),tabs=list?statTabs():[],nF=actF().length,M=MODES.find(m=>m[0]===S.mode);
  app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
  <section class="hd${past?' past':''}"><h1>${h}</h1><p>${sub}</p></section>
- ${dailyHTML(off)}
  ${past&&!S.old?`<button class="btn oldb" id="oldb" type="button">Show every line from ${C.day}</button>`:''}
- ${list?`${fresh&&!past?`<aside class="hello"><p><b>New here?</b> Each card is one line: which side looks better, how often it should hit, and the ${pct(BE0)} it needs to break even.</p><button class="btn" data-how type="button">How it works</button><button class="x" data-hello type="button" aria-label="Dismiss">×</button></aside>`:''}
- <div class="lh" id="lh"><h2>${MODES.length>1?`<button id="lsrc" type="button" aria-haspopup="dialog">${M[2]}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:M[2]}</h2>${fresh&&!past?'':'<button class="lk" data-how type="button">How it works</button>'}</div>
+ ${list?`
+ <div class="lh" id="lh"><h2>${MODES.length>1?`<button id="lsrc" type="button" aria-haspopup="dialog">${M[2]}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`:M[2]}</h2><button class="lk" data-how type="button">How it works</button></div>
  <div class="ctl"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search player or team" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search player or team" value="${esc(S.q)}"><button id="qx" type="button" aria-label="Clear search" ${S.q?'':'hidden'}>×</button></label>
  <button class="fbtn ${nF?'on':''}" id="fbtn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter${nF?`<i>${nF}</i>`:''}</button></div>
  ${nF?`<div class="actf">${actF().map(([k,t])=>`<button type="button" data-clr="${k}" aria-label="Remove filter ${esc(t)}">${t}<span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
@@ -851,14 +867,13 @@ function board(){const off=official(),[h,sub]=headline(off),past=C.ph==='past',l
  const q=$('#q');q.oninput=()=>{S.q=q.value;$('#qx').hidden=!S.q;drawList()};
  q.onkeydown=e=>{if(e.key==='Enter')q.blur();if(e.key==='Escape'){S.q='';q.value='';$('#qx').hidden=true;drawList()}};
  $('#qx').onclick=()=>{S.q='';q.value='';$('#qx').hidden=true;drawList();q.focus()}}
-function drawList(){const box=$('#list');if(!box)return;const qt=qTokens(S.q),hit=p=>qMatch(p,qt),proj=S.mode==='proj',all=S.stat==='ALL',sk=curSort(),nQ=qt.length?D.players.filter(hit).length:0;
- $('#snote').innerHTML=!proj&&!all?statNote(S.stat):!proj&&!qt.length&&!isAlt()&&poolRows().length?`<p class="cap">${official().some(o=>o.p&&o.m===S.mode)&&sk==='edge'&&!S.minE?'Everyone else\'s best line.':'Each player\'s best line.'} Tap a card for more.</p>`:'';
+function drawList(){const box=$('#list');if(!box)return;const qt=qTokens(S.q),hit=p=>qMatch(p,qt)&&(!S.game||S.game.includes(p.team)),proj=S.mode==='proj',all=S.stat==='ALL',sk=curSort(),nQ=qt.length?D.players.filter(hit).length:0;
+ $('#snote').innerHTML=!proj&&!all?statNote(S.stat):!proj&&!qt.length&&!isAlt()&&poolRows().length?`<p class="cap">Each player's best line. Tap a card for more.</p>`:'';
  if(proj){const s=all?'FPTS':S.stat,a=D.players.filter(p=>p.proj.MIN>=14&&hit(p)).map(p=>({p,s})).sort((x,y)=>(y.p.proj[s]??0)-(x.p.proj[s]??0)),free=S.pro?a.length:FREE;S.cnt=a.length;
   box.innerHTML=a.length?'':'<div class="empty"><b>No match</b>Try a last name or a team like “BOS” or “Lakers”.</div>';
   if(a.length)feed(box,favFirst(a.slice(0,free)),projCard);if(a.length>free)box.insertAdjacentHTML('beforeend',lockHTML(a.slice(free),projCard,a.length-free,'projections'));if(all&&a.length)$('#snote').innerHTML='<p class="cap">Ranked by projected fantasy points.</p>';return}
  // one row per player on "All", unless a search has narrowed it to a few players: then every line they have
- const plain=all&&!qt.length&&!S.minE&&sk==='edge'&&S.dir===-1&&!isAlt()&&C.ph!=='past',up=new Set(plain?official().filter(o=>o.p&&o.m===S.mode).slice(0,S.pro?1e3:FREE).map(o=>o.p.id):[]);
- const pool=poolRows(),rows=all?bestPer(pool).filter(r=>!up.has(r.p.id)):pool.filter(r=>r.s===S.stat),freeK=new Set(rows.slice(0,FREE).map(key)),seen=all&&qt.length&&nQ<=3?pool:rows;
+  const pool=poolRows(),rows=all?bestPer(pool):pool.filter(r=>r.s===S.stat),freeK=new Set(rows.slice(0,FREE).map(key)),seen=all&&qt.length&&nQ<=3?pool:rows;
  // free users keep the same 3 visible plays: search, sort and favorites only filter or reorder inside each group
  const isFree=r=>S.pro||freeK.has(key(r));
  const SK={edge:r=>eff(r)+(T.gap_boost?T.gap_boost*Math.min(3,Math.max(0,bgap(r.b,r.k.side)||0)):0),prob:r=>r.k.prob,tip:r=>-(tipOf(r.p)||9e15),gap:r=>Math.abs((r.p.proj[r.s]??0)-r.L)/Math.max(1,r.L),form:r=>{const o=r.k.side!=='UNDER',g=(r.p.games||[]).filter(x=>x[r.s]!=null).slice(-10);return g.length<5?-1:g.filter(x=>o?x[r.s]>r.L:x[r.s]<r.L).length/g.length}};
@@ -877,7 +892,7 @@ function gapRows(){return RC.gaps||(RC.gaps=rowsOf('dfs').filter(r=>hasMkt(r.b))
 const booksAt=b=>{const n=nBooks(b),ln=b.rl??b.fl;return n==null?`${b.rb||'Books'}: ${ln}`:n===1?`${b.bk?bookName(b.bk[0][0]):b.rb||'One book'}: ${ln} (only book)`:`Books: ${ln} (${n} books)`};
 function gapRow(r){const {p,s,b,L,side,ch}=r,st=started(p),k=side==='OVER'?'o':'u',c=callTxt(side,L,s,'dfs');
  return `<article class="gr${st?' st':''}" data-open="${p.id}" data-st="${s}" data-src="dfs"><div class="gm"><button class="nmb" type="button" aria-label="${esc(p.name)}, ${esc(c)}, fair chance ${pct(ch)}">${esc(p.name)}</button><span class="pvc ${k}">${sideW(side,'dfs')} ${L} <small>${esc(LAB[s]||s)}</small></span><span class="gb">${esc(booksAt(b))}${b.rl===L?`, leaning ${side==='OVER'?'More':'Less'}`:''}</span><span class="sub">${tpill(p.team)} <span class="vs">${p.home?'vs':'@'} ${esc(p.opp)}</span>${tipTxt(p)?`<span class="tt">${tipTxt(p)}</span>`:''}</span></div>
- <div class="gc${ch>=BE0?' ok':''}"><b>${pct(ch)}</b><span>needs ${pct(BE0)}</span></div>${st?'<span></span>':addHTML(p,s,L,side,'dfs')}</article>`}
+ <div class="gc${ch>=BE0?' ok':''}"><b>${pct(ch)}</b><span>needs ${pct(BE0)}</span></div>${st?'<span></span>':addHTML(p,s,L,side,'dfs')}${booksRow(b,side)}</article>`}
 function gaps(){const past=C.ph==='past',all=gapRows(),live=all.filter(r=>past||!started(r.p)),ok=live.filter(r=>!r.hot),hot=live.filter(r=>r.hot),top=ok.filter(r=>r.ch>=BE0),few=(top.length?top:ok.slice(0,5)).concat(hot),G=D.gap_rec,has=MODES[0][0]==='dfs';
  const h=!has||!all.length?`No line gaps ${past?'to show':'yet'}`:past?`Line gaps from ${C.day}`:top.length?`<em>${top.length}</em> line gap${top.length===1?'':'s'} ${C.word}`:C.done?'Tonight\'s games have started':`No real line gaps ${C.word}`;
  const free=S.pro?few:few.slice(0,FREE),rest=few.slice(free.length),hotNote=`<div class="gh"><b>Too big to trust</b>${HOTWHY} Check the news before you touch these.</div>`;
@@ -892,10 +907,11 @@ app.addEventListener('click',e=>{if(S.tab==='record')return;const t=e.target,q=s
  if(b=q('[data-fav]')){togFav(+b.dataset.fav);const id=b.dataset.fav;drawList();app.querySelectorAll(`[data-fav="${id}"]`).forEach(x=>{const on=isFav(+id);x.classList.toggle('on',on);x.textContent=on?'★':'☆';x.setAttribute('aria-pressed',on)});const f=!b.isConnected&&app.querySelector(`#list [data-fav="${id}"]`);if(f)f.focus({preventScroll:true});return}
  if(b=q('[data-add]')){const p=D.players.find(x=>x.id===+b.dataset.add),s=b.dataset.st;if(inSlip(p.id,s))rmLeg(p.id,s);else addLeg(p,s,+b.dataset.l,b.dataset.sd,b.dataset.src,b.dataset.t);return}
  if(q('[data-pro]')||q('.locked'))return showPro();
+ if(b=q('[data-game]')){S.game=b.dataset.game.split('@');S.q='';S.stat='ALL';return goTab('board')}
  if(b=q('[data-go]'))return goTab(b.dataset.go);
  if(q('[data-how]'))return openHow();
- if(q('[data-hello]')){store.set('hello',1);const y=scrollY;board();scrollTo(0,y);return}
- if(q('[data-allp]')){S.allp=true;return board()}
+ if(q('[data-hello]')){store.set('hello',1);const y=scrollY;VIEWS[S.tab]();scrollTo(0,y);return}
+ if(q('[data-allp]')){S.allp=true;return VIEWS[S.tab]()}
  if(q('#oldb')){S.old=true;board();return $('#lh').scrollIntoView({block:'start'})}
  if(q('#fbtn')||q('#lsrc'))return openFilter();
  if(b=q('[data-clr]')){clrF(b.dataset.clr);return board()}
@@ -1286,7 +1302,7 @@ function sxKeep(f){const sh=$('#sheet'),y=sh.scrollTop,a=document.activeElement,
  f();if(!sheetKind)return;[...sh.querySelectorAll('.chips')].forEach((c,i)=>{if(xs[i])c.scrollLeft=xs[i]});sh.scrollTop=y;const t=k&&$('#sheetin').querySelector(k)||(a&&!a.isConnected?$('#sx'):null);if(t)t.focus({preventScroll:true})}
 // alt (optional) = {L, t:'goblin'|'demon'}: open on that PrizePicks line instead of the normal one
 function openSheet(id,stat,fromSlip,alt){const p=D.players.find(x=>x.id===id);if(!p)return;
- if(!S.pro&&!(S.tab==='board'&&boardFree().includes(id))&&!(fromSlip&&SLIP.some(l=>l.id===id))){showPro();return}
+ if(!S.pro&&!((S.tab==='board'||S.tab==='home')&&boardFree().includes(id))&&!(fromSlip&&SLIP.some(l=>l.id===id))){showPro();return}
  sheetLine=null;sheetGrp=null;sheetWo=[];shotMode='l10';sheetKind='player';sxAlt=null;sxBar=null;sxDash=null;
  const leg=fromSlip&&inSlip(id,stat);if(leg&&leg.t)alt={L:leg.L,t:leg.t};if(alt&&ALTN[alt.t]){sxAlt=alt;sheetLine=alt.L}else if(leg&&leg.L!==defL(p,stat))sheetLine=leg.L;
  drawSheet(p,stat);$('#scrim').classList.add('on');$('#sheet').classList.add('on');$('#sheet').scrollTop=0}
@@ -1323,7 +1339,7 @@ function drawSheet(p,stat){sheetP=p;sheetStat=stat;msGames(p);const L=sheetLine?
  ${deep.filter(x=>x[3]).map(x=>sxSect(x[0],x[1],x[2],x[3])).join('')}
  <p class="disc">Estimates, not guarantees. Not affiliated with PrizePicks. 21+. Gambling problem? Call 1-800-GAMBLER.</p>`;
  $('#sheet').setAttribute('aria-labelledby','sxt');const box=$('#sheetin'),on=(q,f)=>box.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b)),again=()=>sxKeep(()=>drawSheet(p,stat));
- $('#sx').onclick=closeSheet;on('[data-fav]',()=>{togFav(p.id);again();if(S.tab==='board')render()});
+ $('#sx').onclick=closeSheet;on('[data-fav]',()=>{togFav(p.id);again();if(S.tab==='board'||S.tab==='home')render()});
  on('[data-addside]',b=>{const sd=b.dataset.addside;if(lg&&lg.side===sd&&lg.L===L&&(lg.t||null)===(isAlt?A.b.type:null))rmLeg(p.id,stat);else addLeg(p,stat,L,sd,S.mode,isAlt?A.b.type:undefined)});
  on('[data-ss]',b=>{sheetLine=null;sxAlt=null;sxBar=null;sxKeep(()=>drawSheet(p,b.dataset.ss));$('#sheet').scrollTop=0});
  on('[data-grp]',b=>{sheetGrp=sheetGrp===b.dataset.grp?null:b.dataset.grp;sheetWo=[];sxBar=null;again()});
@@ -1343,13 +1359,28 @@ function drawSheet(p,stat){sheetP=p;sheetStat=stat;msGames(p);const L=sheetLine?
  const end=()=>{if(y0==null)return;y0=null;sh.style.transition='';sh.style.transform='';if(dy>110)closeSheet()};addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 setTimeout(()=>{const {fresh}=msSweep();if(fresh)toast(`Your ${sxDay(fresh.d,0)} slip is graded. See Record.`)},1500);
 /* ---------- shell ---------- */
-const VIEWS={board,gaps,record};
+/* ---------- home: the night at a glance ---------- */
+const gamesOn=()=>{const m=new Map();for(const p of D.players){const h=p.home?p.team:p.opp,a=p.home?p.opp:p.team;if(h&&a&&!m.has(h))m.set(h,{a,h,t:C.ph==='past'?null:Date.parse(TIPS[h]||TIPS[a]||'')||null})}return [...m.values()].sort((x,y)=>(x.t||9e15)-(y.t||9e15))};
+const recTot=()=>{const R=D.record||{},P=(R.picks||[]).filter(p=>['win','loss','push'].includes(p.result));return {P,since:R.since||P.map(p=>p.date).sort()[0],t:R.tot||{w:P.filter(p=>p.result==='win').length,l:P.filter(p=>p.result==='loss').length,p:P.filter(p=>p.result==='push').length}}};
+function home(){const off=official(),[h,sub]=headline(off),past=C.ph==='past',has=MODES[0][0]!=='proj',{P,since,t}=recTot(),n=t.w+t.l,G=gamesOn(),gn=gapRows().filter(r=>r.ch>=BE0&&!r.hot&&!started(r.p)).length;
+ const m0=MODES[0][0],ids=new Set(off.filter(o=>o.p).map(o=>o.p.id)),near=has&&!past?bestPer([...rowsOf(m0)].filter(r=>!started(r.p)&&hasMkt(r.b)&&!tooGood(r.k,r.b)).sort((a,b)=>rankRow(b)-rankRow(a))).filter(r=>!ids.has(r.p.id)).slice(0,3):[];
+ const last=P.map(p=>p.date).sort().pop(),res=P.filter(p=>p.date===last).slice(0,5),RW={win:['Won','g'],loss:['Lost','r'],push:['Tie','x']};
+ app.innerHTML=`${D.demo?'<div class="demo">Demo built from simulated players. Your real app shows tonight\'s NBA slate.</div>':''}
+ <section class="hd${past?' past':''}"><h1>${h}</h1><p>${sub}</p></section>
+ ${!store.get('hello',0)&&!past&&has?`<aside class="hello"><p><b>New here?</b> Each card is one line: which side looks better, how often it should hit, and the ${pct(BE0)} it needs to break even.</p><button class="btn" data-how type="button">How it works</button><button class="x" data-hello type="button" aria-label="Dismiss">×</button></aside>`:''}
+ ${dailyHTML(off)}
+ <div class="hq">${n?`<button class="card" data-go="record" type="button"><span>Record</span><b>${rxWL(t)}</b><small>${since?`since ${sxDay(since,0)}`:'graded picks'}</small></button>`:''}${has?`<button class="card" data-go="gaps" type="button"><span>Line gaps</span><b>${gn}</b><small>${past?'none open':'worth a look'}</small></button>`:''}<button class="card" data-go="board" type="button"><span>${has?'Lines':'Players'}</span><b>${has?rowsOf(m0).length:D.players.length}</b><small>on the board</small></button></div>
+ ${near.length?`<div class="lh"><h2>${off.length?'Next closest':'Closest to a pick'}</h2><button class="lk" data-go="board" type="button">See all</button></div><p class="cap">Under our bar, so these don't go on the record.</p><div id="nl">${near.map(boardCard).join('')}</div>`:''}
+ ${G.length&&!past?`<div class="lh"><h2>${C.word==='tonight'?'Tonight\'s':C.word==='today'?'Today\'s':C.word==='tomorrow'?'Tomorrow\'s':'The'} games</h2></div><div class="hg">${G.map(g=>`<button class="card" data-game="${esc(g.a)}@${esc(g.h)}" type="button" aria-label="${esc(g.a)} at ${esc(g.h)}, see the lines"><span>${tpill(g.a)}<i>@</i>${tpill(g.h)}</span><small>${g.t?g.t<=+now()?'Started':hm(g.t):''}</small></button>`).join('')}</div>`:''}
+ ${res.length?`<div class="lh"><h2>Latest results</h2><button class="lk" data-go="record" type="button">Full record</button></div><div class="card hr2">${res.map(p=>`<div><span><b>${esc(p.player)}</b><small>${esc(callTxt(p.pick,p.line,p.stat,p.pp?'dfs':'book'))}${p.actual!=null?`, finished with ${+p.actual}`:''}</small></span><em class="${RW[p.result][1]}">${RW[p.result][0]}</em></div>`).join('')}<p>${sxDay(last,0,1)}</p></div>`:''}
+ <p class="disc">21+. Projections are estimates, not guarantees. Not affiliated with PrizePicks or any sportsbook. Pick'em and sports betting aren't legal in every state, and age limits vary. Gambling problem? Call 1-800-GAMBLER.</p>`}
+const VIEWS={home,board,gaps,record};
 function showPro(){$('#modal').classList.add('on')}
 function render(){readClock();$('#date').textContent=D.slate_date?nice(D.slate_date):D.slate||'';app.dataset.view=S.tab;
  document.querySelectorAll('nav.tabs button').forEach(b=>{const on=b.dataset.t===S.tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  const pb=$('#probtn');pb.textContent=S.pro?'Pro':'Go Pro';pb.classList.toggle('on',S.pro);pb.disabled=S.pro;
  VIEWS[S.tab]();app.querySelectorAll('[data-pro]').forEach(b=>b.onclick=showPro);countUps()}
-function goTab(t,keep){S.tab=VIEWS[t]?t:'board';if(!keep)try{history.replaceState(history.state,'',S.tab==='board'?location.pathname+location.search:'#'+S.tab)}catch(_){}render();scrollTo(0,0)}
+function goTab(t,keep){S.tab=VIEWS[t]?t:'home';if(!keep)try{history.replaceState(history.state,'',S.tab==='home'?location.pathname+location.search:'#'+S.tab)}catch(_){}render();scrollTo(0,0)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(VIEWS[t]&&t!==S.tab)goTab(t,1)});
 closeSheet=(f=>function(){f();if(backMode){S.mode=backMode;backMode=null}})(closeSheet);   // give the board its own source back (see openAs)

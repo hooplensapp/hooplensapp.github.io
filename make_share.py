@@ -55,7 +55,7 @@ def screens(b, app: Path, dst: Path) -> bool:
     pg.set_default_timeout(8000)
     done = 0
     try:
-        pg.goto(app.resolve().as_uri() + "?pro=1", wait_until="load")
+        pg.goto(app.resolve().as_uri() + "?pro=1#board", wait_until="load")
         pg.wait_for_selector(".play", state="attached")
         pg.wait_for_timeout(700)
         cdp = ctx.new_cdp_session(pg)
