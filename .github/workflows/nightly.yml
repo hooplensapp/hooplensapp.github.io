@@ -54,6 +54,10 @@ on:
         description: "ONE-OFF: extra stats to pull now past the credit budget, e.g. REB,AST,PA (keeps 20 credits; today's saved lines are kept)"
         type: string
         default: ""
+      games:
+        description: "With splurge: only these teams' games, by name, e.g. Pacers,Hawks (saves credits)"
+        type: string
+        default: ""
 
 permissions: {}   # each job asks for what it needs
 
@@ -192,6 +196,7 @@ jobs:
           HL_SPLURGE: "1"
           SPLURGE_STATS: ${{ inputs.splurge }}
           SPLURGE_DAY: ${{ inputs.day }}
+          HL_GAMES: ${{ inputs.games }}
         run: python main.py fetchprops --stats "$SPLURGE_STATS" --date "${SPLURGE_DAY:-$DAY}" --alt "" || echo "::warning::Extra pull did not complete"
 
       - name: Lines and board

@@ -258,3 +258,20 @@ def test_far_off_leftover_quotes_are_not_opinions():
     assert not _t.real_quote(2028, -19900) and not _t.real_quote(-99900, 900) and _t.real_quote(-115, -111) and _t.real_quote(230, -310)
     assert [q[0] for q in _t.quotes_of(dict(books_json=_j.dumps([good, junk]), line=15.5, dfs=True))] == ["DK"]
     assert _t.quotes_of(dict(books_json=_j.dumps([junk]), line=15.5, dfs=True)) == []
+
+
+def test_a_pull_for_one_game_leaves_the_others_alone(monkeypatch):
+    import pandas as _pd
+    import odds as _o
+    day = _pd.Timestamp.now(tz="America/New_York").normalize() + _pd.Timedelta(days=1)
+    ev = [dict(id=i, home_team=h, away_team=a, commence_time=(day + _pd.Timedelta(hours=19)).tz_convert("UTC").isoformat())
+          for i, h, a in (("e1", "Indiana Pacers", "Orlando Magic"), ("e2", "Atlanta Hawks", "Milwaukee Bucks"), ("e3", "Utah Jazz", "Miami Heat"))]
+    asked = []
+    monkeypatch.setattr(_o, "api_key", lambda: "k")
+    monkeypatch.setattr(_o, "_events_with_headers", lambda k: (ev, {"x-requests-remaining": "5"}))
+    monkeypatch.setattr(_o, "games_later", lambda d: 0)
+    monkeypatch.setattr(_o, "_odds_for", lambda ids, m, b, k: (asked.extend(ids), (_pd.DataFrame(), 3))[1])
+    monkeypatch.setenv("HL_SPLURGE", "1")
+    monkeypatch.setenv("HL_GAMES", "pacers, Hawks")
+    _o.fetch_props(_pd.Timestamp(day.date()), ["RA"], ["draftkings"])
+    assert asked == ["e1", "e2"]

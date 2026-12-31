@@ -332,6 +332,11 @@ def fetch_props(date: pd.Timestamp, stats=DEFAULT_MARKETS, books=DEFAULT_BOOKS) 
     events = [e for e in events if pd.Timestamp(e["commence_time"]).tz_convert("America/New_York").date() == date.date()]
     if not events:
         raise SystemExit(f"No NBA games found on {date.date()} at The Odds API.")
+    only = [w.strip().lower() for w in os.environ.get("HL_GAMES", "").split(",") if w.strip()]   # by hand: just these teams' games
+    if only:
+        events = [e for e in events if any(w in f"{e.get('home_team')} {e.get('away_team')}".lower() for w in only)]
+        if not events:
+            raise SystemExit(f"No game on {date.date()} matches {', '.join(only)}.")
     live = live_events(events)
     if not live:
         raise SystemExit(f"Every game on {date.date()} has started - no lines left to pull.")
