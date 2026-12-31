@@ -340,8 +340,9 @@ def fetch_props(date: pd.Timestamp, stats=DEFAULT_MARKETS, books=DEFAULT_BOOKS) 
     later = games_later(date)
     picked = affordable(stats, len(live), remaining, date, later=later)
     if os.environ.get("HL_SPLURGE") == "1" and remaining is not None:
-        # one-off: spend credits past the nightly allowance (still keeps 20 in reserve)
-        can = (int(float(remaining)) - 20) // max(1, len(live))
+        # one-off: spend credits past the nightly allowance (keeps 20 in reserve, except on the month's last slate:
+        # what is left then is gone at midnight anyway)
+        can = (int(float(remaining)) - (20 if later else 0)) // max(1, len(live))
         picked = stats[:max(0, min(len(stats), can))]
     if not picked:
         raise SystemExit(f"Credit budget: {remaining} credits left this month - not enough for one market on "
