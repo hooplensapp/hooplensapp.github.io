@@ -99,7 +99,9 @@ def test_fair_line():
 def test_the_average_is_pulled_in_before_anyone_uses_it():
     lg = lambda p: np.log(p / (1 - p))  # noqa: E731
     r = tracker.price(DISP, ["PTS", "AST"], [24.5, 5.5], [34.0, 34.0], [[("DK", 24.5, -150, 125)], [("DK", 5.5, -150, 125)]])
-    assert abs(lg(r.pc[0]) - (0.925 * lg(r.raw[0]) - 0.037)) < 1e-9 and abs(lg(r.pc[1]) - 0.925 * lg(r.raw[1])) < 1e-9
+    assert abs(lg(r.pc[0]) - (0.925 * lg(r.raw[0]) - 0.037)) < 1e-9 and abs(lg(r.pc[1]) - lg(r.raw[1])) < 1e-9
+    for s, k in (("REB", 1), ("FG3M", 1), ("RA", 1), ("PRA", .925), ("STL", .925)):     # checked stats: as priced; the rest: pulled in
+        assert abs(lg(tracker.shrink_pc([s], [.58])[0]) - k * lg(.58)) < 1e-9
     d = pd.DataFrame([dict(player="A B", stat="PTS", line=24.5, over_odds=-150, under_odds=125, book="DraftKings", dfs=False)])
     out = tracker.price_lines(d, DISP, [34.0])
     assert out["pc"][0] == round(r.pc[0], 4)                             # the app gets the pulled-in number ...
@@ -108,7 +110,7 @@ def test_the_average_is_pulled_in_before_anyone_uses_it():
 
 def test_the_correction_does_not_invent_value_in_long_shots():
     p = np.array([.05, .14, .39, .40, .50, .60, .61, .86, .95])
-    out = tracker.shrink_pc(["FG3M"] * len(p), p)
+    out = tracker.shrink_pc(["PRA"] * len(p), p)
     assert abs(out[1] - .14) < .005 and abs(out[7] - .86) < .005         # a plain 0.925 slope would turn 14% into 16%
     assert (np.diff(out) > 0).all() and abs(out[4] - .5) < 1e-12
     x = np.log(.6 / .4)

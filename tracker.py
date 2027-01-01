@@ -231,10 +231,12 @@ def market_over(over_odds=None, under_odds=None, dfs=False):
 #   all books was better in each of three seasons; two books already bring most of that.
 #   Shrink: the average is a little too sure of itself and overs land a little less often than priced, so its logit is
 #   pulled in before anything else uses it: SHRINK = (slope, intercept), fitted on those same points props (research
-#   history.md). Points only, so other stats get the slope without the over/under tilt.
+#   history.md). That was points only. Rebounds, assists and threes were checked on their own on Jan 1 (about 10,000 props
+#   Oct 20 - Dec 22, 2026, at three times of day): the best slope is 1.04-1.11, above 0.925 on both halves, so the books'
+#   average is used as it is, and for reb+ast too. Combos with points and the rest keep the cautious slope: not tested.
 #   The fit saw main lines, priced between about 40% and 60%. Past that the correction stays at its 40/60 size: the bare
 #   slope would lift a 14% long shot to 16% and call it value.
-SHRINK = {"PTS": (0.925, -0.037), None: (0.925, 0.0)}
+SHRINK = {"PTS": (0.925, -0.037), **dict.fromkeys(("REB", "AST", "FG3M", "RA"), (1.0, 0.0)), None: (0.925, 0.0)}
 SHRINK_RANGE = float(np.log(0.6 / 0.4))
 MIN_BOOKS = 2          # a play needs at least this many sportsbooks behind its price: one book is one opinion
 
@@ -542,6 +544,27 @@ def is_later(at, r) -> bool:
     return all(at > x for x in seen)
 
 
+FIRST = {"first_line": "line", "first_pick": "pick", "first_prob": "pick_prob", "first_at": "logged_at"}
+
+
+def late_plays(logged, new) -> dict:
+    """{key: first_* values} of the logged standard PrizePicks lines that weren't plays and are now, at a price pulled
+    after the one they were logged with. Why it counts: on 2,000+ props per test (Oct 20 - Dec 22, 2026) the side the books'
+    price near tip-off gave 57%+ at the line of hours before won about 62%. Sportsbook lines stood in for PrizePicks there."""
+    if not len(logged) or not len(new) or "play" not in new:
+        return {}
+    was = {key_of(r): r for r, play in zip(logged.to_dict("records"), play_mask(logged)) if r["dfs"] and not play}
+    out = {}
+    for r, play in zip(new.to_dict("records"), play_mask(new)):
+        k = key_of(r)
+        if play and r["dfs"] and r["pp_type"] == "standard" and k in was:
+            o = was[k]
+            at = o.get("pulled_at") if isinstance(o.get("pulled_at"), str) else o.get("logged_at")
+            if isinstance(r.get("pulled_at"), str) and isinstance(at, str) and r["pulled_at"] > at:
+                out[k] = {c: o.get(src) for c, src in FIRST.items()}
+    return out
+
+
 def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close: dict | None = None) -> dict:
     """The day's FIRST run is the official card: its picks are locked at the price we logged them at, so the
     edge is on the record before the books move the line. Every later run that day may only
@@ -549,6 +572,9 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
         (remove = {player name: reason}; matched loosely with name_key),
       * add picks for keys (game_date, player, stat, dfs, pp_type) not logged yet - lines posted later -
         at their current price,
+      * turn a standard PrizePicks line that was NOT a play into one, when a later pull says it is (late_plays): the books
+        moved and PrizePicks didn't. It is logged at the later line and price; first_* keep what we logged first.
+        One way only: a play stays a play, at its first price, however the books move,
       * record the latest market price for a locked pick: close = {key_of(pick): dict(p = consensus P(over) at the LOCKED
         line, nb = books in it, line = the line now, at = when that price was pulled)}. It is what CLV is measured
         against, so it must come from a later pull than the pick's own price (is_later). Nothing else about a logged
@@ -556,7 +582,8 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
     main.log_day decides which games may still be touched (nothing after tip-off).
     A newly logged pick's p_market_open / pick_open are its own logged price and side, so CLV is measured
     from the price we locked in (see add_clv).
-    Returns dict(added, removed, kept, closed) - added/removed are DataFrames."""
+    Returns dict(added, removed, kept, closed, late) - added/removed are DataFrames, late = how many of the added are
+    lines that became plays."""
     d = str(pd.to_datetime(date).date())
     old = _read_picks()
     for c in ("p_market_close", "close_line", "close_at", "close_nb"):
@@ -571,11 +598,15 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
     removed["reason"] = removed["player"].map(lambda p: rm_keys[name_key(p)])
     old = old[~gone].reset_index(drop=True)
     have = {key_of(r) for r in old.to_dict("records")}
-    # (b) additions: only keys we haven't logged
-    added = pd.DataFrame()
+    # (b) additions: only keys we haven't logged, and logged lines that have become plays
+    added, late = pd.DataFrame(), {}
     if rows is not None and len(rows):
         new = _prep_rows(rows)
         new = new[~new["player"].map(name_key).isin(rm_keys)]
+        late = late_plays(old, new)
+        if late:
+            old = old[[key_of(r) not in late for r in old.to_dict("records")]].reset_index(drop=True)
+            have -= set(late)
         keys = [key_of(r) for r in new.to_dict("records")]
         last = {k: i for i, k in enumerate(keys)}
         new = new[[k not in have and last[k] == i for i, k in enumerate(keys)]]
@@ -585,6 +616,8 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
                 new["p_market_open"] = new["p_market"]      # CLV starts from the price we logged at
             if "pick" in new:
                 new["pick_open"] = new["pick"]
+            for c in FIRST:
+                new[c] = pd.Series([late.get(key_of(r), {}).get(c) for r in new.to_dict("records")], index=new.index, dtype=object)
             added = new
     # (c) closing prices for locked picks (never their line / odds / probabilities / side)
     closed = 0
@@ -597,7 +630,7 @@ def merge_day(date, rows: pd.DataFrame | None, remove: dict | None = None, close
     out = pd.concat([old, added], ignore_index=True) if len(added) else old
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out.to_csv(PICKS, index=False)
-    return dict(added=added, removed=removed, kept=int((out["game_date"] == d).sum() - len(added)), closed=closed)
+    return dict(added=added, removed=removed, kept=int((out["game_date"] == d).sum() - len(added)), closed=closed, late=len(late))
 
 
 def _pp_types(df):

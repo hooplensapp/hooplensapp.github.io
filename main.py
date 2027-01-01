@@ -222,6 +222,11 @@ def project(df, model: Predictor):
     return out.sort_values("FPTS", ascending=False)
 
 
+def taken_down(r) -> bool:
+    """A standard PrizePicks line that was gone when its market was pulled again: the books on the row are newer than it."""
+    return bool(r.dfs) and r.kind == "standard" and isinstance(r.pulled_at, str) and isinstance(r.books_at, str) and r.books_at > r.pulled_at
+
+
 def make_dashboard(df, model, L=None, roster=(), path=None, scoring=DEFAULT_SCORING, pred=None):
     """L = slate_lines (None = projections only)."""
     from dashboard import build_payload, render
@@ -229,6 +234,8 @@ def make_dashboard(df, model, L=None, roster=(), path=None, scoring=DEFAULT_SCOR
     pred = model.predict(fut) if pred is None else pred
     pmap = {}
     for r in L[L["who"].notna()].itertuples() if L is not None else ():
+        if taken_down(r):
+            continue
         ent = dict(line=float(r.line), over=r.over_odds, under=r.under_odds, book=r.book, dfs=r.dfs, pc=r.pc, nb=int(r.nb), fl=r.fl, bk=r.bk)
         if r.dfs and _num(r.ref_line) is not None:
             ent.update(rl=float(r.ref_line), ro=r.ref_over, ru=r.ref_under, rb=r.ref_book)
@@ -599,6 +606,7 @@ def log_day(date, L, res, fut, pred, disp, manual_outs=()):
         plays = int(tracker.play_mask(m["added"]).sum())
         print(f"Logged {len(m['added'])} {'new ' if len(logged) else ''}picks to the tracker"
               + (" (lines posted since the first run)" if len(logged) else "")
+              + (f", {m['late']} of them a line PrizePicks left behind when the books moved" if m.get("late") else "")
               + f", {plays} of them plays. Run `python main.py grade` after the games.")
     return m
 

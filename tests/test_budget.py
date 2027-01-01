@@ -32,7 +32,7 @@ def schedule(nights=DEC, month="2026-12"):
 
 
 def test_market_order_is_shared():
-    assert M == ["PTS", "RA", "PR", "REB", "PRA", "AST", "FG3M", "PA", "STOCKS", "STL", "BLK"]
+    assert M == ["PTS", "RA", "REB", "PR", "PRA", "AST", "FG3M", "PA", "STOCKS", "STL", "BLK"]
     assert main.DEFAULT_STATS == ",".join(M)
 
 
@@ -43,10 +43,10 @@ def test_games_left_this_month():
     assert 45 <= odds.games_later("2026-12-23") <= 75             # no schedule file: the season's average night
 
 
-def test_tonight_gets_three_markets():
+def test_a_big_night_gets_points_and_a_rebound_market():
     schedule()
     got = odds.affordable(M, 15, "208", "2026-12-23")
-    assert len(got) == 3 and got[:2] == ["PTS", "RA"]
+    assert len(got) == 2 and got[0] == "PTS" and got[1] in ("RA", "REB")       # a quarter is kept for the check before tip-off
     # the old split by calendar day bought one on a 15-game night and everything on a 3-game night
     assert len(odds.affordable(M, 4, "95", "2026-12-28")) in (2, 3)
 
@@ -62,7 +62,7 @@ def test_the_month_lasts():
         assert k * n <= left - 10 and k >= 2, (day, left, k)
         left -= k * n
         b = odds.move_budget(str(left), d, n)
-        assert 0 <= b <= left - 10 and b <= max(2, 0.2 * k * n) or day == 31, (day, left, b)
+        assert 0 <= b <= left - 10 and b <= max(2, 0.45 * k * n) or day == 31, (day, left, b)
         left -= b
         spent[day] = (k, b)
     assert left == 10, (left, spent)                              # everything but the reserve is used by the 31st
@@ -88,7 +88,7 @@ def test_month_end_one_game_nights_and_an_empty_account():
     assert a(M, 9, "18", "2026-12-31") == ["PTS"]                 # last slate before the reset: the reserve may buy one
     assert a(M, 9, "18", "2026-12-29") == []                      # not on a night with more to come
     schedule({10: 1, 11: 8, 12: 12})
-    assert len(a(M, 1, "208", "2026-12-10")) == 8                 # one game: a market costs one credit
+    assert len(a(M, 1, "208", "2026-12-10")) == 7                 # one game: a market costs one credit
     assert a(M, 1, "11", "2026-12-10") == ["PTS"] and a(M, 1, "10", "2026-12-10") == []
     for left in ("0", "7", 0, "0.0"):
         assert a(M, 8, left, "2026-12-11") == [] and odds.move_budget(left, "2026-12-11", 8) == 0
@@ -101,6 +101,7 @@ def test_the_last_slot_takes_turns():
     assert all(x[:2] == ["PTS", "RA"] and len(set(x)) == 3 for x in three)
     assert {x[2] for x in three} == {"PR", "REB", "PRA", "AST"}
     assert odds.pick_markets(M, 3, "2026-12-23") == odds.pick_markets(M, 3, "2026-12-23")      # a re-run asks for the same
+    assert {tuple(odds.pick_markets(M, 2, f"2026-12-{d:02d}")) for d in range(1, 29)} == {("PTS", "RA"), ("PTS", "REB")}
     assert odds.pick_markets(M, 1, "2026-12-23") == ["PTS"] and odds.pick_markets(M, 11, "2026-12-23") == M
     assert "PTS_ALT" not in odds.pick_markets(M + ["PTS_ALT"], 11, "2026-12-23")
 
@@ -108,7 +109,7 @@ def test_the_last_slot_takes_turns():
 def test_repull_budget():
     schedule()
     b = odds.move_budget
-    assert b("163", "2026-12-23", 15) == 5                        # 12% of what these games are worth
+    assert b("163", "2026-12-23", 15) == 10                       # a quarter of what these games are worth
     assert b("18", "2026-12-31", 9) == 8                          # last slate: whatever is left over
     assert b("190", "2026-12-28", 4) >= 1 and b("120", "2026-12-22", 3) == 1      # a small night still gets one check
     assert b("60", "2026-12-22", 3) == 0                          # but not out of the later games' only market

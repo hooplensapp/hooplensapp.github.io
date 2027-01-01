@@ -36,7 +36,7 @@ DEMON_PRICE = 100  # the API's placeholder price for a demon (see note above)
 # Priority order = how many usable PrizePicks edges a credit has bought so far (PrizePicks lines whose sportsbook-implied
 # chance clears the 54.2% break-even, per market per game), measured on the four nights Dec 19-22. Four nights is little:
 # PTS leads clearly, the middle of the list could still swap places.
-DEFAULT_MARKETS = ["PTS", "RA", "PR", "REB", "PRA", "AST", "FG3M", "PA", "STOCKS", "STL", "BLK"]
+DEFAULT_MARKETS = ["PTS", "RA", "REB", "PR", "PRA", "AST", "FG3M", "PA", "STOCKS", "STL", "BLK"]
 DFS_BOOKS = {"prizepicks", "underdog", "pick6", "parlayplay", "dabble_us_dfs", "betr_us_dfs"}
 # 10 names = the credit cost of 1 book. Caesars and Fanatics are paid-plan only and never answered us; BetOnline, Pinnacle
 # and Novig are here for the fair price (tracker.FAIR_ONLY). Bovada is first in line if one of them turns out empty.
@@ -97,7 +97,7 @@ def _get(url, params):
 # Every game left this month is worth the same: tonight gets its share by its number of games (a 15-game night 15 shares, a
 # 3-game night 3), REPULL_SHARE of it is kept for the evening re-pull, and RESERVE credits are never planned for.
 RESERVE = 10
-REPULL_SHARE = 0.12          # HL_REPULL_SHARE overrides it
+REPULL_SHARE = 0.25          # HL_REPULL_SHARE overrides it
 SEASON_AVG_GAMES = 7.5       # per calendar day, when there is no schedule file to count
 
 
@@ -122,10 +122,11 @@ def _repull_share():
 
 def pick_markets(stats, k, date):
     """Tonight's k markets: the best k-1 every night, and a last slot that takes turns (by date, so a re-run asks for the
-    same) through the next four, so a tight month still shows more than the same few stats."""
+    same) through the next four, so a tight month still shows more than the same few stats. With only two markets it's
+    points plus RA or REB: PrizePicks lines there were at 54%+ two to four times as often as points (Dec 23-31)."""
     if k < 2 or k >= len(stats):
         return stats[:k]
-    turn = [s for s in stats[k - 1:] if not s.endswith(ALT_SUFFIX)][:4] or stats[k - 1:k]
+    turn = [s for s in stats[k - 1:] if not s.endswith(ALT_SUFFIX)][:2 if k == 2 else 4] or stats[k - 1:k]
     return stats[:k - 1] + [turn[pd.Timestamp(date).dayofyear % len(turn)]]
 
 
@@ -374,7 +375,7 @@ def move_budget(remaining, date, n_games, later=None, reserve=RESERVE, share=Non
     cap = int(os.environ.get("HL_MOVE_MAX", "30")) if cap is None else cap
     later = games_later(date) if later is None else later
     spend = max(0, int(float(remaining)) - reserve)
-    if not share or not spend:
+    if not share or not spend or (later and spend <= later):     # every later game's one market comes first
         return 0
     n = int(spend * share * n_games / (later + share * n_games) + 0.5)
     return min(cap, max(n, 1 if spend > later else 0))   # a small night still gets one, unless a later game needs it
