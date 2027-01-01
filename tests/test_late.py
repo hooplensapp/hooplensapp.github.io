@@ -66,3 +66,14 @@ def test_a_line_prizepicks_took_down_leaves_the_board():
     assert main.taken_down(r())
     assert not main.taken_down(r(pulled_at=SIX)) and not main.taken_down(r(kind="goblin")) and not main.taken_down(r(dfs=False))
     assert not main.taken_down(r(books_at=None)) and not main.taken_down(r(pulled_at=float("nan")))
+
+
+def test_a_line_prizepicks_took_down_is_never_logged():
+    """Jan 1, 2027: a teammate was ruled out, the books moved, and the line PrizePicks had just pulled became a 'play'."""
+    L = pd.DataFrame([dict(who="Alpha Guard", stat="RA", dfs=True, kind="standard", pulled_at=NOON, books_at=SIX),
+                      dict(who="Echo Big", stat="RA", dfs=True, kind="standard", pulled_at=SIX, books_at=SIX)])
+    book = dict(pick_row("Alpha Guard", "RA", 6.5, "UNDER", 0.45, at=SIX), play=False)
+    rows = pd.DataFrame([pp(0.04, True, NOON), pp(0.04, True, SIX, player="Echo Big"), book])
+    out = main.still_posted(rows, L)
+    assert list(zip(out["player"], out["dfs"])) == [("Echo Big", True), ("Alpha Guard", False)]     # the sportsbook row stays
+    assert len(main.still_posted(rows.iloc[:0], L)) == 0

@@ -227,6 +227,13 @@ def taken_down(r) -> bool:
     return bool(r.dfs) and r.kind == "standard" and isinstance(r.pulled_at, str) and isinstance(r.books_at, str) and r.books_at > r.pulled_at
 
 
+def still_posted(rows, L):
+    """Pick rows without the standard PrizePicks lines that have been taken down: nobody can play those, so they're never logged."""
+    gone = {(r.who, r.stat) for r in L[L["who"].notna()].itertuples() if taken_down(r)}
+    yes = [not (d and k == "standard" and (p, s) in gone) for p, s, d, k in zip(rows["player"], rows["stat"], rows["dfs"], rows["pp_type"])]
+    return rows[pd.Series(yes, index=rows.index, dtype=bool)]
+
+
 def make_dashboard(df, model, L=None, roster=(), path=None, scoring=DEFAULT_SCORING, pred=None):
     """L = slate_lines (None = projections only)."""
     from dashboard import build_payload, render
@@ -591,7 +598,7 @@ def log_day(date, L, res, fut, pred, disp, manual_outs=()):
         print(f"{len(ok) - len(live)} lines are for games that have already tipped off - not logged.")
     if len(logged) and not _overridden():   # later runs add lines posted since, at a price you can still get
         live = keep(live, [not isinstance(t, str) or now - et(t) <= pd.Timedelta(minutes=MAX_QUOTE_AGE) for t in live["pulled_at"]])
-    m = tracker.merge_day(date, live, remove, close)
+    m = tracker.merge_day(date, still_posted(live, L), remove, close)
     if len(m["removed"]):
         by = m["removed"].groupby(["player", "reason"])["stat"].apply(lambda x: ", ".join(map(str, x)))
         print(f"Removed {len(m['removed'])} logged picks for {date}: " +
