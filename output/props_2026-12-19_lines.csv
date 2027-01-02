@@ -1,0 +1,641 @@
+player,stat,line,over_odds,under_odds,book,dfs,ref_line,ref_over,ref_under,ref_book,pp_type,event_id,open_line,open_over,open_under,pulled_at
+Naz Reid,AST,2.5,116.0,-154.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,AST,6.5,112.0,-147.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,AST,3.5,124.0,-164.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,AST,4.5,105.0,-138.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,AST,2.5,109.0,-143.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,AST,2.5,-174.0,131.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,AST,5.5,-148.0,112.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,PTS,10.5,-107.0,-119.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grant Williams,PTS,7.5,-118.0,-108.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,PTS,10.5,-109.0,-117.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,PTS,19.5,-114.0,-112.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,PTS,6.5,-129.0,102.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,PTS,24.5,-116.0,-110.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,PTS,16.5,-126.0,-101.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,PTS,9.5,-128.0,100.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,PTS,14.5,-115.0,-110.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,PTS,13.5,-104.0,-123.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,PTS,23.5,-104.0,-122.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,PA,12.5,102.0,-136.0,FanDuel,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,PA,19.5,-114.0,-115.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,PA,31.5,-107.0,-123.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,PA,12.5,-130.0,-102.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,PA,27.5,-119.0,-110.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,PA,25.5,-122.0,-108.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,PA,13.5,-120.0,-109.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,PA,17.5,-122.0,-108.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grant Williams,PR,11.5,-125.0,-105.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,PR,21.5,-118.0,-112.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,PR,32.5,-107.0,-124.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,PR,17.5,-127.0,-104.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,PR,13.5,-127.0,-104.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,PR,23.5,-108.0,-122.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,PR,26.5,-118.0,-111.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,PR,19.5,-120.0,-110.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,PR,18.5,-104.0,-127.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,PR,25.5,-112.0,-118.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,PRA,29.5,-113.0,-116.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,PRA,19.5,-125.0,-106.0,FanDuel,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,PRA,17.5,-109.0,-120.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,PRA,21.5,-118.0,-112.0,FanDuel,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,PRA,24.5,-104.0,-126.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,PRA,38.5,-116.0,-114.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,PRA,27.5,-122.0,-108.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,PRA,21.5,-107.0,-123.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,PRA,12.5,102.0,-136.0,FanDuel,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,PRA,31.5,-111.0,-118.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,REB,3.5,-103.0,-127.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,REB,4.5,-129.0,-102.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,REB,10.5,-132.0,100.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grant Williams,REB,4.5,119.0,-156.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,REB,7.5,-145.0,110.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,REB,3.5,-105.0,-125.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,REB,3.5,124.0,-164.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,REB,9.5,-121.0,-109.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,REB,3.5,-101.0,-130.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,REB,3.5,101.0,-133.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,REB,7.5,105.0,-138.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,RA,7.5,-129.0,-102.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,RA,13.5,-109.0,-120.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,RA,9.5,-113.0,-116.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,RA,6.5,105.0,-138.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,RA,10.5,-106.0,-124.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,RA,6.5,-118.0,-111.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,RA,13.5,-110.0,-119.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,PR,10.5,-119.0,-110.0,DraftKings,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,AST,2.5,-130.0,100.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,AST,2.5,-105.0,-125.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,AST,0.5,-240.0,175.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,AST,1.5,-150.0,115.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,AST,1.5,-125.0,-105.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,PTS,12.5,-110.0,-120.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,PTS,9.5,-110.0,-120.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,PTS,5.5,-150.0,115.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,PA,14.5,-125.0,-105.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,PA,12.5,-105.0,-125.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,PA,15.5,-105.0,-125.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,PA,8.5,-120.0,-110.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,PA,7.5,-105.0,-125.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,PR,14.5,-115.0,-115.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,PR,11.5,-120.0,-110.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,PRA,17.5,-105.0,-125.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,PRA,14.5,-115.0,-115.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,PRA,13.5,-105.0,-125.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,REB,5.5,-125.0,-105.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,REB,2.5,125.0,-165.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,REB,1.5,-190.0,140.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,RA,11.5,-125.0,-105.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,RA,6.5,-120.0,-110.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,RA,5.5,110.0,-145.0,theScore Bet,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,AST,1.5,-180.0,132.0,BetRivers,False,,,,,,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,AST,6.0,,,PrizePicks,True,5.5,-148.0,112.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,AST,6.0,,,PrizePicks,True,6.5,112.0,-147.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,PTS,24.5,,,PrizePicks,True,24.5,-116.0,-110.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,PTS,22.5,,,PrizePicks,True,23.5,-104.0,-122.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,PTS,19.5,,,PrizePicks,True,19.5,-114.0,-112.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Brandon Miller,PTS,19.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,PTS,16.5,,,PrizePicks,True,16.5,-126.0,-101.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,PTS,14.5,,,PrizePicks,True,14.5,-115.0,-110.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,PTS,13.5,,,PrizePicks,True,13.5,-104.0,-123.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,PTS,11.5,,,PrizePicks,True,12.5,-110.0,-120.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,PTS,10.5,,,PrizePicks,True,10.5,-107.0,-119.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,PTS,10.5,,,PrizePicks,True,10.5,-109.0,-117.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,PTS,9.5,,,PrizePicks,True,9.5,-128.0,100.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,PTS,9.5,,,PrizePicks,True,9.5,-110.0,-120.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grant Williams,PTS,7.5,,,PrizePicks,True,7.5,-118.0,-108.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,PTS,6.5,,,PrizePicks,True,6.5,-129.0,102.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jayson Kent,PTS,5.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,PTS,5.5,,,PrizePicks,True,5.5,-150.0,115.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,PA,30.5,,,PrizePicks,True,31.5,-107.0,-123.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,PA,27.5,,,PrizePicks,True,27.5,-119.0,-110.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,PA,25.5,,,PrizePicks,True,25.5,-122.0,-108.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Brandon Miller,PA,22.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,PA,19.5,,,PrizePicks,True,19.5,-114.0,-115.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,PA,18.5,,,PrizePicks,True,17.5,-122.0,-108.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,PA,15.5,,,PrizePicks,True,15.5,-105.0,-125.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,PA,14.5,,,PrizePicks,True,14.5,-125.0,-105.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,PA,13.5,,,PrizePicks,True,13.5,-120.0,-109.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,PA,12.5,,,PrizePicks,True,12.5,-130.0,-102.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,PA,12.5,,,PrizePicks,True,12.5,-105.0,-125.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,PA,12.5,,,PrizePicks,True,12.5,102.0,-136.0,FanDuel,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,PR,31.5,,,PrizePicks,True,32.5,-107.0,-124.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,PR,26.5,,,PrizePicks,True,26.5,-118.0,-111.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,PR,25.5,,,PrizePicks,True,25.5,-112.0,-118.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,PR,23.5,,,PrizePicks,True,23.5,-108.0,-122.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Brandon Miller,PR,23.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,PR,21.5,,,PrizePicks,True,21.5,-118.0,-112.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,PR,19.5,,,PrizePicks,True,19.5,-120.0,-110.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,PR,18.5,,,PrizePicks,True,17.5,-127.0,-104.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,PR,17.5,,,PrizePicks,True,18.5,-104.0,-127.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,PR,14.5,,,PrizePicks,True,14.5,-115.0,-115.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,PR,14.5,,,PrizePicks,True,13.5,-127.0,-104.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,PR,11.5,,,PrizePicks,True,11.5,-120.0,-110.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grant Williams,PR,11.5,,,PrizePicks,True,11.5,-125.0,-105.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,PR,10.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,PR,10.5,,,PrizePicks,True,10.5,-119.0,-110.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,PRA,38.5,,,PrizePicks,True,38.5,-116.0,-114.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Coby White,PRA,30.5,,,PrizePicks,True,31.5,-111.0,-118.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,PRA,29.5,,,PrizePicks,True,29.5,-113.0,-116.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,PRA,28.5,,,PrizePicks,True,27.5,-122.0,-108.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Brandon Miller,PRA,27.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,PRA,23.5,,,PrizePicks,True,24.5,-104.0,-126.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grayson Allen,PRA,21.5,,,PrizePicks,True,21.5,-107.0,-123.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,PRA,21.5,,,PrizePicks,True,21.5,-118.0,-112.0,FanDuel,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,PRA,19.5,,,PrizePicks,True,19.5,-125.0,-106.0,FanDuel,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,PRA,17.5,,,PrizePicks,True,17.5,-109.0,-120.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Scoot Henderson,PRA,16.5,,,PrizePicks,True,17.5,-105.0,-125.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Christian Anderson,PRA,14.5,,,PrizePicks,True,14.5,-115.0,-115.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,PRA,11.5,,,PrizePicks,True,13.5,-105.0,-125.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,PRA,11.5,,,PrizePicks,True,12.5,102.0,-136.0,FanDuel,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jayson Kent,PRA,9.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,REB,11.0,,,PrizePicks,True,10.5,-132.0,100.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,REB,9.5,,,PrizePicks,True,9.5,-121.0,-109.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,REB,4.5,,,PrizePicks,True,4.5,-129.0,-102.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Brandon Miller,REB,4.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Grant Williams,REB,4.0,,,PrizePicks,True,4.5,119.0,-156.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Sidy Cissoko,REB,3.5,,,PrizePicks,True,3.5,-105.0,-125.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jayson Kent,REB,2.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Donovan Clingan,RA,13.5,,,PrizePicks,True,13.5,-109.0,-120.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Deni Avdija,RA,13.5,,,PrizePicks,True,13.5,-110.0,-119.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Moussa Diabate,RA,11.5,,,PrizePicks,True,11.5,-125.0,-105.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Naz Reid,RA,10.5,,,PrizePicks,True,10.5,-106.0,-124.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ja Morant,RA,9.5,,,PrizePicks,True,9.5,-113.0,-116.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Brandon Miller,RA,7.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Toumani Camara,RA,6.5,,,PrizePicks,True,6.5,-120.0,-110.0,theScore Bet,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Jrue Holiday,RA,6.5,,,PrizePicks,True,6.5,-118.0,-111.0,DraftKings,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Ryan Kalkbrenner,RA,5.5,,,PrizePicks,True,,,,,standard,6fd275fee7cbf5509870e05b57267375,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,AST,3.5,-102.0,-130.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,AST,4.5,-122.0,-108.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,AST,5.5,-104.0,-127.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,AST,6.5,-142.0,108.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,AST,2.5,-158.0,120.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,AST,6.5,-101.0,-131.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,AST,3.5,-133.0,101.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,PTS,10.5,-104.0,-123.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,PTS,23.5,-106.0,-120.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,PTS,12.5,-106.0,-120.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,PTS,12.5,-115.0,-111.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,PTS,12.5,-128.0,100.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,PTS,9.5,-101.0,-127.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,PTS,14.5,-113.0,-112.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,PTS,13.5,-118.0,-108.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,PTS,10.5,-124.0,-103.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,PTS,10.5,-117.0,-109.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,PTS,16.5,-104.0,-123.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,PTS,19.5,-104.0,-123.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,PTS,14.5,-105.0,-121.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,PA,19.5,-118.0,-111.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,PA,18.5,-102.0,-129.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,PA,17.5,-118.0,-111.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,PA,21.5,-121.0,-109.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,PA,19.5,-103.0,-127.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,PA,26.5,-121.0,-109.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,PA,23.5,-105.0,-125.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,PR,19.5,-117.0,-112.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,PR,13.5,-101.0,-130.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,PR,15.5,-119.0,-111.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,PR,26.5,-120.0,-109.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,PR,16.5,-113.0,-117.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,PR,18.5,-106.0,-124.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,PR,17.5,-124.0,-106.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,PR,23.5,-110.0,-119.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,PR,16.5,-126.0,-104.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,PR,21.5,-104.0,-126.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,PR,21.5,-126.0,-105.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,PR,18.5,-126.0,-105.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,PR,18.5,-102.0,-129.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,PRA,23.5,-113.0,-116.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,PRA,25.5,-106.0,-124.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,PRA,30.5,-112.0,-118.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,PRA,17.5,-122.0,-108.0,FanDuel,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,PRA,23.5,-119.0,-110.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,PRA,20.5,-104.0,-128.0,FanDuel,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,PRA,19.5,-126.0,-104.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,PRA,26.5,-119.0,-111.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,PRA,18.5,-102.0,-130.0,FanDuel,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,PRA,27.5,-110.0,-120.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,PRA,19.5,-114.0,-114.0,FanDuel,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,PRA,26.5,-118.0,-112.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,REB,7.5,-102.0,-128.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,REB,7.5,100.0,-132.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,REB,3.5,100.0,-131.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,REB,3.5,129.0,-171.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,REB,8.5,-123.0,-107.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,REB,3.5,-150.0,114.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,REB,4.5,-125.0,-105.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,REB,3.5,-128.0,-103.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,REB,8.5,-114.0,-115.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,REB,3.5,-128.0,-103.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,REB,4.5,-109.0,-121.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,REB,3.5,-162.0,123.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,RA,15.5,-116.0,-113.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,RA,10.5,-105.0,-126.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,RA,10.5,-101.0,-131.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,RA,9.5,-102.0,-129.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,RA,10.5,104.0,-137.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,RA,6.5,-141.0,107.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,RA,7.5,-132.0,100.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,AST,2.5,-142.0,108.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,AST,1.5,-138.0,105.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,PA,13.5,-104.0,-126.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,PA,10.5,-133.0,101.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,PRA,16.5,-103.0,-127.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,REB,2.5,-137.0,104.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,RA,10.5,-116.0,-113.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,RA,5.5,-122.0,-108.0,DraftKings,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,AST,1.5,-125.0,-105.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,AST,1.5,-115.0,-115.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,AST,1.5,-115.0,-115.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,AST,1.5,-130.0,100.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,PA,15.5,-120.0,-110.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,PA,14.5,-120.0,-110.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,PA,12.5,-115.0,-115.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,PA,14.5,-110.0,-120.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,RA,8.5,-140.0,105.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,RA,5.5,-140.0,105.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,RA,4.5,-130.0,100.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,RA,5.5,-105.0,-125.0,theScore Bet,False,,,,,,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,AST,7.0,,,PrizePicks,True,6.5,-142.0,108.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,AST,6.5,,,PrizePicks,True,6.5,-101.0,-131.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,AST,4.5,,,PrizePicks,True,4.5,-122.0,-108.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,AST,1.5,,,PrizePicks,True,1.5,-115.0,-115.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,AST,1.5,,,PrizePicks,True,1.5,-115.0,-115.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,AST,1.5,,,PrizePicks,True,1.5,-125.0,-105.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,AST,1.5,,,PrizePicks,True,1.5,-130.0,100.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,PTS,23.5,,,PrizePicks,True,23.5,-106.0,-120.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,PTS,19.5,,,PrizePicks,True,19.5,-104.0,-123.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,PTS,15.5,,,PrizePicks,True,16.5,-104.0,-123.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,PTS,14.5,,,PrizePicks,True,14.5,-113.0,-112.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,PTS,14.5,,,PrizePicks,True,14.5,-105.0,-121.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,PTS,13.5,,,PrizePicks,True,13.5,-118.0,-108.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,PTS,12.5,,,PrizePicks,True,12.5,-106.0,-120.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,PTS,12.5,,,PrizePicks,True,12.5,-115.0,-111.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,PTS,12.5,,,PrizePicks,True,12.5,-128.0,100.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,PTS,10.5,,,PrizePicks,True,10.5,-104.0,-123.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,PTS,10.5,,,PrizePicks,True,10.5,-117.0,-109.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,PTS,10.5,,,PrizePicks,True,10.5,-124.0,-103.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,PTS,9.5,,,PrizePicks,True,9.5,-101.0,-127.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jock Landale,PTS,7.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Zuby Ejiofor,PTS,7.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,PA,26.5,,,PrizePicks,True,26.5,-121.0,-109.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,PA,23.5,,,PrizePicks,True,23.5,-105.0,-125.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,PA,21.5,,,PrizePicks,True,21.5,-121.0,-109.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,PA,19.5,,,PrizePicks,True,19.5,-118.0,-111.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,PA,19.5,,,PrizePicks,True,19.5,-103.0,-127.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,PA,18.5,,,PrizePicks,True,18.5,-102.0,-129.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,PA,17.5,,,PrizePicks,True,17.5,-118.0,-111.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,PA,15.5,,,PrizePicks,True,15.5,-120.0,-110.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,PA,14.5,,,PrizePicks,True,14.5,-120.0,-110.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,PA,14.5,,,PrizePicks,True,14.5,-110.0,-120.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,PA,13.5,,,PrizePicks,True,13.5,-104.0,-126.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,PA,12.5,,,PrizePicks,True,12.5,-115.0,-115.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,PA,11.5,,,PrizePicks,True,10.5,-133.0,101.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,PR,26.5,,,PrizePicks,True,26.5,-120.0,-109.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,PR,23.5,,,PrizePicks,True,23.5,-110.0,-119.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,PR,22.5,,,PrizePicks,True,21.5,-126.0,-105.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,PR,20.5,,,PrizePicks,True,21.5,-104.0,-126.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,PR,19.5,,,PrizePicks,True,18.5,-126.0,-105.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,PR,19.5,,,PrizePicks,True,19.5,-117.0,-112.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,PR,18.5,,,PrizePicks,True,18.5,-102.0,-129.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,PR,18.5,,,PrizePicks,True,18.5,-106.0,-124.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,PR,17.5,,,PrizePicks,True,17.5,-124.0,-106.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,PR,16.5,,,PrizePicks,True,16.5,-113.0,-117.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,PR,16.5,,,PrizePicks,True,16.5,-126.0,-104.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,PR,15.5,,,PrizePicks,True,15.5,-119.0,-111.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,PR,13.5,,,PrizePicks,True,13.5,-101.0,-130.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Zuby Ejiofor,PR,12.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jock Landale,PR,11.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,PRA,30.5,,,PrizePicks,True,30.5,-112.0,-118.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,PRA,27.5,,,PrizePicks,True,27.5,-110.0,-120.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,PRA,26.5,,,PrizePicks,True,26.5,-119.0,-111.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,PRA,26.5,,,PrizePicks,True,26.5,-118.0,-112.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,PRA,25.5,,,PrizePicks,True,25.5,-106.0,-124.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,PRA,23.5,,,PrizePicks,True,23.5,-113.0,-116.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,PRA,23.5,,,PrizePicks,True,23.5,-119.0,-110.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,PRA,20.5,,,PrizePicks,True,20.5,-104.0,-128.0,FanDuel,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,PRA,20.5,,,PrizePicks,True,19.5,-126.0,-104.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,PRA,19.5,,,PrizePicks,True,19.5,-114.0,-114.0,FanDuel,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,PRA,18.5,,,PrizePicks,True,18.5,-102.0,-130.0,FanDuel,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Corey Kispert,PRA,17.5,,,PrizePicks,True,17.5,-122.0,-108.0,FanDuel,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,PRA,16.5,,,PrizePicks,True,16.5,-103.0,-127.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Zuby Ejiofor,PRA,13.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jock Landale,PRA,13.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,REB,8.5,,,PrizePicks,True,8.5,-123.0,-107.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,REB,8.5,,,PrizePicks,True,8.5,-114.0,-115.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Wendell Carter Jr,REB,7.5,,,PrizePicks,True,7.5,100.0,-132.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,REB,4.5,,,PrizePicks,True,4.5,-109.0,-121.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Zuby Ejiofor,REB,4.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jock Landale,REB,4.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,REB,4.5,,,PrizePicks,True,4.5,-125.0,-105.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Tristan da Silva,REB,4.0,,,PrizePicks,True,3.5,-162.0,123.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,REB,4.0,,,PrizePicks,True,3.5,-150.0,114.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kingston Flemings,REB,3.5,,,PrizePicks,True,3.5,-128.0,-103.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,REB,3.5,,,PrizePicks,True,3.5,-128.0,-103.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Dyson Daniels,RA,15.5,,,PrizePicks,True,15.5,-116.0,-113.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Onyeka Okongwu,RA,10.5,,,PrizePicks,True,10.5,-105.0,-126.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Goga Bitadze,RA,10.5,,,PrizePicks,True,10.5,-116.0,-113.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jalen Suggs,RA,10.0,,,PrizePicks,True,10.5,-101.0,-131.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Anthony Black,RA,9.5,,,PrizePicks,True,9.5,-102.0,-129.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Desmond Bane,RA,7.5,,,PrizePicks,True,7.5,-132.0,100.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Nickeil Alexander-Walker,RA,7.0,,,PrizePicks,True,6.5,-141.0,107.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Jock Landale,RA,6.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Zuby Ejiofor,RA,6.5,,,PrizePicks,True,,,,,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Kevin Porter Jr.,RA,5.5,,,PrizePicks,True,5.5,-122.0,-108.0,DraftKings,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Luguentz Dort,RA,5.0,,,PrizePicks,True,5.5,-105.0,-125.0,theScore Bet,standard,eb144fd68b70fe42e639abfb73c195cd,,,,2026-12-19 11:34
+Cooper Flagg,AST,8.5,-116.0,-114.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,AST,1.5,-197.0,149.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,AST,8.5,-113.0,-117.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,AST,2.5,-176.0,133.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,AST,2.5,-153.0,116.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Tre Jones,AST,3.5,-147.0,112.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,PTS,11.5,-128.0,100.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,PTS,20.5,-116.0,-110.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,PTS,15.5,-108.0,-117.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,PTS,12.5,-117.0,-109.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,PTS,29.5,-112.0,-114.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,PTS,11.5,-119.0,-107.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,PTS,8.5,-124.0,-103.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,PTS,10.5,-125.0,-102.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,PTS,7.5,-106.0,-120.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,PTS,13.5,-130.0,102.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,PTS,6.5,-125.0,-102.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,PTS,11.5,-108.0,-118.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Tre Jones,PTS,10.5,-118.0,-108.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,PA,22.5,-122.0,-108.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,PA,10.5,-108.0,-121.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,PA,38.5,-114.0,-116.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,PA,15.5,-126.0,-104.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,PA,20.5,-121.0,-108.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Tre Jones,PA,14.5,-125.0,-106.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,PR,23.5,-113.0,-117.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,PR,37.5,-106.0,-124.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,PR,19.5,-102.0,-129.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,PR,20.5,-107.0,-123.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,PR,15.5,-127.0,-104.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,PR,19.5,-109.0,-120.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,PR,11.5,-115.0,-114.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,PR,15.5,-120.0,-110.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,PR,11.5,-112.0,-118.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,PR,22.5,-110.0,-119.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,PR,12.5,-104.0,-126.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,PR,16.5,-118.0,-112.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,PRA,25.5,-118.0,-111.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,PRA,45.5,-120.0,-110.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,PRA,27.5,-121.0,-108.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,PRA,14.5,-114.0,-115.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,PRA,19.5,-107.0,-123.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,REB,2.5,-173.0,131.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,REB,7.5,106.0,-140.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,REB,2.5,-129.0,-102.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,REB,4.5,-115.0,-114.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,REB,7.5,-104.0,-126.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,REB,4.5,-123.0,-107.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,REB,2.5,-118.0,-111.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,REB,3.5,-153.0,116.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,REB,8.5,109.0,-144.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,REB,6.5,-131.0,-101.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,REB,5.5,119.0,-157.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,REB,4.5,-153.0,116.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,RA,15.5,-112.0,-117.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,RA,6.5,-144.0,109.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,RA,15.5,-131.0,-101.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,RA,6.5,106.0,-140.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,AST,2.5,125.0,-165.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,AST,1.5,-103.0,-132.0,BetRivers,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,AST,1.5,-120.0,-110.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,AST,1.5,-140.0,105.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,AST,1.5,-180.0,135.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,AST,1.5,-125.0,-105.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,PRA,20.5,-125.0,-105.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,PRA,18.5,-125.0,-105.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,PRA,21.5,-125.0,-105.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,PRA,24.5,-110.0,-120.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,PRA,14.5,-104.0,-130.0,BetRivers,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,PRA,13.5,-115.0,-115.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,RA,4.5,-139.0,106.0,DraftKings,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,AST,1.5,140.0,-190.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,PA,17.5,-105.0,-125.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,PA,13.5,-115.0,-115.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,PA,13.5,-120.0,-110.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,PA,16.5,-105.0,-125.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,PA,12.5,-105.0,-125.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,PA,10.5,-120.0,-110.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,PRA,17.5,-105.0,-125.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,RA,10.5,100.0,-130.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,RA,9.5,105.0,-140.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,RA,7.5,-105.0,-125.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,RA,6.5,-110.0,-120.0,theScore Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,RA,5.5,-150.0,115.0,Hard Rock Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,RA,4.5,-115.0,-115.0,Hard Rock Bet,False,,,,,,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,AST,8.5,,,PrizePicks,True,8.5,-113.0,-117.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,AST,8.5,,,PrizePicks,True,8.5,-116.0,-114.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Tre Jones,AST,4.0,,,PrizePicks,True,3.5,-147.0,112.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,AST,3.0,,,PrizePicks,True,2.5,-176.0,133.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,AST,1.5,,,PrizePicks,True,1.5,-120.0,-110.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,AST,1.5,,,PrizePicks,True,1.5,-125.0,-105.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,AST,1.5,,,PrizePicks,True,1.5,-103.0,-132.0,BetRivers,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,PTS,29.5,,,PrizePicks,True,29.5,-112.0,-114.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,PTS,20.5,,,PrizePicks,True,20.5,-116.0,-110.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,PTS,15.5,,,PrizePicks,True,15.5,-108.0,-117.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,PTS,13.5,,,PrizePicks,True,13.5,-130.0,102.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,PTS,12.5,,,PrizePicks,True,12.5,-117.0,-109.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,PTS,11.5,,,PrizePicks,True,11.5,-119.0,-107.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,PTS,11.5,,,PrizePicks,True,11.5,-108.0,-118.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,PTS,11.5,,,PrizePicks,True,11.5,-128.0,100.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,PTS,10.5,,,PrizePicks,True,10.5,-125.0,-102.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Tre Jones,PTS,10.5,,,PrizePicks,True,10.5,-118.0,-108.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,PTS,8.5,,,PrizePicks,True,8.5,-124.0,-103.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,PTS,7.5,,,PrizePicks,True,7.5,-106.0,-120.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,PTS,6.5,,,PrizePicks,True,6.5,-125.0,-102.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,PA,38.5,,,PrizePicks,True,38.5,-114.0,-116.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,PA,23.5,,,PrizePicks,True,22.5,-122.0,-108.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,PA,20.5,,,PrizePicks,True,20.5,-121.0,-108.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,PA,17.5,,,PrizePicks,True,17.5,-105.0,-125.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,PA,16.5,,,PrizePicks,True,16.5,-105.0,-125.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,PA,16.5,,,PrizePicks,True,15.5,-126.0,-104.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Tre Jones,PA,14.5,,,PrizePicks,True,14.5,-125.0,-106.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,PA,13.5,,,PrizePicks,True,13.5,-120.0,-110.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,PA,13.5,,,PrizePicks,True,13.5,-115.0,-115.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,PA,12.5,,,PrizePicks,True,12.5,-105.0,-125.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,PA,10.5,,,PrizePicks,True,10.5,-120.0,-110.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,PA,10.5,,,PrizePicks,True,10.5,-108.0,-121.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,PR,37.5,,,PrizePicks,True,37.5,-106.0,-124.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,PR,23.5,,,PrizePicks,True,23.5,-113.0,-117.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,PR,22.5,,,PrizePicks,True,22.5,-110.0,-119.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,PR,20.5,,,PrizePicks,True,20.5,-107.0,-123.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,PR,19.5,,,PrizePicks,True,19.5,-102.0,-129.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,PR,19.5,,,PrizePicks,True,19.5,-109.0,-120.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,PR,16.5,,,PrizePicks,True,16.5,-118.0,-112.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,PR,15.5,,,PrizePicks,True,15.5,-120.0,-110.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,PR,15.5,,,PrizePicks,True,15.5,-127.0,-104.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,PR,12.5,,,PrizePicks,True,12.5,-104.0,-126.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,PR,11.5,,,PrizePicks,True,11.5,-115.0,-114.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,PR,11.5,,,PrizePicks,True,11.5,-112.0,-118.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,PRA,45.5,,,PrizePicks,True,45.5,-120.0,-110.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,PRA,27.5,,,PrizePicks,True,27.5,-121.0,-108.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,PRA,25.5,,,PrizePicks,True,25.5,-118.0,-111.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,PRA,24.5,,,PrizePicks,True,24.5,-110.0,-120.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,PRA,22.5,,,PrizePicks,True,21.5,-125.0,-105.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,PRA,20.5,,,PrizePicks,True,20.5,-125.0,-105.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Naji Marshall,PRA,19.5,,,PrizePicks,True,19.5,-107.0,-123.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,PRA,18.5,,,PrizePicks,True,18.5,-125.0,-105.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,PRA,17.5,,,PrizePicks,True,17.5,-105.0,-125.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,PRA,14.5,,,PrizePicks,True,14.5,-114.0,-115.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,PRA,14.5,,,PrizePicks,True,14.5,-104.0,-130.0,BetRivers,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,PRA,13.5,,,PrizePicks,True,13.5,-115.0,-115.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Daniel Gafford,REB,8.0,,,PrizePicks,True,8.5,109.0,-144.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Jalen Smith,REB,7.5,,,PrizePicks,True,7.5,-104.0,-126.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,REB,7.0,,,PrizePicks,True,7.5,106.0,-140.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,REB,7.0,,,PrizePicks,True,6.5,-131.0,-101.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,REB,5.0,,,PrizePicks,True,5.5,119.0,-157.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,REB,5.0,,,PrizePicks,True,4.5,-153.0,116.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Zaccharie Risacher,REB,4.5,,,PrizePicks,True,4.5,-123.0,-107.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,REB,4.5,,,PrizePicks,True,4.5,-115.0,-114.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Caleb Martin,REB,4.0,,,PrizePicks,True,3.5,-153.0,116.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Cooper Flagg,RA,16.0,,,PrizePicks,True,15.5,-131.0,-101.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Josh Giddey,RA,15.5,,,PrizePicks,True,15.5,-112.0,-117.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Santi Aldama,RA,7.5,,,PrizePicks,True,7.5,-105.0,-125.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Matas Buzelis,RA,6.5,,,PrizePicks,True,6.5,-110.0,-120.0,theScore Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nic Claxton,RA,6.5,,,PrizePicks,True,,,,,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Norman Powell,RA,5.0,,,PrizePicks,True,4.5,-139.0,106.0,DraftKings,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Isaac Okoro,RA,4.5,,,PrizePicks,True,4.5,-115.0,-115.0,Hard Rock Bet,standard,eda6e3b9d9b1bbf5672382761b9196bf,,,,2026-12-19 11:34
+Nikola Jokic,AST,9.5,105.0,-138.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,AST,7.5,106.0,-140.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,AST,6.5,111.0,-146.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,AST,5.5,-141.0,107.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,AST,2.5,107.0,-141.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,AST,2.5,133.0,-176.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,PTS,26.5,-105.0,-122.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,PTS,24.5,-119.0,-107.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,PTS,33.5,-108.0,-118.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,PTS,11.5,-126.0,-101.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,PTS,7.5,-113.0,-113.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,PTS,11.5,-123.0,-103.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+DeMar DeRozan,PTS,11.5,-103.0,-123.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,PTS,11.5,-127.0,100.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Derrick Jones Jr.,PTS,8.5,-103.0,-123.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,PTS,26.5,-105.0,-122.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,PTS,11.5,-114.0,-112.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,PA,31.5,-104.0,-126.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,PA,32.5,-114.0,-116.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,PA,40.5,-118.0,-111.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,PA,35.5,-119.0,-111.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,PA,14.5,-109.0,-121.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,PA,14.5,-112.0,-118.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,PR,16.5,-116.0,-113.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,PR,37.5,-117.0,-112.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,PR,30.5,-118.0,-112.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Derrick Jones Jr.,PR,12.5,-104.0,-126.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,PR,39.5,-122.0,-107.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,PR,12.5,-107.0,-122.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,PR,16.5,-116.0,-113.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,PR,29.5,-108.0,-122.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,PR,15.5,-107.0,-123.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,PR,23.5,-104.0,-126.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,PRA,17.5,-128.0,-103.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,PRA,47.5,-114.0,-116.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,PRA,37.5,-107.0,-123.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,PRA,35.5,-112.0,-118.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,PRA,17.5,-119.0,-111.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,PRA,47.5,-113.0,-117.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,PRA,19.5,-103.0,-128.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,PRA,25.5,-106.0,-124.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,REB,4.5,-103.0,-127.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,REB,4.5,-111.0,-119.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,REB,6.5,-112.0,-117.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Derrick Jones Jr.,REB,3.5,-128.0,-102.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,REB,4.5,-119.0,-110.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,REB,11.5,-102.0,-129.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,REB,3.5,121.0,-160.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,REB,4.5,-107.0,-122.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,REB,4.5,125.0,-166.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,REB,11.5,-108.0,-122.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,RA,10.5,-118.0,-111.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,RA,10.5,109.0,-143.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,RA,5.5,-104.0,-126.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,RA,20.5,-117.0,-112.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,RA,13.5,-125.0,-106.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,RA,6.5,-141.0,107.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,AST,1.5,-170.0,129.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,AST,1.5,123.0,-162.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,PA,13.5,-114.0,-115.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,PA,13.5,-108.0,-121.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,RA,13.5,-112.0,-118.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,RA,5.5,-140.0,106.0,DraftKings,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,AST,1.5,-129.0,-105.0,BetRivers,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,PRA,15.5,105.0,-141.0,BetRivers,False,,,,,,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,AST,9.0,,,PrizePicks,True,9.5,105.0,-138.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,AST,7.0,,,PrizePicks,True,7.5,106.0,-140.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,AST,6.0,,,PrizePicks,True,6.5,111.0,-146.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,AST,1.5,,,PrizePicks,True,1.5,-129.0,-105.0,BetRivers,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,PTS,33.5,,,PrizePicks,True,33.5,-108.0,-118.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,PTS,25.5,,,PrizePicks,True,26.5,-105.0,-122.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,PTS,25.5,,,PrizePicks,True,26.5,-105.0,-122.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,PTS,24.5,,,PrizePicks,True,24.5,-119.0,-107.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Quentin Grimes,PTS,14.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,PTS,11.5,,,PrizePicks,True,11.5,-126.0,-101.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,PTS,11.5,,,PrizePicks,True,11.5,-123.0,-103.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,PTS,11.5,,,PrizePicks,True,11.5,-127.0,100.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+DeMar DeRozan,PTS,11.5,,,PrizePicks,True,11.5,-103.0,-123.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,PTS,11.5,,,PrizePicks,True,11.5,-114.0,-112.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Derrick Jones Jr.,PTS,8.5,,,PrizePicks,True,8.5,-103.0,-123.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,PTS,7.5,,,PrizePicks,True,7.5,-113.0,-113.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Matisse Thybulle,PTS,5.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,PA,40.5,,,PrizePicks,True,40.5,-118.0,-111.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,PA,34.5,,,PrizePicks,True,35.5,-119.0,-111.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,PA,32.5,,,PrizePicks,True,32.5,-114.0,-116.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,PA,30.5,,,PrizePicks,True,31.5,-104.0,-126.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Quentin Grimes,PA,17.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,PA,14.5,,,PrizePicks,True,14.5,-109.0,-121.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,PA,14.5,,,PrizePicks,True,14.5,-112.0,-118.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,PA,13.5,,,PrizePicks,True,13.5,-108.0,-121.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,PA,13.5,,,PrizePicks,True,13.5,-114.0,-115.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+DeMar DeRozan,PA,12.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Derrick Jones Jr.,PA,9.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,PA,9.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,PR,40.5,,,PrizePicks,True,39.5,-122.0,-107.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,PR,37.5,,,PrizePicks,True,37.5,-117.0,-112.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,PR,30.5,,,PrizePicks,True,30.5,-118.0,-112.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,PR,29.5,,,PrizePicks,True,29.5,-108.0,-122.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,PR,22.5,,,PrizePicks,True,23.5,-104.0,-126.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Quentin Grimes,PR,17.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,PR,16.5,,,PrizePicks,True,16.5,-116.0,-113.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,PR,16.5,,,PrizePicks,True,16.5,-116.0,-113.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,PR,14.5,,,PrizePicks,True,15.5,-107.0,-123.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Derrick Jones Jr.,PR,12.5,,,PrizePicks,True,12.5,-104.0,-126.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,PR,12.5,,,PrizePicks,True,12.5,-107.0,-122.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+DeMar DeRozan,PR,12.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,PRA,47.5,,,PrizePicks,True,47.5,-114.0,-116.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,PRA,46.5,,,PrizePicks,True,47.5,-113.0,-117.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,PRA,36.5,,,PrizePicks,True,37.5,-107.0,-123.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,PRA,35.5,,,PrizePicks,True,35.5,-112.0,-118.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,PRA,25.5,,,PrizePicks,True,25.5,-106.0,-124.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Quentin Grimes,PRA,21.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,PRA,18.5,,,PrizePicks,True,19.5,-103.0,-128.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,PRA,17.5,,,PrizePicks,True,17.5,-119.0,-111.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,PRA,17.5,,,PrizePicks,True,17.5,-128.0,-103.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+DeMar DeRozan,PRA,15.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,PRA,14.5,,,PrizePicks,True,15.5,105.0,-141.0,BetRivers,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Derrick Jones Jr.,PRA,13.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Matisse Thybulle,PRA,9.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,REB,11.5,,,PrizePicks,True,11.5,-102.0,-129.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,REB,11.5,,,PrizePicks,True,11.5,-108.0,-122.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,REB,6.5,,,PrizePicks,True,6.5,-112.0,-117.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,REB,4.5,,,PrizePicks,True,4.5,-107.0,-122.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,REB,4.5,,,PrizePicks,True,4.5,-119.0,-110.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,REB,4.5,,,PrizePicks,True,4.5,-103.0,-127.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Quentin Grimes,REB,3.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Matisse Thybulle,REB,2.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,REB,4.5,,,PrizePicks,True,4.5,-111.0,-119.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jamal Murray,REB,4.0,,,PrizePicks,True,4.5,125.0,-166.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Derrick Jones Jr.,REB,3.5,,,PrizePicks,True,3.5,-128.0,-102.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Nikola Jokic,RA,20.5,,,PrizePicks,True,20.5,-117.0,-112.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Luka Doncic,RA,14.0,,,PrizePicks,True,13.5,-125.0,-106.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Walker Kessler,RA,13.5,,,PrizePicks,True,13.5,-112.0,-118.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Austin Reaves,RA,10.5,,,PrizePicks,True,10.5,-118.0,-111.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Christian Braun,RA,7.0,,,PrizePicks,True,6.5,-141.0,107.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Quentin Grimes,RA,6.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Jake LaRavia,RA,6.5,,,PrizePicks,True,,,,,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Rui Hachimura,RA,6.0,,,PrizePicks,True,5.5,-140.0,106.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34
+Cameron Johnson,RA,5.5,,,PrizePicks,True,5.5,-104.0,-126.0,DraftKings,standard,8da3d43eeaf0f9bfd42607bad6dd5899,,,,2026-12-19 11:34

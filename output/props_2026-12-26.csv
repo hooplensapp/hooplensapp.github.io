@@ -1,0 +1,231 @@
+game_date,player,stat,line,over_odds,under_odds,projection,p_over,p_market,p_blend,pick,pick_prob,pick_odds,edge,book,dfs,pp_type,ref_line,book_gap,open_line,play,nb,pc,fl,edge_raw,pulled_at,commence,event_id,note
+,Anthony Davis,PTS,23.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Deni Avdija,PTS,23.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ja Morant,PTS,19.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,AJ Dybantsa,PTS,17.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Trae Young,PTS,16.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Kyshawn George,PTS,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Toumani Camara,PTS,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jrue Holiday,PTS,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Scoot Henderson,PTS,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Donovan Clingan,PTS,10.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Alex Sarr,PTS,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Sidy Cissoko,PTS,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Deni Avdija,RA,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Anthony Davis,RA,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Donovan Clingan,RA,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Trae Young,RA,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,AJ Dybantsa,RA,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ja Morant,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Kyshawn George,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jrue Holiday,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Alex Sarr,RA,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Toumani Camara,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Scoot Henderson,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Deni Avdija,PTS,23.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Anthony Davis,PTS,23.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ja Morant,PTS,19.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,AJ Dybantsa,PTS,17.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Trae Young,PTS,16.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Kyshawn George,PTS,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Toumani Camara,PTS,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jrue Holiday,PTS,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Scoot Henderson,PTS,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Donovan Clingan,PTS,10.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Alex Sarr,PTS,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jayson Kent,PTS,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Robert Williams,PTS,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Sidy Cissoko,PTS,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Deni Avdija,RA,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Anthony Davis,RA,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Donovan Clingan,RA,13.0,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Trae Young,RA,10.0,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,AJ Dybantsa,RA,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Kyshawn George,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Robert Williams,RA,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Alex Sarr,RA,7.0,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Toumani Camara,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Scoot Henderson,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Nickeil Alexander-Walker,PTS,22.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Brandon Miller,PTS,21.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Naz Reid,PTS,18.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Onyeka Okongwu,PTS,15.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Grayson Allen,PTS,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Corey Kispert,PTS,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Kingston Flemings,PTS,11.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Luguentz Dort,PTS,11.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Dyson Daniels,PTS,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ryan Kalkbrenner,PTS,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Dyson Daniels,RA,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Naz Reid,RA,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Onyeka Okongwu,RA,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Kingston Flemings,RA,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ryan Kalkbrenner,RA,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Brandon Miller,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Grayson Allen,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Nickeil Alexander-Walker,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Luguentz Dort,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Corey Kispert,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Dennis Schroder,RA,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Nickeil Alexander-Walker,PTS,22.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Brandon Miller,PTS,21.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Naz Reid,PTS,18.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Onyeka Okongwu,PTS,15.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Grayson Allen,PTS,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Corey Kispert,PTS,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Luguentz Dort,PTS,11.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Kingston Flemings,PTS,11.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Dennis Schroder,PTS,10.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Dyson Daniels,PTS,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Christian Anderson,PTS,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Grant Williams,PTS,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ryan Kalkbrenner,PTS,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jock Landale,PTS,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Zuby Ejiofor,PTS,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Tidjane Salaun,PTS,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Dyson Daniels,RA,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Naz Reid,RA,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ryan Kalkbrenner,RA,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Brandon Miller,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Nickeil Alexander-Walker,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Grayson Allen,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Christian Anderson,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Corey Kispert,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Zuby Ejiofor,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jock Landale,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Pascal Siakam,PTS,22.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Keyonte George,PTS,20.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Lauri Markkanen,PTS,19.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Andrew Nembhard,PTS,15.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ace Bailey,PTS,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Aaron Nesmith,PTS,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jaren Jackson Jr,PTS,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ivica Zubac,PTS,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Brice Sensabaugh,PTS,13.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Kelly Oubre Jr.,PTS,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Obi Toppin,PTS,11.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ivica Zubac,RA,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Keyonte George,RA,11.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Andrew Nembhard,RA,10.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Pascal Siakam,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Lauri Markkanen,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Ace Bailey,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Brice Sensabaugh,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Obi Toppin,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jaren Jackson Jr,RA,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Zion Williamson,PTS,22.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Julius Randle,PTS,22.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Mikel Brown Jr.,PTS,18.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Trey Murphy III,PTS,17.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jalen Green,PTS,15.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jeremiah Fears,PTS,14.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Saddiq Bey,PTS,10.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Derik Queen,PTS,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Egor Demin,PTS,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Day'Ron Sharpe,PTS,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Danny Wolf,PTS,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Yves Missi,PTS,5.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Day'Ron Sharpe,RA,12.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Julius Randle,RA,11.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jeremiah Fears,RA,9.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Derik Queen,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Zion Williamson,RA,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Mikel Brown Jr.,RA,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Trey Murphy III,RA,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Yves Missi,RA,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Jalen Green,RA,7.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+,Danny Wolf,RA,6.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+2026-12-26,Desmond Bane,PTS,20.5,,,19.5,0.435,0.5,0.496,UNDER,0.504,-118.34,-0.0381,PrizePicks,True,standard,,,,False,0.0,,,-0.0381,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Immanuel Quickley,PTS,19.5,,,18.6,0.43,0.5,0.496,UNDER,0.504,-118.34,-0.0378,PrizePicks,True,standard,,,,False,0.0,,,-0.0378,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,RJ Barrett,PTS,19.5,,,19.5,0.487,0.5,0.499,UNDER,0.501,-118.34,-0.0412,PrizePicks,True,standard,,,,False,0.0,,,-0.0412,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Jalen Suggs,PTS,16.5,,,17.5,0.513,0.5,0.501,OVER,0.501,-118.34,-0.0412,PrizePicks,True,standard,,,,False,0.0,,,-0.0412,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Anthony Black,PTS,13.5,,,13.7,0.479,0.5,0.499,UNDER,0.501,-118.34,-0.0407,PrizePicks,True,standard,,,,False,0.0,,,-0.0407,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Tristan da Silva,PTS,12.5,,,13.1,0.527,0.5,0.502,OVER,0.502,-118.34,-0.0404,PrizePicks,True,standard,,,,False,0.0,,,-0.0404,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Wendell Carter Jr.,PTS,11.5,,,12.6,0.535,0.5,0.502,OVER,0.502,-118.34,-0.0399,PrizePicks,True,standard,,,,False,0.0,,,-0.0399,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Jakob Poeltl,PTS,11.5,,,11.1,0.428,0.5,0.496,UNDER,0.504,-118.34,-0.0377,PrizePicks,True,standard,,,,False,0.0,,,-0.0377,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Kevin Porter Jr.,PTS,11.5,,,12.0,0.474,0.5,0.498,UNDER,0.502,-118.34,-0.0405,PrizePicks,True,standard,,,,False,0.0,,,-0.0405,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Nikola Vučević,PTS,10.5,,,10.0,0.434,0.5,0.496,UNDER,0.504,-118.34,-0.038,PrizePicks,True,standard,,,,False,0.0,,,-0.038,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Ja'Kobe Walter,PTS,10.5,,,10.3,0.453,0.5,0.497,UNDER,0.503,-118.34,-0.0392,PrizePicks,True,standard,,,,False,0.0,,,-0.0392,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Jamal Shead,PTS,9.5,,,10.3,0.522,0.5,0.501,OVER,0.501,-118.34,-0.0407,PrizePicks,True,standard,,,,False,0.0,,,-0.0407,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Allen Graves,PTS,8.5,,,6.7,0.315,0.5,0.489,UNDER,0.511,-118.34,-0.0309,PrizePicks,True,standard,,,,False,0.0,,,-0.0309,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+,Jamison Battle,PTS,8.5,,,,,,,,,,,,,,,,,,,,,,,,,not found
+2026-12-26,RJ Barrett,RA,10.5,,,9.6,0.371,0.5,0.492,UNDER,0.508,-118.34,-0.0343,PrizePicks,True,standard,,,,False,0.0,,,-0.0343,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Immanuel Quickley,RA,10.5,,,9.6,0.378,0.5,0.493,UNDER,0.507,-118.34,-0.0347,PrizePicks,True,standard,,,,False,0.0,,,-0.0347,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Jalen Suggs,RA,10.5,,,10.8,0.494,0.5,0.5,UNDER,0.5,-118.34,-0.0416,PrizePicks,True,standard,,,,False,0.0,,,-0.0416,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Wendell Carter Jr.,RA,10.5,,,9.2,0.342,0.5,0.491,UNDER,0.509,-118.34,-0.0325,PrizePicks,True,standard,,,,False,0.0,,,-0.0325,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Anthony Black,RA,9.5,,,8.5,0.359,0.5,0.492,UNDER,0.508,-118.34,-0.0336,PrizePicks,True,standard,,,,False,0.0,,,-0.0336,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Nikola Vučević,RA,9.5,,,8.0,0.309,0.5,0.489,UNDER,0.511,-118.34,-0.0305,PrizePicks,True,standard,,,,False,0.0,,,-0.0305,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Jakob Poeltl,RA,9.5,,,8.1,0.327,0.5,0.49,UNDER,0.51,-118.34,-0.0316,PrizePicks,True,standard,,,,False,0.0,,,-0.0316,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Jamal Shead,RA,8.5,,,7.5,0.352,0.5,0.491,UNDER,0.509,-118.34,-0.0331,PrizePicks,True,standard,,,,False,0.0,,,-0.0331,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Allen Graves,RA,7.5,,,4.7,0.153,0.5,0.479,UNDER,0.521,-118.34,-0.0212,PrizePicks,True,standard,,,,False,0.0,,,-0.0212,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Desmond Bane,RA,7.5,,,7.0,0.41,0.5,0.495,UNDER,0.505,-118.34,-0.0366,PrizePicks,True,standard,,,,False,0.0,,,-0.0366,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Kevin Porter Jr.,RA,6.5,,,6.5,0.458,0.5,0.497,UNDER,0.503,-118.34,-0.0395,PrizePicks,True,standard,,,,False,0.0,,,-0.0395,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Tristan da Silva,RA,6.5,,,5.7,0.347,0.5,0.491,UNDER,0.509,-118.34,-0.0328,PrizePicks,True,standard,,,,False,0.0,,,-0.0328,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Ja'Kobe Walter,RA,5.5,,,5.1,0.395,0.5,0.494,UNDER,0.506,-118.34,-0.0357,PrizePicks,True,standard,,,,False,0.0,,,-0.0357,2026-12-26 00:40,2026-12-27T00:10:00Z,a6fc2e76df6f3a0287aa5dd686ed7adf,
+2026-12-26,Norman Powell,PTS,22.5,,,22.2,0.457,0.5,0.497,UNDER,0.503,-118.34,-0.0394,PrizePicks,True,standard,,,,False,0.0,,,-0.0394,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Matas Buzelis,PTS,15.5,,,16.4,0.509,0.5,0.501,OVER,0.501,-118.34,-0.0414,PrizePicks,True,standard,,,,False,0.0,,,-0.0414,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Daniss Jenkins,PTS,15.5,,,15.5,0.467,0.5,0.498,UNDER,0.502,-118.34,-0.04,PrizePicks,True,standard,,,,False,0.0,,,-0.04,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,John Collins,PTS,14.5,,,12.6,0.363,0.5,0.492,UNDER,0.508,-118.34,-0.0338,PrizePicks,True,standard,,,,False,0.0,,,-0.0338,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Duncan Robinson,PTS,14.5,,,12.5,0.356,0.5,0.491,UNDER,0.509,-118.34,-0.0334,PrizePicks,True,standard,,,,False,0.0,,,-0.0334,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Isaiah Joe,PTS,13.5,,,13.2,0.451,0.5,0.497,UNDER,0.503,-118.34,-0.0391,PrizePicks,True,standard,,,,False,0.0,,,-0.0391,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Ausar Thompson,PTS,12.5,,,11.5,0.406,0.5,0.494,UNDER,0.506,-118.34,-0.0364,PrizePicks,True,standard,,,,False,0.0,,,-0.0364,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Josh Giddey,PTS,11.5,,,11.7,0.477,0.5,0.499,UNDER,0.501,-118.34,-0.0406,PrizePicks,True,standard,,,,False,0.0,,,-0.0406,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Isaac Okoro,PTS,7.5,,,8.2,0.494,0.5,0.5,UNDER,0.5,-118.34,-0.0416,PrizePicks,True,standard,,,,False,0.0,,,-0.0416,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Josh Giddey,RA,16.5,,,15.2,0.376,0.5,0.493,UNDER,0.507,-118.34,-0.0346,PrizePicks,True,standard,,,,False,0.0,,,-0.0346,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Ausar Thompson,RA,14.5,,,13.5,0.389,0.5,0.493,UNDER,0.507,-118.34,-0.0354,PrizePicks,True,standard,,,,False,0.0,,,-0.0354,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Daniss Jenkins,RA,8.5,,,8.0,0.413,0.5,0.495,UNDER,0.505,-118.34,-0.0368,PrizePicks,True,standard,,,,False,0.0,,,-0.0368,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Matas Buzelis,RA,7.5,,,7.3,0.438,0.5,0.496,UNDER,0.504,-118.34,-0.0383,PrizePicks,True,standard,,,,False,0.0,,,-0.0383,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,John Collins,RA,7.5,,,7.4,0.455,0.5,0.497,UNDER,0.503,-118.34,-0.0393,PrizePicks,True,standard,,,,False,0.0,,,-0.0393,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Isaiah Joe,RA,6.5,,,6.1,0.411,0.5,0.495,UNDER,0.505,-118.34,-0.0366,PrizePicks,True,standard,,,,False,0.0,,,-0.0366,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Norman Powell,RA,5.5,,,5.6,0.475,0.5,0.498,UNDER,0.502,-118.34,-0.0405,PrizePicks,True,standard,,,,False,0.0,,,-0.0405,2026-12-26 00:40,2026-12-27T01:10:00Z,3301eda55963f5f3b07831c63daf38c8,
+2026-12-26,Cedric Coward,PTS,20.5,,,20.1,0.454,0.5,0.497,UNDER,0.503,-118.34,-0.0392,PrizePicks,True,standard,,,,False,0.0,,,-0.0392,2026-12-26 00:40,2026-12-27T03:40:00Z,ab2c8ee57af001c27ae4db05e15e3b00,
+2026-12-26,Cam Spencer,PTS,16.5,,,17.1,0.494,0.5,0.5,UNDER,0.5,-118.34,-0.0417,PrizePicks,True,standard,,,,False,0.0,,,-0.0417,2026-12-26 00:40,2026-12-27T03:40:00Z,ab2c8ee57af001c27ae4db05e15e3b00,
+2026-12-26,Zach Edey,PTS,9.5,,,10.3,0.495,0.5,0.5,UNDER,0.5,-118.34,-0.0417,PrizePicks,True,standard,,,,False,0.0,,,-0.0417,2026-12-26 00:40,2026-12-27T03:40:00Z,ab2c8ee57af001c27ae4db05e15e3b00,
+2026-12-26,Jaylen Wells,PTS,8.5,,,10.0,0.537,0.5,0.502,OVER,0.502,-118.34,-0.0398,PrizePicks,True,standard,,,,False,0.0,,,-0.0398,2026-12-26 00:40,2026-12-27T03:40:00Z,ab2c8ee57af001c27ae4db05e15e3b00,
+2026-12-26,Cam Spencer,RA,10.5,,,10.5,0.466,0.5,0.498,UNDER,0.502,-118.34,-0.0399,PrizePicks,True,standard,,,,False,0.0,,,-0.0399,2026-12-26 00:40,2026-12-27T03:40:00Z,ab2c8ee57af001c27ae4db05e15e3b00,
+2026-12-26,Cedric Coward,RA,10.5,,,10.6,0.48,0.5,0.499,UNDER,0.501,-118.34,-0.0408,PrizePicks,True,standard,,,,False,0.0,,,-0.0408,2026-12-26 00:40,2026-12-27T03:40:00Z,ab2c8ee57af001c27ae4db05e15e3b00,
+2026-12-26,Zach Edey,RA,8.5,,,9.4,0.54,0.5,0.502,OVER,0.502,-118.34,-0.0396,PrizePicks,True,standard,,,,False,0.0,,,-0.0396,2026-12-26 00:40,2026-12-27T03:40:00Z,ab2c8ee57af001c27ae4db05e15e3b00,
+2026-12-26,Cooper Flagg,PTS,30.5,-105.0,-119.0,30.9,0.503,0.471,0.473,UNDER,0.527,-119.0,-0.0163,DraftKings,False,,,,29.5,False,9.0,0.471,29.9,-0.0163,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Devin Booker,PTS,29.5,-105.0,-102.0,28.9,0.463,0.494,0.493,UNDER,0.507,-102.0,0.0025,FanDuel,False,,,,29.5,False,9.0,0.4945,29.6,0.0025,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Miles Bridges,PTS,16.5,-102.0,-123.0,16.3,0.456,0.469,0.469,UNDER,0.531,-123.0,-0.0202,DraftKings,False,,,,15.5,False,9.0,0.4694,16.0,-0.0202,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Dejounte Murray,PTS,14.5,-113.0,-110.0,13.2,0.397,0.493,0.488,UNDER,0.512,-110.0,-0.0115,BetMGM,False,,,,14.5,False,9.0,0.4935,14.6,-0.0115,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Daniel Gafford,PTS,12.5,-108.0,100.0,12.5,0.467,0.503,0.501,UNDER,0.499,100.0,-0.0009,BetMGM,False,,,,12.5,False,9.0,0.503,12.7,-0.0009,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Zaccharie Risacher,PTS,12.5,-102.0,-120.0,12.0,0.436,0.471,0.469,UNDER,0.531,-120.0,-0.014,Hard Rock Bet,False,,,,12.5,False,9.0,0.4707,12.1,-0.014,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Morez Johnson Jr.,PTS,11.5,-115.0,-104.0,10.2,0.379,0.502,0.495,UNDER,0.505,-104.0,-0.0044,DraftKings,False,,,,12.5,False,8.0,0.502,11.7,-0.0044,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Santi Aldama,PTS,9.5,-103.0,-112.0,8.6,0.389,0.483,0.478,UNDER,0.522,-112.0,-0.006,FanDuel,False,,,,,False,9.0,0.4834,9.4,-0.006,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Caleb Martin,PTS,8.5,-111.0,-105.0,10.6,0.618,0.497,0.504,UNDER,0.496,-105.0,-0.0165,theScore Bet,False,,,,8.5,False,9.0,0.4971,8.6,-0.0165,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Khaman Maluach,PTS,8.5,100.0,-120.0,6.9,0.33,0.472,0.464,UNDER,0.536,-120.0,-0.009,BetMGM,False,,,,8.5,False,9.0,0.4721,8.2,-0.009,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Jordan Goodwin,PTS,7.5,-105.0,-114.0,7.6,0.453,0.488,0.485,UNDER,0.515,-114.0,-0.0182,FanDuel,False,,,,,False,9.0,0.4876,7.5,-0.0182,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Cooper Flagg,RA,15.5,-120.0,102.0,15.4,0.464,0.519,0.516,UNDER,0.484,102.0,-0.0112,FanDuel,False,,,,16.5,False,6.0,0.5195,15.8,-0.0112,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Daniel Gafford,RA,9.5,-136.0,105.0,10.1,0.527,0.541,0.54,UNDER,0.46,105.0,-0.0276,theScore Bet,False,,,,10.5,False,5.0,0.5406,9.9,-0.0276,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Morez Johnson Jr.,RA,9.5,-120.0,-109.0,9.3,0.446,0.512,0.508,UNDER,0.492,-109.0,-0.0293,DraftKings,False,,,,9.5,False,5.0,0.5117,9.6,-0.0293,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Devin Booker,RA,8.5,-102.0,-115.0,8.8,0.504,0.485,0.486,OVER,0.486,-102.0,-0.0188,FanDuel,False,,,,8.5,False,6.0,0.485,8.4,-0.0188,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Miles Bridges,RA,8.5,105.0,-122.0,7.7,0.374,0.473,0.467,UNDER,0.533,-122.0,-0.0163,DraftKings,False,,,,8.5,False,6.0,0.4727,8.2,-0.0163,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Dejounte Murray,RA,8.5,106.0,-125.0,8.0,0.41,0.464,0.461,UNDER,0.539,-125.0,-0.0161,BetMGM,False,,,,8.5,False,6.0,0.4638,8.2,-0.0161,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Caleb Martin,RA,7.5,112.0,-140.0,6.9,0.395,0.451,0.448,OVER,0.448,112.0,-0.0238,DraftKings,False,,,,7.5,False,6.0,0.4512,7.1,-0.0238,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Santi Aldama,RA,6.5,-120.0,-104.0,6.1,0.41,0.516,0.51,UNDER,0.49,-104.0,-0.0195,FanDuel,False,,,,,False,5.0,0.5161,6.7,-0.0195,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Zaccharie Risacher,RA,5.5,-122.0,102.0,6.2,0.564,0.522,0.524,UNDER,0.476,102.0,-0.0193,FanDuel,False,,,,5.5,False,5.0,0.5217,5.7,-0.0193,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Ryan Dunn,PTS,4.5,105.0,-140.0,4.3,0.419,0.451,0.449,UNDER,0.551,-140.0,-0.0324,theScore Bet,False,,,,,False,2.0,0.451,4.1,-0.0324,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Cooper Flagg,PTS,30.5,,,30.9,0.503,0.471,0.473,UNDER,0.527,-118.34,-0.0149,PrizePicks,True,standard,30.5,0.0,29.5,False,9.0,0.471,29.9,-0.0149,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Devin Booker,PTS,30.0,,,28.9,0.441,0.476,0.474,UNDER,0.526,-118.34,-0.0162,PrizePicks,True,standard,29.5,0.5,29.5,False,9.0,0.4763,29.6,-0.0162,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Miles Bridges,PTS,16.5,,,16.3,0.456,0.469,0.469,UNDER,0.531,-118.34,-0.0106,PrizePicks,True,standard,16.5,0.0,15.5,False,9.0,0.4694,16.0,-0.0106,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Dejounte Murray,PTS,14.5,,,13.2,0.397,0.493,0.488,UNDER,0.512,-118.34,-0.0297,PrizePicks,True,standard,14.5,0.0,14.5,False,9.0,0.4935,14.6,-0.0297,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Zaccharie Risacher,PTS,12.5,,,12.0,0.436,0.471,0.469,UNDER,0.531,-118.34,-0.0106,PrizePicks,True,standard,12.5,0.0,12.5,False,9.0,0.4707,12.1,-0.0106,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Daniel Gafford,PTS,12.5,,,12.5,0.467,0.503,0.501,OVER,0.501,-118.34,-0.0411,PrizePicks,True,standard,12.5,0.0,12.5,False,9.0,0.503,12.7,-0.0411,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Morez Johnson Jr.,PTS,11.5,,,10.2,0.379,0.502,0.495,UNDER,0.505,-118.34,-0.0366,PrizePicks,True,standard,11.5,0.0,12.5,False,8.0,0.502,11.7,-0.0366,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Santi Aldama,PTS,9.5,,,8.6,0.389,0.483,0.478,UNDER,0.522,-118.34,-0.0197,PrizePicks,True,standard,9.5,0.0,,False,9.0,0.4834,9.4,-0.0197,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Caleb Martin,PTS,8.5,,,10.6,0.618,0.497,0.504,OVER,0.504,-118.34,-0.0377,PrizePicks,True,standard,8.5,0.0,8.5,False,9.0,0.4971,8.6,-0.0377,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Khaman Maluach,PTS,8.5,,,6.9,0.33,0.472,0.464,UNDER,0.536,-118.34,-0.0056,PrizePicks,True,standard,8.5,0.0,8.5,False,9.0,0.4721,8.2,-0.0056,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Jordan Goodwin,PTS,7.5,,,7.6,0.453,0.488,0.485,UNDER,0.515,-118.34,-0.0275,PrizePicks,True,standard,7.5,0.0,,False,9.0,0.4876,7.5,-0.0275,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Oso Ighodaro,PTS,5.5,,,5.4,0.436,0.5,0.496,UNDER,0.504,-118.34,-0.0381,PrizePicks,True,standard,,,,False,0.0,,,-0.0381,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Cooper Flagg,RA,15.5,,,15.4,0.464,0.519,0.516,OVER,0.516,-118.34,-0.0258,PrizePicks,True,standard,15.5,0.0,16.5,False,6.0,0.5195,15.8,-0.0258,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Daniel Gafford,RA,10.0,,,10.1,0.475,0.494,0.493,UNDER,0.507,-118.34,-0.0354,PrizePicks,True,standard,9.5,0.5,10.5,False,5.0,0.4945,9.9,-0.0354,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Morez Johnson Jr.,RA,9.5,,,9.3,0.446,0.512,0.508,OVER,0.508,-118.34,-0.0342,PrizePicks,True,standard,9.5,0.0,9.5,False,5.0,0.5117,9.6,-0.0342,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Devin Booker,RA,8.5,,,8.8,0.504,0.485,0.486,UNDER,0.514,-118.34,-0.0282,PrizePicks,True,standard,8.5,0.0,8.5,False,6.0,0.485,8.4,-0.0282,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Miles Bridges,RA,8.0,,,7.7,0.422,0.528,0.522,OVER,0.522,-118.34,-0.0201,PrizePicks,True,standard,8.5,0.5,8.5,False,6.0,0.5282,8.2,-0.0201,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Khaman Maluach,RA,7.5,,,7.9,0.493,0.5,0.5,UNDER,0.5,-118.34,-0.0416,PrizePicks,True,standard,,,,False,0.0,,,-0.0416,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Oso Ighodaro,RA,7.5,,,6.6,0.36,0.5,0.492,UNDER,0.508,-118.34,-0.0336,PrizePicks,True,standard,,,,False,0.0,,,-0.0336,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Jordan Goodwin,RA,6.5,,,6.3,0.424,0.5,0.495,UNDER,0.505,-118.34,-0.0375,PrizePicks,True,standard,,,,False,0.0,,,-0.0375,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Santi Aldama,RA,6.5,,,6.1,0.41,0.516,0.51,OVER,0.51,-118.34,-0.0323,PrizePicks,True,standard,6.5,0.0,,False,5.0,0.5161,6.7,-0.0323,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Zaccharie Risacher,RA,5.5,,,6.2,0.564,0.522,0.524,OVER,0.524,-118.34,-0.0178,PrizePicks,True,standard,5.5,0.0,5.5,False,5.0,0.5217,5.7,-0.0178,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
+2026-12-26,Ryan Dunn,RA,5.5,,,4.7,0.345,0.5,0.491,UNDER,0.509,-118.34,-0.0327,PrizePicks,True,standard,,,,False,0.0,,,-0.0327,2026-12-26 16:01,2026-12-27T01:10:00Z,c93e7c4124dedbbbdae8c014f49b46ce,
